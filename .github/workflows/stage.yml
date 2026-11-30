@@ -38,7 +38,7 @@ jobs:
           ref: main
       - name: Verify source build
         id: source
-        uses: actions/github-script@v7
+        uses: actions/github-script@v9
         env:
           SOURCE_RUN_ID: ${{ inputs.build_run_id || github.event.workflow_run.id }}
         with:
@@ -85,14 +85,14 @@ jobs:
             core.setOutput('sha', run.head_sha);
             core.setOutput('deploy_backend', String(manifests.length === 1));
             core.setOutput('deploy_web', String(webManifests.length === 1));
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v8
         if: steps.source.outputs.deploy_backend == 'true'
         with:
           name: release-manifest
           path: release-input
           run-id: ${{ steps.source.outputs.run_id }}
           github-token: ${{ github.token }}
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v8
         if: steps.source.outputs.deploy_web == 'true'
         with:
           name: web-stage-release
@@ -124,7 +124,7 @@ jobs:
         run: python3 .github/scripts/release.py stage-web --manifest web-release-input/web-release.json --output staged-web-release
       - name: Record deployed stage frontend
         if: success() && steps.source.outputs.deploy_web == 'true'
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: staged-web-release
           path: staged-web-release/
@@ -132,7 +132,7 @@ jobs:
           retention-days: 90
       - name: Publish tested release for manual production deployment
         if: steps.source.outputs.deploy_backend == 'true'
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: staged-release
           path: staged-release/
