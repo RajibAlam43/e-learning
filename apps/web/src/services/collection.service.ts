@@ -1,8 +1,10 @@
 import { apiClient } from '@/lib/api-client'
 import type { CertificateVerification, CollectionDetails, CollectionSummary } from '@/types'
 
+export type CollectionType = 'PACK' | 'TRACK' | 'DIPLOMA' | 'DEGREE'
+
 export const collectionService = {
-  getPublicCollections: async (params?: { page?: number; size?: number; search?: string }) =>
+  getPublicCollections: async (params?: { page?: number; size?: number; type?: CollectionType; sort?: string[] }) =>
     (await apiClient.get<{ content?: CollectionSummary[]; totalPages?: number; totalElements?: number }>('/public/collections', { params })).data,
   getPublicCollection: async (slug: string) => (await apiClient.get<CollectionDetails>(`/public/collections/${slug}`)).data,
   getCollectionBySlug: async (slug: string, signal?: AbortSignal, locale?: string): Promise<CollectionDetails> =>

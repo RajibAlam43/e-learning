@@ -322,7 +322,9 @@
     "startCourse": "Start a course",
     "nextSlide": "Next slide"
   },
-  "studentMilestone": { "count": "{count}k+" },
+  "studentMilestone": {
+    "count": "{count}k+"
+  },
   "testimonials": {
     "ctaWithCount": "Join {count} learners",
     "student": "Student",
@@ -559,7 +561,14 @@
       "filters": {
         "type": "Type",
         "studyMode": "Study Mode"
-      }
+      },
+      "types": {
+        "PACK": "Pack",
+        "TRACK": "Track",
+        "DIPLOMA": "Diploma",
+        "DEGREE": "Degree"
+      },
+      "courseCount": "{count, plural, one {# course} other {# courses}}"
     },
     "errors": {
       "loadFailed": "Failed to load courses. Please try again.",

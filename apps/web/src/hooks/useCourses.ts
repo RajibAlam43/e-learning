@@ -2,7 +2,7 @@ import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { useLocale } from 'next-intl'
 import { courseService, type CourseFilters } from '@/services/course.service'
 import { QUERY_KEYS } from '@/constants/queryKeys'
-import { collectionService } from '@/services/collection.service'
+import { collectionService, type CollectionType } from '@/services/collection.service'
 import { NETWORK } from '@/config/network.config'
 import type { CourseDetails } from '@/types'
 
@@ -58,7 +58,7 @@ export function usePublicReviews() {
   })
 }
 
-export function usePublicCollections(params?: { page?: number; size?: number; search?: string }) {
+export function usePublicCollections(params?: { page?: number; size?: number; type?: CollectionType; sort?: string[] }) {
   return useQuery({ queryKey: ['public', 'collections', params], queryFn: () => collectionService.getPublicCollections(params) })
 }
 export function usePublicCollection(slug: string) {

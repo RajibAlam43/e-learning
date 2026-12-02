@@ -322,7 +322,9 @@
     "startCourse": "একটি কোর্স শুরু করুন",
     "nextSlide": "পরবর্তী স্লাইড"
   },
-  "studentMilestone": { "count": "{count} হাজার+" },
+  "studentMilestone": {
+    "count": "{count} হাজার+"
+  },
   "testimonials": {
     "ctaWithCount": "{count} শিক্ষার্থীর সঙ্গে যুক্ত হোন",
     "student": "শিক্ষার্থী",
@@ -559,7 +561,14 @@
       "filters": {
         "type": "ধরন",
         "studyMode": "শিক্ষা পদ্ধতি"
-      }
+      },
+      "types": {
+        "PACK": "প্যাক",
+        "TRACK": "ট্র্যাক",
+        "DIPLOMA": "ডিপ্লোমা",
+        "DEGREE": "ডিগ্রি"
+      },
+      "courseCount": "{count, plural, other {# কোর্স}}"
     },
     "errors": {
       "loadFailed": "কোর্স লোড করতে ব্যর্থ। অনুগ্রহ করে আবার চেষ্টা করুন।",

@@ -44,7 +44,6 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: `${baseUrl}/faculty`, changeFrequency: 'weekly', priority: 0.8 },
     { url: `${baseUrl}/instructors`, changeFrequency: 'weekly', priority: 0.8 },
     { url: `${baseUrl}/programs`, changeFrequency: 'weekly', priority: 0.8 },
-    { url: `${baseUrl}/collections`, changeFrequency: 'weekly', priority: 0.8 },
     { url: `${baseUrl}/verify-certificate`, changeFrequency: 'monthly', priority: 0.5 },
     { url: `${baseUrl}/contact`, changeFrequency: 'monthly', priority: 0.5 },
     { url: `${baseUrl}/privacy-policy`, changeFrequency: 'monthly', priority: 0.3 },
@@ -61,7 +60,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const dynamicRoutes: MetadataRoute.Sitemap = []
   const addRoutes = (
     result: PromiseSettledResult<{ data: unknown }>,
-    segment: 'courses' | 'instructors' | 'collections',
+    segment: 'courses' | 'instructors' | 'programs',
     changeFrequency: 'weekly' | 'monthly',
     priority: number,
   ) => {
@@ -80,7 +79,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
   addRoutes(coursesResult, 'courses', 'weekly', 0.8)
   addRoutes(instructorsResult, 'instructors', 'monthly', 0.6)
-  addRoutes(collectionsResult, 'collections', 'weekly', 0.7)
+  addRoutes(collectionsResult, 'programs', 'weekly', 0.7)
 
   return [...staticRoutes, ...dynamicRoutes]
 }

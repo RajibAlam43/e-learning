@@ -3,15 +3,13 @@
 import { useState, useEffect, useCallback } from 'react'
 import Image from 'next/image'
 import Link from 'next/link'
-import { ChevronDown, ChevronRight } from 'lucide-react'
+import { ChevronDown, ChevronRight, Layers, Users, GraduationCap } from 'lucide-react'
 import { useTranslations } from 'next-intl'
-import { useCourses } from '@/hooks/useCourses'
+import { usePublicCollections } from '@/hooks/useCourses'
 import { Pagination } from '@/components/shared/Pagination'
 import { ErrorState } from '@/components/shared/ErrorState'
-import type { CourseFilters } from '@/services/course.service'
-import type { components } from '@/types/api'
-
-type CourseSummary = components['schemas']['CourseSummaryResponse']
+import type { CollectionType } from '@/services/collection.service'
+import type { CollectionSummary } from '@/types'
 
 const SORT_OPTIONS = [
   { value: 'publishedAt,desc', labelKey: 'newest' },
@@ -21,27 +19,25 @@ const SORT_OPTIONS = [
   { value: 'priceBdt,desc', labelKey: 'priceHigh' },
 ] as const
 
-interface FilterGroupProps {
-  iconSrc: string
-  title: string
-  options: readonly string[]
-  value: string
-  onChange: (val: string) => void
+const PROGRAM_TYPES: readonly CollectionType[] = ['PACK', 'TRACK', 'DIPLOMA', 'DEGREE']
+
+interface TypeFilterProps {
+  value: CollectionType | ''
+  onChange: (val: CollectionType | '') => void
 }
 
-function FilterGroup({ iconSrc, title, options, value, onChange }: FilterGroupProps) {
+function TypeFilter({ value, onChange }: TypeFilterProps) {
+  const t = useTranslations('courses')
   const [open, setOpen] = useState(true)
 
   return (
     <div className="self-stretch rounded-lg bg-white flex flex-col items-start p-4 gap-4 transition-all duration-200 hover:shadow-[0px_2px_6px_rgba(16,24,40,0.04)]">
       <div className="self-stretch flex items-center justify-between gap-5">
-        <div className="flex items-center gap-2">
-          <Image src={iconSrc} alt="" width={24} height={24} className="h-6 w-6" />
-          <span className="leading-6 font-semibold text-[#262626] font-sans">{title}</span>
-        </div>
+        <span className="leading-6 font-semibold text-[#262626] font-sans">{t('programs.filters.type')}</span>
         <button
           type="button"
           onClick={() => setOpen(!open)}
+          aria-expanded={open}
           className="cursor-pointer border-none p-0 bg-transparent h-6 w-6 flex items-center justify-center transition-transform duration-200"
         >
           <ChevronDown className={`h-6 w-6 text-[#71717a] transition-transform duration-200 ${open ? '' : '-rotate-90'}`} />
@@ -50,15 +46,17 @@ function FilterGroup({ iconSrc, title, options, value, onChange }: FilterGroupPr
       <div className="self-stretch h-px bg-[#e8f0ff]" />
       {open && (
         <div className="self-stretch flex flex-col items-start gap-3">
-          {options.map((opt) => (
+          {PROGRAM_TYPES.map((type) => (
             <button
-              key={opt}
+              key={type}
               type="button"
-              onClick={() => onChange(value === opt ? '' : opt)}
+              onClick={() => onChange(value === type ? '' : type)}
               className="flex items-center gap-3 cursor-pointer border-none bg-transparent p-0 group"
             >
-              <input type="radio" name={title} checked={value === opt} readOnly className="m-0 h-4 w-4 cursor-pointer accent-[#1c3873]" />
-              <span className="text-sm leading-[150%] text-[#667085] font-sans transition-colors group-hover:text-[#1c3873]">{opt}</span>
+              <input type="radio" name="program-type" checked={value === type} readOnly className="m-0 h-4 w-4 cursor-pointer accent-[#1c3873]" />
+              <span className="text-sm leading-[150%] text-[#667085] font-sans transition-colors group-hover:text-[#1c3873]">
+                {t(`programs.types.${type}`)}
+              </span>
             </button>
           ))}
         </div>
@@ -67,39 +65,89 @@ function FilterGroup({ iconSrc, title, options, value, onChange }: FilterGroupPr
   )
 }
 
-function ProgramCard({ course }: { course: CourseSummary }) {
+function ProgramCard({ program }: { program: CollectionSummary }) {
   const t = useTranslations('courses')
-  const badgeText = course.categoryNames?.[0] ?? 'Program'
-  const isPopular = course.level === 'BEGINNER'
-  const badgeStyle = isPopular ? 'bg-[#d97706] text-[#fffbeb]' : 'bg-[#f5f3ff] text-[#8b5cf6]'
-  const badgeLabel = isPopular ? 'POPULAR' : badgeText
+
+  const priceParts = program.priceBdt === 0
+    ? { amount: t('card.free'), unit: '' }
+    : program.priceBdt != null
+      ? { amount: program.priceBdt.toLocaleString(), unit: ' BDT' }
+      : { amount: 'TBA', unit: '' }
 
   return (
-    <article className="group flex flex-1 flex-col items-start bg-white overflow-hidden min-w-[232px] max-w-[402px] transition-all duration-300 hover:shadow-[0px_8px_24px_rgba(16,24,40,0.12)] hover:-translate-y-1">
-      <div className="relative h-[249px] w-full shrink-0 overflow-hidden">
-        {course.thumbnailUrl ? (
-          <Image src={course.thumbnailUrl} alt={course.title ?? 'Course'} fill className="object-cover transition-transform duration-500 group-hover:scale-105" sizes="(max-width: 700px) 100vw, (max-width: 900px) 50vw, 33vw" />
+    <article className="group flex flex-1 flex-col items-start relative bg-white overflow-hidden rounded-lg transition-all duration-300 hover:shadow-[0px_8px_24px_rgba(16,24,40,0.12)] hover:-translate-y-1">
+      <div className="relative h-[200px] w-full shrink-0 overflow-hidden sm:h-[220px] md:h-[249px]">
+        {program.thumbnailUrl ? (
+          <Image
+            src={program.thumbnailUrl}
+            alt={program.title ?? 'Program'}
+            fill
+            sizes="(max-width: 700px) 100vw, (max-width: 900px) 50vw, 33vw"
+            className="object-cover transition-transform duration-500 group-hover:scale-105"
+          />
         ) : (
-          <div className="flex h-full w-full items-center justify-center bg-[#e5e5e5]" />
+          <div className="flex h-full w-full items-center justify-center bg-[#e5e5e5]">
+            <GraduationCap className="h-12 w-12 text-[#a3a3a3]" />
+          </div>
         )}
-        <span className={`absolute top-4 left-4 z-[1] rounded-[4px] flex items-center justify-center py-1 px-2 text-xs leading-5 font-medium font-sans transition-transform duration-300 group-hover:scale-105 ${badgeStyle}`}>
-          {badgeLabel}
-        </span>
+        {program.collectionType && (
+          <span className="absolute top-4 left-4 z-[1] rounded-[4px] flex items-center justify-center py-1 px-2 text-xs leading-5 font-medium font-sans bg-[#f5f3ff] text-[#8b5cf6] transition-transform duration-300 group-hover:scale-105">
+            {t(`programs.types.${program.collectionType}`)}
+          </span>
+        )}
       </div>
-      <div className="flex w-full flex-col items-start p-6 gap-4">
-        <div className="self-stretch flex flex-col items-start gap-1">
-          <h3 className="m-0 self-stretch text-xl leading-5 font-normal text-[#1c3873] font-heading">{course.title}</h3>
-          {course.shortDescription && (
-            <p className="self-stretch text-sm leading-[150%] text-[#5e5f5c] font-sans overflow-hidden text-ellipsis line-clamp-2">{course.shortDescription}</p>
+
+      <div className="flex w-full flex-col items-start gap-3 p-4 sm:p-5 md:gap-4 md:p-6">
+        <header className="flex flex-col items-start gap-1 w-full">
+          <h2 className="self-stretch font-heading text-lg font-medium leading-7 text-[#1c3873] sm:text-xl sm:leading-8">
+            <Link href={`/programs/${program.slug}`} className="no-underline transition-colors duration-300 hover:text-[#3b82f6]">
+              {program.title}
+            </Link>
+          </h2>
+          {program.shortDescription && (
+            <p className="self-stretch text-sm leading-[150%] text-[#5e5f5c] font-sans overflow-hidden text-ellipsis line-clamp-2">
+              {program.shortDescription}
+            </p>
           )}
+        </header>
+
+        <dl className="flex flex-wrap items-start content-start gap-x-3 gap-y-2 self-stretch">
+          {program.courseCount != null && (
+            <div className="inline-flex items-center gap-1">
+              <dt className="sr-only">courses</dt>
+              <dd className="inline-flex items-center gap-1 m-0">
+                <Layers className="h-4 w-4 text-[#6b6b68]" />
+                <span className="font-sans text-sm leading-[150%] text-[#6b6b68]">
+                  {t('programs.courseCount', { count: program.courseCount })}
+                </span>
+              </dd>
+            </div>
+          )}
+          {program.instructorNames && program.instructorNames.length > 0 && (
+            <div className="inline-flex min-w-0 items-center gap-1">
+              <dt className="sr-only">instructors</dt>
+              <dd className="inline-flex min-w-0 items-center gap-1 m-0">
+                <Users className="h-4 w-4 shrink-0 text-[#6b6b68]" />
+                <span className="truncate font-sans text-sm leading-[150%] text-[#6b6b68]">
+                  {program.instructorNames.join(', ')}
+                </span>
+              </dd>
+            </div>
+          )}
+        </dl>
+
+        <div className="flex w-full items-center justify-between gap-3 self-stretch">
+          <p className="font-sans text-base font-semibold leading-6 text-[#806600] whitespace-nowrap">
+            {priceParts.amount}{priceParts.unit && <span className="font-normal">{priceParts.unit}</span>}
+          </p>
+          <Link
+            href={`/programs/${program.slug}`}
+            className="inline-flex h-10 shrink-0 items-center justify-center gap-2 rounded-[6px] px-4 py-2.5 font-sans text-sm font-semibold leading-6 text-white no-underline cursor-pointer transition-all duration-300 hover:shadow-[0px_4px_12px_rgba(79,103,216,0.4)] hover:brightness-110 bg-[linear-gradient(19.99deg,#4f67d8,#3a4fc2_60%,#2e3fa8)] shadow-[inset_0px_-1px_0px_rgba(0,0,0,0.18),inset_0px_1px_0px_rgba(255,255,255,0.12)]"
+          >
+            {t('card.seeDetails')}
+            <ChevronRight className="h-5 w-5 transition-transform duration-300 group-hover:translate-x-0.5" />
+          </Link>
         </div>
-        <Link
-          href={`/courses/${course.slug}`}
-          className="self-stretch h-11 shrink-0 flex items-center justify-center gap-2 rounded-md border border-solid border-[rgba(59,130,246,0.3)] bg-white text-base leading-6 font-semibold text-[#3b82f6] no-underline font-sans cursor-pointer transition-all duration-200 hover:bg-[#eff6ff] hover:shadow-[0px_4px_12px_rgba(59,130,246,0.15)]"
-        >
-          {t('learnMore')}
-          <ChevronRight className="h-6 w-6 transition-transform duration-200 group-hover:translate-x-0.5" />
-        </Link>
       </div>
     </article>
   )
@@ -126,20 +174,19 @@ export default function ProgramsClient() {
   const [currentPage, setCurrentPage] = useState(0)
   const ITEMS_PER_PAGE = 9
 
-  const [typeFilter, setTypeFilter] = useState('')
-  const [levelFilter, setLevelFilter] = useState('')
-  const [durationFilter, setDurationFilter] = useState('')
-  const [studyModeFilter, setStudyModeFilter] = useState('')
+  const [typeFilter, setTypeFilter] = useState<CollectionType | ''>('')
 
-  const filters: CourseFilters = {
+  // Filter changes reset pagination so users never land on an empty later page.
+  // eslint-disable-next-line react-hooks/set-state-in-effect
+  useEffect(() => { setCurrentPage(0) }, [typeFilter, sortValue])
+
+  const { data, isLoading, isError, error, refetch } = usePublicCollections({
     page: currentPage,
     size: ITEMS_PER_PAGE,
+    type: typeFilter || undefined,
     sort: [sortValue],
-    level: levelFilter ? (levelFilter as 'BEGINNER' | 'INTERMEDIATE' | 'ADVANCED') : undefined,
-  }
-
-  const { data, isLoading, isError, error, refetch } = useCourses(filters)
-  const courses = data?.content ?? []
+  })
+  const programs = data?.content ?? []
   const totalPages = data?.totalPages ?? 1
   const totalElements = data?.totalElements ?? 0
 
@@ -150,17 +197,10 @@ export default function ProgramsClient() {
     return () => document.removeEventListener('click', handler)
   }, [sortOpen])
 
-  // Filter changes reset pagination so users never land on an empty later page.
-  // eslint-disable-next-line react-hooks/set-state-in-effect
-  useEffect(() => { setCurrentPage(0) }, [levelFilter, typeFilter, durationFilter, studyModeFilter, sortValue])
-
   const handlePageChange = useCallback((page: number) => {
     setCurrentPage(page)
     window.scrollTo({ top: 0, behavior: 'smooth' })
   }, [])
-
-  const hasActiveFilters = typeFilter || levelFilter || durationFilter || studyModeFilter
-  const clearFilters = useCallback(() => { setTypeFilter(''); setLevelFilter(''); setDurationFilter(''); setStudyModeFilter('') }, [])
 
   const sortLabel = SORT_OPTIONS.find((s) => s.value === sortValue)
     ? t(`sort.${SORT_OPTIONS.find((s) => s.value === sortValue)!.labelKey}`)
@@ -177,13 +217,10 @@ export default function ProgramsClient() {
 
       <main className="w-full -mt-6 pb-12 sm:-mt-8 md:-mt-10 md:pb-20">
         <div className="mx-auto max-w-[1440px] flex flex-row gap-3 px-4 sm:px-5 lg:px-10">
-          <aside className="w-[220px] shrink-0 flex flex-col items-start gap-3 text-base text-[#262626] font-sans max-[750px]:w-full max-[750px]:flex-row max-[750px]:flex-wrap max-[750px]:gap-3">
-            <FilterGroup iconSrc="/images/certificate.png" title={t('programs.filters.type')} options={['Diploma', 'Certification', 'Advanced'] as const} value={typeFilter} onChange={setTypeFilter} />
-            <FilterGroup iconSrc="/images/level-program.png" title={t('filters.level')} options={['BEGINNER', 'INTERMEDIATE', 'ADVANCED'] as const} value={levelFilter} onChange={setLevelFilter} />
-            <FilterGroup iconSrc="/images/duration-program.png" title={t('filters.duration')} options={['3 months', '6 months', '1 years'] as const} value={durationFilter} onChange={setDurationFilter} />
-            <FilterGroup iconSrc="/images/calendar-program.png" title={t('programs.filters.studyMode')} options={['Fixed Schedule', 'Self-paced'] as const} value={studyModeFilter} onChange={setStudyModeFilter} />
-            {hasActiveFilters && (
-              <button type="button" onClick={clearFilters} className="self-stretch h-11 flex items-center justify-center rounded-lg border border-solid border-[#e5e5e5] bg-white text-sm leading-5 font-medium text-[#667085] cursor-pointer transition-all duration-200 hover:bg-[#f5f5f5] hover:text-[#1c3873] font-sans">{t('filters.clear')}</button>
+          <aside className="w-[220px] shrink-0 flex flex-col items-start gap-3 text-base text-[#262626] font-sans max-[750px]:w-full">
+            <TypeFilter value={typeFilter} onChange={setTypeFilter} />
+            {typeFilter && (
+              <button type="button" onClick={() => setTypeFilter('')} className="self-stretch h-11 flex items-center justify-center rounded-lg border border-solid border-[#e5e5e5] bg-white text-sm leading-5 font-medium text-[#667085] cursor-pointer transition-all duration-200 hover:bg-[#f5f5f5] hover:text-[#1c3873] font-sans">{t('filters.clear')}</button>
             )}
           </aside>
 
@@ -215,9 +252,9 @@ export default function ProgramsClient() {
             ) : (
               <>
                 <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 md:gap-[12px] xl:grid-cols-3">
-                  {isLoading ? Array.from({ length: 6 }).map((_, i) => <ProgramCardSkeleton key={i} />) : courses.map((course) => <ProgramCard key={course.id} course={course} />)}
+                  {isLoading ? Array.from({ length: 6 }).map((_, i) => <ProgramCardSkeleton key={i} />) : programs.map((program) => <ProgramCard key={program.id} program={program} />)}
                 </div>
-                {!isLoading && courses.length === 0 && (
+                {!isLoading && programs.length === 0 && (
                   <div className="flex flex-col items-center justify-center gap-4 py-20">
                     <p className="font-sans text-lg text-[#71717a]">{t('empty')}</p>
                   </div>
