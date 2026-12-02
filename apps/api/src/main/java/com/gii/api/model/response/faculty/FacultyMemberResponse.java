@@ -26,6 +26,7 @@ public record FacultyMemberResponse(
     String expertiseArea,
     List<String> specialties,
     Integer yearsExperience,
+    Integer studentsCount,
     String credentialsTextEn,
     String institutionEn,
     String expertiseAreaEn,

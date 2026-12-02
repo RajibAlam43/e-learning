@@ -4,7 +4,7 @@ import { useTranslations } from 'next-intl'
 
 import Image from 'next/image'
 import { useInstructor } from '@/hooks/useInstructors'
-import { BookOpen, Clock } from 'lucide-react'
+import { BookOpen, Clock, Users } from 'lucide-react'
 import { ErrorState } from '@/components/shared/ErrorState'
 import { CourseCard } from '@/components/public/CourseCard'
 import type { components } from '@/types/api'
@@ -52,8 +52,8 @@ export default function InstructorDetailClient({ slug, initialData }: Instructor
 
   return (
     <main className="min-h-screen bg-white">
-      <section className="bg-[var(--color-secondary-blue-50)] py-16">
-        <div className="container mx-auto px-5">
+      <section className="relative pt-[48px] pb-16 bg-cover bg-center" style={{ backgroundImage: "url('/images/course-detail-page-hero.png')" }}>
+        <div className="container relative z-10 mx-auto px-5">
           <div className="flex flex-col items-center gap-8 sm:flex-row sm:items-start">
             <div className="relative h-32 w-32 shrink-0 overflow-hidden rounded-full bg-white shadow-md">
               {instructor.avatarUrl ? (
@@ -68,20 +68,23 @@ export default function InstructorDetailClient({ slug, initialData }: Instructor
             </div>
 
             <div className="flex flex-col items-center gap-3 text-center sm:items-start sm:text-left">
-              <h1 className="font-heading text-[36px] font-semibold leading-[44px] tracking-[-1px] text-[var(--color-text-headline-primary)] max-md:text-[28px] max-md:leading-[34px]">
+              <h1 className="font-heading text-[36px] font-semibold leading-[44px] tracking-[-1px] text-white max-md:text-[28px] max-md:leading-[34px]">
                 {instructor.displayName ?? instructor.fullName}
               </h1>
               {instructor.headline && (
-                <p className="font-sans text-lg text-[var(--color-secondary-blue-500)]">{instructor.headline}</p>
+                <p className="font-sans text-lg text-[#d4d4d4]">{instructor.headline}</p>
               )}
               {(instructor.institution || instructor.expertiseArea) && (
-                <p className="font-sans text-base text-[var(--color-text-body-secondary)]">
+                <p className="font-sans text-base text-[#d4d4d4]">
                   {[instructor.expertiseArea, instructor.institution].filter(Boolean).join(' at ')}
                 </p>
               )}
-              <div className="flex items-center gap-6 font-sans text-sm text-[var(--color-neutral-600)]">
+              <div className="flex flex-wrap items-center gap-x-6 gap-y-2 font-sans text-sm text-[#d4d4d4]">
                 {instructor.yearsExperience != null && (
                   <span className="flex items-center gap-1"><Clock className="h-4 w-4" />{instructor.yearsExperience}{ui('yearsExperience')}</span>
+                )}
+                {instructor.studentsCount != null && (
+                  <span className="flex items-center gap-1"><Users className="h-4 w-4" />{instructor.studentsCount}{ui('studentsCount')}</span>
                 )}
                 {instructor.publishedCourses && (
                   <span className="flex items-center gap-1"><BookOpen className="h-4 w-4" />{instructor.publishedCourses.length} {ui('courses2')}</span>

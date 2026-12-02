@@ -65,6 +65,8 @@ public class FacultyMember extends BaseUuidEntity {
 
   private Integer yearsExperience;
 
+  private Integer studentsCount;
+
   private String photoObjectKey;
 
   @Column(nullable = false)

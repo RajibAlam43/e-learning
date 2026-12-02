@@ -1,10 +1,12 @@
 package com.gii.api.service.pub;
 
+import com.gii.api.model.response.CourseProgramRef;
 import com.gii.api.model.response.CourseSummaryResponse;
 import com.gii.api.model.response.PageResponse;
 import com.gii.api.model.response.academic.SemesterResponse;
 import com.gii.api.service.localization.LocalizedContentService;
 import com.gii.api.service.storage.AssetUrlService;
+import com.gii.common.entity.collection.CollectionCourse;
 import com.gii.common.entity.course.Course;
 import com.gii.common.entity.course.CourseCategory;
 import com.gii.common.entity.course.CourseInstructor;
@@ -12,6 +14,7 @@ import com.gii.common.enums.CourseLanguage;
 import com.gii.common.enums.CourseLevel;
 import com.gii.common.enums.PublishStatus;
 import com.gii.common.enums.ReviewStatus;
+import com.gii.common.repository.collection.CollectionCourseRepository;
 import com.gii.common.repository.course.CourseCategoryRepository;
 import com.gii.common.repository.course.CourseInstructorRepository;
 import com.gii.common.repository.course.CourseRepository;
@@ -46,6 +49,7 @@ public class AllCoursesService {
   private final CourseCategoryRepository courseCategoryRepository;
   private final CourseInstructorRepository courseInstructorRepository;
   private final CourseReviewRepository courseReviewRepository;
+  private final CollectionCourseRepository collectionCourseRepository;
   private final AssetUrlService assetUrlService;
   private final LocalizedContentService localizedContentService;
 
@@ -66,6 +70,7 @@ public class AllCoursesService {
     Map<UUID, List<String>> categoryNamesByCourseId = getCategoryNamesByCourseId(courseIds);
     Map<UUID, List<String>> instructorNamesByCourseId = getInstructorNamesByCourseId(courseIds);
     Map<UUID, ReviewAggregate> reviewsByCourseId = getReviewAggregates(courseIds);
+    Map<UUID, List<CourseProgramRef>> programsByCourseId = getProgramsByCourseId(courseIds);
 
     List<CourseSummaryResponse> courses =
         courseList.stream()
@@ -74,7 +79,8 @@ public class AllCoursesService {
                     course,
                     categoryNamesByCourseId.getOrDefault(course.getId(), List.of()),
                     instructorNamesByCourseId.getOrDefault(course.getId(), List.of()),
-                    reviewsByCourseId.getOrDefault(course.getId(), ReviewAggregate.EMPTY)))
+                    reviewsByCourseId.getOrDefault(course.getId(), ReviewAggregate.EMPTY),
+                    programsByCourseId.getOrDefault(course.getId(), List.of())))
             .toList();
 
     return PageResponse.<CourseSummaryResponse>builder()
@@ -104,13 +110,15 @@ public class AllCoursesService {
     Map<UUID, List<String>> categories = getCategoryNamesByCourseId(courseIds);
     Map<UUID, List<String>> instructors = getInstructorNamesByCourseId(courseIds);
     Map<UUID, ReviewAggregate> reviews = getReviewAggregates(courseIds);
+    Map<UUID, List<CourseProgramRef>> programs = getProgramsByCourseId(courseIds);
     return courses.stream()
         .map(course ->
             toCourseSummaryResponse(
                 course,
                 categories.getOrDefault(course.getId(), List.of()),
                 instructors.getOrDefault(course.getId(), List.of()),
-                reviews.getOrDefault(course.getId(), ReviewAggregate.EMPTY)))
+                reviews.getOrDefault(course.getId(), ReviewAggregate.EMPTY),
+                programs.getOrDefault(course.getId(), List.of())))
         .toList();
   }
 
@@ -198,8 +206,10 @@ public class AllCoursesService {
       Course course,
       List<String> categoryNames,
       List<String> instructorNames,
-      ReviewAggregate reviews) {
+      ReviewAggregate reviews,
+      List<CourseProgramRef> programs) {
     return CourseSummaryResponse.builder()
+        .programs(programs)
         .id(course.getId())
         .title(localizedContentService.text(course.getTitle(), course.getTitleEn()))
         .slug(course.getSlug())
@@ -220,6 +230,28 @@ public class AllCoursesService {
         .instructorNames(instructorNames.stream().sorted(Comparator.naturalOrder()).toList())
         .averageRating(reviews.averageRating())
         .totalReviews(reviews.totalReviews())
+        .build();
+  }
+
+  private Map<UUID, List<CourseProgramRef>> getProgramsByCourseId(List<UUID> courseIds) {
+    if (courseIds.isEmpty()) {
+      return Map.of();
+    }
+    return collectionCourseRepository
+        .findByCourse_IdInAndCollection_StatusWithCollection(courseIds, PublishStatus.PUBLISHED)
+        .stream()
+        .collect(
+            Collectors.groupingBy(
+                cc -> cc.getCourse().getId(),
+                Collectors.mapping(this::toProgramRef, Collectors.toList())));
+  }
+
+  private CourseProgramRef toProgramRef(CollectionCourse collectionCourse) {
+    var collection = collectionCourse.getCollection();
+    return CourseProgramRef.builder()
+        .id(collection.getId())
+        .title(localizedContentService.text(collection.getTitle(), collection.getTitleEn()))
+        .slug(collection.getSlug())
         .build();
   }
 

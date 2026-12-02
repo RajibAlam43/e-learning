@@ -1,5 +1,6 @@
 package com.gii.api.model.response;
 
+import java.util.List;
 import java.util.UUID;
 import lombok.Builder;
 
@@ -13,4 +14,6 @@ public record CollectionCourseSummaryResponse(
     Boolean isMandatory,
     UUID courseTemplateId,
     Integer credits,
-    Boolean available) {}
+    Boolean available,
+    String termLabel,
+    List<String> prerequisiteTitles) {}

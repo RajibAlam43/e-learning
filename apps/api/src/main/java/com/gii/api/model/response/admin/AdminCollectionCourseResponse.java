@@ -12,4 +12,5 @@ public record AdminCollectionCourseResponse(
     Boolean isMandatory,
     UUID courseTemplateId,
     Integer credits,
+    String termLabel,
     com.gii.common.enums.PublishStatus status) {}

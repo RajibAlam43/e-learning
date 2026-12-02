@@ -98,6 +98,9 @@ public class InstructorProfile {
   @Column(name = "years_experience")
   private Integer yearsExperience;
 
+  @Column(name = "students_count")
+  private Integer studentsCount;
+
   @PrePersist
   protected void onCreate() {
     Instant now = Instant.now();

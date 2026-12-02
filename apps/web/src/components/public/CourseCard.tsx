@@ -2,7 +2,7 @@
 
 import Image from 'next/image'
 import Link from 'next/link'
-import { Star, Clock, MonitorPlay, Users, ChevronRight } from 'lucide-react'
+import { Star, Award, Layers, MonitorPlay, Users, ChevronRight } from 'lucide-react'
 import { useTranslations } from 'next-intl'
 import type { CourseSummary } from '@/types'
 
@@ -54,14 +54,33 @@ export function CourseCard({ course }: CourseCardProps) {
 
       {/* Card body */}
       <div className="flex w-full flex-col items-start gap-3 p-4 sm:p-5 md:gap-4 md:p-6 relative z-0">
-        {/* Rating + Title */}
-        <header className="flex flex-col items-start gap-1 w-full">
-          <div className="inline-flex items-center gap-1" aria-label="Course rating 4.9 out of 5 from 52 reviews">
-            <Star className="h-4 w-4 fill-amber-500 text-amber-500 transition-transform duration-300 group-hover:rotate-12" />
-            <span className="font-sans text-sm leading-[150%] text-[#1c3873]">
-              4.9 (52)
-            </span>
+        {/* Program + rating */}
+        {(course.programs && course.programs.length > 0) || course.averageRating != null ? (
+          <div className="flex w-full items-center justify-between gap-3">
+            {course.programs && course.programs.length > 0 ? (
+              <div className="inline-flex min-w-0 items-center gap-1.5">
+                <Layers className="h-4 w-4 shrink-0 text-[#6b6b68]" />
+                <span className="truncate font-sans text-xs text-[#6b6b68]">
+                  {t('card.partOf')}: {course.programs.map((program, index) => (
+                    <span key={program.id}>
+                      {index > 0 && ', '}
+                      <Link href={`/programs/${program.slug}`} className="text-[#2563eb] hover:underline">{program.title}</Link>
+                    </span>
+                  ))}
+                </span>
+              </div>
+            ) : <span />}
+            {course.averageRating != null && (
+              <div className="inline-flex shrink-0 items-center gap-1" aria-label={`Course rating ${course.averageRating} out of 5${course.totalReviews ? ` from ${course.totalReviews} reviews` : ''}`}>
+                <Star className="h-4 w-4 fill-amber-500 text-amber-500 transition-transform duration-300 group-hover:rotate-12" />
+                <span className="font-sans text-sm leading-[150%] text-[#1c3873]">
+                  {course.averageRating.toFixed(1)}{course.totalReviews ? ` (${course.totalReviews})` : ''}
+                </span>
+              </div>
+            )}
           </div>
+        ) : null}
+        <header className="flex flex-col items-start gap-1 w-full">
           <h2 className="self-stretch font-heading text-lg font-medium leading-7 text-[#1c3873] sm:text-xl sm:leading-8 md:text-2xl md:leading-8">
             <Link
               href={`/courses/${course.slug}`}
@@ -74,13 +93,13 @@ export function CourseCard({ course }: CourseCardProps) {
 
         {/* Metadata */}
         <dl className="flex flex-wrap items-start content-start gap-x-[12px] gap-y-[8px] self-stretch">
-          {course.level && (
+          {course.credits != null && (
             <div className="inline-flex items-center gap-1">
-              <dt className="sr-only">{t(`filters.${course.level.toLowerCase()}`)}</dt>
+              <dt className="sr-only">{t('card.credits', { count: course.credits })}</dt>
               <dd className="inline-flex items-center gap-1 m-0">
-                <Clock className="h-4 w-4 text-[#6b6b68]" />
+                <Award className="h-4 w-4 text-[#6b6b68]" />
                 <span className="font-sans text-sm leading-[150%] text-[#6b6b68]">
-                  {t(`filters.${course.level.toLowerCase()}`)}
+                  {t('card.credits', { count: course.credits })}
                 </span>
               </dd>
             </div>

@@ -170,6 +170,39 @@
     "description": "Global Islamic Institute is a comprehensive e-learning platform offering Quranic studies, Islamic education for all ages, and character development. Our mission is to provide general and advanced Islamic education to help individuals succeed, God willing.\n\nWe emphasize interactive learning and community engagement to create a supportive environment. Our courses are accessible and enriching, promoting lifelong learning and spiritual growth.",
     "cta": "Learn more"
   },
+  "cartPage": {
+    "emptyTitle": "Your cart is empty",
+    "emptyDescription": "Browse courses and programs to add them to your cart.",
+    "browseCourses": "Browse courses",
+    "browsePrograms": "Browse programs",
+    "priceAtCheckout": "Price shown at checkout",
+    "priceAtCheckoutNote": "Some items don't show a price until checkout.",
+    "remove": "Remove"
+  },
+  "programDetail": {
+    "notFound": "Program not found",
+    "tba": "TBA",
+    "allPrograms": "All programs",
+    "eyebrow": "Program",
+    "secureYourSeat": "Secure Your Seat",
+    "creditsToGraduate": "{count} credits to graduate",
+    "expectedDuration": "{count, plural, one {Expected # month} other {Expected # months}}",
+    "courseCount": "{count, plural, one {# course} other {# courses}}",
+    "electiveCredits": "Up to {count} elective credits",
+    "programFee": "Program Fee",
+    "viewCart": "View cart",
+    "addToCart": "Add to cart",
+    "about": "About this program",
+    "taughtBy": "Taught by {names}",
+    "curriculum": "Curriculum Structure",
+    "elective": "Elective",
+    "mandatory": "Mandatory",
+    "comingSoon": "Coming soon",
+    "credits": "{count, plural, one {# credit} other {# credits}}",
+    "prerequisite": "Prerequisite",
+    "noPrerequisite": "No prerequisite — open enrollment",
+    "courseDetails": "Course details"
+  },
   "programs": {
     "title": "Programs",
     "description": "Our comprehensive diploma programs provide in-depth knowledge across various Islamic disciplines.",
@@ -437,6 +470,8 @@
       "level": "Level",
       "videos": "{count} videos",
       "liveClass": "{count} live class",
+      "credits": "{count, plural, one {# credit} other {# credits}}",
+      "partOf": "Part of",
       "free": "Free",
       "enroll": "Enroll Now",
       "continue": "Continue Learning",
@@ -696,6 +731,7 @@
     "complete2": "% complete",
     "complete3": "% complete ·",
     "yearsExperience": "+ years experience",
+    "studentsCount": " students mentored",
     "about": "About",
     "accuracy": "Accuracy",
     "americaNewYorkGmt5": "America/New_York (GMT-5)",
@@ -1029,6 +1065,7 @@
     "specialties": "Specialties",
     "experience": "Experience",
     "yearsExperience": "{count, plural, one {# year} other {# years}}",
+    "studentsCount": "{count, plural, one {# student mentored} other {# students mentored}}",
     "previousProfiles": "Previous profiles",
     "nextProfiles": "Next profiles",
     "title": "Faculty",
@@ -1040,6 +1077,7 @@
     "loading": "Loading faculty profiles…",
     "error": "Faculty profiles could not be loaded. Please try again.",
     "retry": "Try again",
-    "empty": "Faculty profiles will be added soon."
+    "empty": "Faculty profiles will be added soon.",
+    "noPublicProfile": "No public profile"
   }
 }

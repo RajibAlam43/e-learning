@@ -3,6 +3,7 @@ package com.gii.api.service.pub;
 import com.gii.api.model.response.CategoryResponse;
 import com.gii.api.model.response.CourseDetailsResponse;
 import com.gii.api.model.response.CourseLiveClassSummaryResponse;
+import com.gii.api.model.response.CourseProgramRef;
 import com.gii.api.model.response.CourseQuizSummaryResponse;
 import com.gii.api.model.response.CourseSectionItemResponse;
 import com.gii.api.model.response.CourseSectionResponse;
@@ -29,6 +30,7 @@ import com.gii.common.enums.MediaProvider;
 import com.gii.common.enums.PublishStatus;
 import com.gii.common.enums.ReviewStatus;
 import com.gii.common.enums.SectionItemType;
+import com.gii.common.repository.collection.CollectionCourseRepository;
 import com.gii.common.repository.course.CourseCategoryRepository;
 import com.gii.common.repository.course.CourseInstructorRepository;
 import com.gii.common.repository.course.CourseRepository;
@@ -72,6 +74,7 @@ public class CourseDetailsService {
   private final QuizQuestionRepository quizQuestionRepository;
   private final LiveClassSlotRepository liveClassSlotRepository;
   private final LiveClassRepository liveClassRepository;
+  private final CollectionCourseRepository collectionCourseRepository;
 
   public CourseDetailsResponse execute(String slug) {
     Course course =
@@ -198,6 +201,7 @@ public class CourseDetailsService {
         .studyMode(course.getStudyMode())
         .credits(course.getCredits())
         .semester(course.getSemester() == null ? null : SemesterResponse.from(course.getSemester()))
+        .programs(getPrograms(course.getId()))
         .timezone(course.getTimezone())
         .enrollmentStartsAt(course.getEnrollmentStartsAt())
         .enrollmentEndsAt(course.getEnrollmentEndsAt())
@@ -216,6 +220,22 @@ public class CourseDetailsService {
         .totalReviews(totalReviews)
         .sections(sectionResponses)
         .build();
+  }
+
+  private List<CourseProgramRef> getPrograms(UUID courseId) {
+    return collectionCourseRepository
+        .findByCourse_IdInAndCollection_StatusWithCollection(
+            List.of(courseId), PublishStatus.PUBLISHED)
+        .stream()
+        .map(cc -> {
+          var collection = cc.getCollection();
+          return CourseProgramRef.builder()
+              .id(collection.getId())
+              .title(localizedContentService.text(collection.getTitle(), collection.getTitleEn()))
+              .slug(collection.getSlug())
+              .build();
+        })
+        .toList();
   }
 
   private LessonVideoResponse toCourseVideo(String youtubeVideoId) {

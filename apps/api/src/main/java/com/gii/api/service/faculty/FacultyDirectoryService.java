@@ -208,6 +208,7 @@ public class FacultyDirectoryService {
                 t == null ? m.getSpecialties() : t.getSpecialties(),
                 t == null ? m.getSpecialtiesEn() : t.getSpecialtiesEn()),
         t == null ? m.getYearsExperience() : t.getYearsExperience(),
+        t == null ? m.getStudentsCount() : t.getStudentsCount(),
         t == null ? m.getCredentialsTextEn() : t.getCredentialsTextEn(),
         t == null ? m.getInstitutionEn() : t.getInstitutionEn(),
         t == null ? m.getExpertiseAreaEn() : t.getExpertiseAreaEn(),
@@ -236,6 +237,7 @@ public class FacultyDirectoryService {
       person.setSpecialties(details.specialties());
       person.setSpecialtiesEn(details.specialtiesEn());
       person.setYearsExperience(details.yearsExperience());
+      person.setStudentsCount(details.studentsCount());
     } else {
       teacher.setCredentialsText(clean(details.credentialsText()));
       teacher.setCredentialsTextEn(clean(details.credentialsTextEn()));
@@ -246,6 +248,7 @@ public class FacultyDirectoryService {
       teacher.setSpecialties(details.specialties());
       teacher.setSpecialtiesEn(details.specialtiesEn());
       teacher.setYearsExperience(details.yearsExperience());
+      teacher.setStudentsCount(details.studentsCount());
     }
   }
 

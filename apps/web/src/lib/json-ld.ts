@@ -23,6 +23,21 @@ export function courseJsonLd(course: Record<string, unknown>) {
   }
 }
 
+export function collectionJsonLd(collection: Record<string, unknown>) {
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'Course',
+    name: collection.title,
+    description: collection.shortDescription || collection.description,
+    provider: {
+      '@type': 'Organization',
+      name: APP_CONFIG.name,
+      sameAs: APP_CONFIG.url,
+    },
+    ...(collection.thumbnailUrl ? { image: collection.thumbnailUrl as string } : {}),
+  }
+}
+
 export function instructorJsonLd(instructor: Record<string, unknown>) {
   return {
     '@context': 'https://schema.org',

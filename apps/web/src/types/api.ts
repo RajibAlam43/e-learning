@@ -3540,6 +3540,8 @@ export interface components {
             specialtiesEn?: string[];
             /** Format: int32 */
             yearsExperience?: number;
+            /** Format: int32 */
+            studentsCount?: number;
         };
         SaveFacultyMemberRequest: {
             /** Format: uuid */
@@ -3591,6 +3593,8 @@ export interface components {
             institutionEn?: string;
             expertiseAreaEn?: string;
             specialtiesEn?: string[];
+            /** Format: int32 */
+            studentsCount?: number;
         };
         SaveFacultyGroupRequest: {
             name: string;
@@ -3661,6 +3665,7 @@ export interface components {
             /** Format: int32 */
             position: number;
             isMandatory?: boolean;
+            termLabel?: string;
         };
         SaveProgramCurriculumRequest: {
             /** Format: int32 */
@@ -3685,6 +3690,7 @@ export interface components {
             courseTemplateId?: string;
             /** Format: int32 */
             credits?: number;
+            termLabel?: string;
             /** @enum {string} */
             status?: "DRAFT" | "PUBLISHED" | "ARCHIVED";
         };
@@ -6189,6 +6195,13 @@ export interface components {
             /** Format: int32 */
             credits?: number;
             semester?: components["schemas"]["SemesterResponse"];
+            programs?: components["schemas"]["CourseProgramRef"][];
+        };
+        CourseProgramRef: {
+            /** Format: uuid */
+            id?: string;
+            title?: string;
+            slug?: string;
         };
         InstructorDetailsResponse: {
             /** Format: uuid */
@@ -6205,6 +6218,8 @@ export interface components {
             specialties?: string[];
             /** Format: int32 */
             yearsExperience?: number;
+            /** Format: int32 */
+            studentsCount?: number;
             publishedCourses?: components["schemas"]["CourseSummaryResponse"][];
         };
         PageResponseCourseSummaryResponse: {
@@ -6278,6 +6293,7 @@ export interface components {
             /** Format: int32 */
             credits?: number;
             semester?: components["schemas"]["SemesterResponse"];
+            programs?: components["schemas"]["CourseProgramRef"][];
         };
         CourseLiveClassSummaryResponse: {
             /** Format: uuid */
@@ -6388,6 +6404,8 @@ export interface components {
             /** Format: int32 */
             credits?: number;
             available?: boolean;
+            termLabel?: string;
+            prerequisiteTitles?: string[];
         };
         CollectionDetailsResponse: {
             /** Format: uuid */

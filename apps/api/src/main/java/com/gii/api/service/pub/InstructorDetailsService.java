@@ -71,6 +71,7 @@ public class InstructorDetailsService {
                         profile.getSpecialties(), profile.getSpecialtiesEn()))
                 .orElseGet(List::of))
         .yearsExperience(profile.getYearsExperience())
+        .studentsCount(profile.getStudentsCount())
         .publishedCourses(publishedCourses)
         .build();
   }

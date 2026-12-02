@@ -8,5 +8,7 @@ import org.springframework.data.jpa.repository.JpaRepository;
 public interface CoursePrerequisiteRepository extends JpaRepository<CoursePrerequisite, UUID> {
   List<CoursePrerequisite> findByCourseTemplateId(UUID templateId);
 
+  List<CoursePrerequisite> findByCourseTemplateIdIn(List<UUID> templateIds);
+
   void deleteByCourseTemplateId(UUID templateId);
 }

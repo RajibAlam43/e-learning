@@ -29,4 +29,5 @@ public record CourseSummaryResponse(
     Double averageRating,
     Long totalReviews,
     Integer credits,
-    SemesterResponse semester) {}
+    SemesterResponse semester,
+    List<CourseProgramRef> programs) {}

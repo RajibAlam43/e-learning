@@ -7,6 +7,7 @@ import { useRouter } from 'next/navigation'
 import { useTranslations, useLocale } from 'next-intl'
 import { Search, Globe, ShoppingCart, Menu, X, LayoutDashboard, LogOut } from 'lucide-react'
 import { useAuthStore } from '@/store/auth.store'
+import { useCartStore } from '@/store/cart.store'
 import { useLogout } from '@/hooks/useAuth'
 import { ROUTES } from '@/constants/routes'
 import { setLocaleCookie } from '@/lib/locale-cookie'
@@ -25,6 +26,7 @@ export function Navbar() {
   const [scrolled, setScrolled] = useState(false)
   const [search, setSearch] = useState('')
   const { isAuthenticated, user, isSessionReady } = useAuthStore()
+  const cartCount = useCartStore((s) => (s.hasHydrated ? s.items.length : 0))
   const logoutMutation = useLogout()
   const [profileOpen, setProfileOpen] = useState(false)
   const ready = isSessionReady
@@ -161,16 +163,21 @@ export function Navbar() {
               <span>{LOCALE_OPTIONS.find((l) => l.code !== locale)?.label ?? 'En'}</span>
             </button>
 
-            <button
-              type="button"
-              aria-label="Shopping cart"
-              className="flex h-11 w-11 items-center justify-center rounded-sm transition-colors duration-200 hover:bg-[var(--color-neutral-100)] cursor-pointer"
+            <Link
+              href="/cart"
+              aria-label={cartCount > 0 ? `Shopping cart, ${cartCount} items` : 'Shopping cart'}
+              className="relative flex h-11 w-11 items-center justify-center rounded-sm transition-colors duration-200 hover:bg-[var(--color-neutral-100)] cursor-pointer"
             >
               <ShoppingCart
                 className="h-5 w-5 text-[var(--color-secondary-blue-600)]"
                 strokeWidth={1.5}
               />
-            </button>
+              {cartCount > 0 && (
+                <span className="absolute top-1 right-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-[#b45309] px-1 font-sans text-[10px] font-semibold leading-none text-[#fffbeb]">
+                  {cartCount > 9 ? '9+' : cartCount}
+                </span>
+              )}
+            </Link>
 
             {!ready ? (
               <div className="h-9 w-9 rounded-full bg-gray-200 animate-pulse" />

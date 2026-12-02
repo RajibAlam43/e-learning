@@ -237,6 +237,7 @@ public class AdminCollectionManagementService {
                     .course(courseById.get(item.courseId()))
                     .position(item.position())
                     .isMandatory(!Boolean.FALSE.equals(item.isMandatory()))
+                    .termLabel(item.termLabel())
                     .build())
             .toList();
     validateProgram(collection, newRows);
@@ -267,6 +268,7 @@ public class AdminCollectionManagementService {
                     .courseSlug(row.getCourse().getSlug())
                     .position(row.getPosition())
                     .isMandatory(row.getIsMandatory())
+                    .termLabel(row.getTermLabel())
                     .build())
             .toList();
     return AdminCollectionDetailResponse.builder()
