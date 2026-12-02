@@ -21,7 +21,7 @@ export function useCartCheckout({ items, fullName, identifier, channel, agreedTo
   const initiatePayment = useInitiatePayment()
   const [processing, setProcessing] = useState(false)
   const inFlight = useRef(false)
-  const existingOrderId = useRef<string | null>(null)
+  const existingOrder = useRef<{ fingerprint: string; userId: string; orderId: string } | null>(null)
 
   async function handleCheckout(provider: 'BKASH' | 'SSLCOMMERZ') {
     if (inFlight.current || !isSessionReady) return
@@ -38,14 +38,16 @@ export function useCartCheckout({ items, fullName, identifier, channel, agreedTo
     setProcessing(true)
     let navigating = false
     try {
-      let orderId = existingOrderId.current ?? undefined
+      const fingerprint = items.map((item) => `${item.itemType}:${item.id}`).sort().join('|')
+      let orderId = existingOrder.current?.fingerprint === fingerprint && existingOrder.current.userId === user.id
+        ? existingOrder.current.orderId : undefined
       if (!orderId) {
         const order = await createOrder.mutateAsync({
           items: items.map((item) => item.itemType === 'COURSE' ? { itemType: 'COURSE', courseId: item.id } : { itemType: 'COLLECTION', collectionId: item.id }),
         })
         orderId = order.orderId
         if (!orderId) throw new Error('The order could not be created.')
-        existingOrderId.current = orderId
+        existingOrder.current = { fingerprint, userId: user.id, orderId }
         if (order.status === 'PAID' || order.totalAmount === 0) {
           router.push('/payment/result?orderId=' + encodeURIComponent(orderId))
           navigating = true
