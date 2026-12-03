@@ -92,12 +92,14 @@ public interface AdminApi {
 
   @PostMapping("/thumbnails/upload-url")
   @Operation(summary = "Create a direct R2 thumbnail upload URL")
+  @PreAuthorize("@courseContentAccessService.thumbnail(#request, authentication)")
   ResponseEntity<ThumbnailUploadResponse> createThumbnailUpload(
       @Valid @RequestBody CreateThumbnailUploadRequest request);
 
   // ===== CATEGORY MANAGEMENT =====
   @GetMapping("/categories")
   @Operation(summary = "List all categories")
+  @PreAuthorize("hasAnyRole('ADMIN','SUPER_ADMIN','INSTRUCTOR')")
   ResponseEntity<List<AdminCategoryResponse>> listCategories();
 
   @PostMapping("/categories")
@@ -211,28 +213,29 @@ public interface AdminApi {
 
   @PostMapping("/courses/{courseId}/live-classes")
   @Operation(summary = "Add an unscheduled live class to course curriculum")
+  @PreAuthorize("@courseContentAccessService.course(#courseId, authentication)")
   ResponseEntity<AdminLiveClassItemResponse> createLiveClassItem(
       @PathVariable UUID courseId, @RequestBody @Valid CreateLiveClassItemRequest request);
 
   @DeleteMapping("/courses/{courseId}/live-classes/{liveClassItemId}")
-  @PreAuthorize("hasAnyRole('ADMIN','SUPER_ADMIN')")
   @Operation(
       summary = "Remove an unused or cancelled live class item from the shared curriculum",
       description =
           "Scheduled meetings must be cancelled first. Ongoing/completed meetings "
               + "cannot be removed. Cancelled/failed meeting history is preserved.")
+  @PreAuthorize("@courseContentAccessService.course(#courseId, authentication)")
   ResponseEntity<Void> removeLiveClassItem(
       @PathVariable UUID courseId, @PathVariable UUID liveClassItemId);
 
   @GetMapping("/courses/{courseId}/live-classes/{liveClassItemId}")
-  @PreAuthorize("hasAnyRole('ADMIN','SUPER_ADMIN')")
   @Operation(summary = "Read a live class curriculum item for editing")
+  @PreAuthorize("@courseContentAccessService.course(#courseId, authentication)")
   ResponseEntity<AdminLiveClassItemResponse> getLiveClassItem(
       @PathVariable UUID courseId, @PathVariable UUID liveClassItemId);
 
   @PutMapping("/courses/{courseId}/live-classes/{liveClassItemId}")
-  @PreAuthorize("hasAnyRole('ADMIN','SUPER_ADMIN')")
   @Operation(summary = "Edit live class curriculum metadata and position")
+  @PreAuthorize("@courseContentAccessService.course(#courseId, authentication)")
   ResponseEntity<AdminLiveClassItemResponse> updateLiveClassItem(
       @PathVariable UUID courseId,
       @PathVariable UUID liveClassItemId,
@@ -240,6 +243,7 @@ public interface AdminApi {
 
   @PostMapping("/courses/{courseId}/live-classes/{liveClassId}/schedule")
   @Operation(summary = "Schedule a course live class")
+  @PreAuthorize("@courseContentAccessService.course(#courseId, authentication)")
   ResponseEntity<AdminLiveClassDetailResponse> scheduleLiveClass(
       @PathVariable UUID courseId,
       @PathVariable UUID liveClassId,
@@ -249,6 +253,7 @@ public interface AdminApi {
   @Operation(
       summary = "Schedule a course live class with an external URL",
       description = "Schedules an existing curriculum item without provisioning a meeting API.")
+  @PreAuthorize("@courseContentAccessService.course(#courseId, authentication)")
   ResponseEntity<AdminLiveClassDetailResponse> scheduleExternalLiveClass(
       @PathVariable UUID courseId,
       @PathVariable UUID liveClassId,
@@ -264,6 +269,7 @@ public interface AdminApi {
             content = @Content(schema = @Schema(implementation = AdminCourseDetailResponse.class))),
         @ApiResponse(responseCode = "404", description = "Course not found")
       })
+  @PreAuthorize("@courseContentAccessService.course(#courseId, authentication)")
   ResponseEntity<AdminCourseDetailResponse> getCourse(@PathVariable UUID courseId);
 
   @PatchMapping("/courses/{courseId}")
@@ -336,6 +342,7 @@ public interface AdminApi {
         @ApiResponse(responseCode = "200", description = "Section created"),
         @ApiResponse(responseCode = "404", description = "Course not found")
       })
+  @PreAuthorize("@courseContentAccessService.course(#courseId, authentication)")
   ResponseEntity<AdminCourseSectionResponse> createSection(
       @PathVariable UUID courseId, @Valid @RequestBody CreateSectionRequest request);
 
@@ -346,15 +353,18 @@ public interface AdminApi {
         @ApiResponse(responseCode = "200", description = "Section updated"),
         @ApiResponse(responseCode = "404", description = "Section not found")
       })
+  @PreAuthorize("@courseContentAccessService.section(#sectionId, authentication)")
   ResponseEntity<AdminCourseSectionResponse> updateSection(
       @PathVariable UUID sectionId, @Valid @RequestBody UpdateSectionRequest request);
 
   @PostMapping("/sections/{sectionId}/publish")
   @Operation(summary = "Publish section")
+  @PreAuthorize("@courseContentAccessService.section(#sectionId, authentication)")
   ResponseEntity<Void> publishSection(@PathVariable UUID sectionId);
 
   @PostMapping("/sections/{sectionId}/unpublish")
   @Operation(summary = "Unpublish section")
+  @PreAuthorize("@courseContentAccessService.section(#sectionId, authentication)")
   ResponseEntity<Void> unpublishSection(@PathVariable UUID sectionId);
 
   @DeleteMapping("/sections/{sectionId}")
@@ -364,6 +374,7 @@ public interface AdminApi {
         @ApiResponse(responseCode = "204", description = "Section deleted"),
         @ApiResponse(responseCode = "404", description = "Section not found")
       })
+  @PreAuthorize("@courseContentAccessService.section(#sectionId, authentication)")
   ResponseEntity<Void> deleteSection(@PathVariable UUID sectionId);
 
   // ===== LESSON MANAGEMENT =====
@@ -374,11 +385,13 @@ public interface AdminApi {
         @ApiResponse(responseCode = "200", description = "Lesson created"),
         @ApiResponse(responseCode = "404", description = "Section not found")
       })
+  @PreAuthorize("@courseContentAccessService.section(#sectionId, authentication)")
   ResponseEntity<AdminLessonDetailResponse> createLesson(
       @PathVariable UUID sectionId, @Valid @RequestBody CreateLessonRequest request);
 
   @GetMapping("/lessons/{lessonId}")
   @Operation(summary = "Get lesson details including media and resources")
+  @PreAuthorize("@courseContentAccessService.lesson(#lessonId, authentication)")
   ResponseEntity<AdminLessonDetailResponse> getLesson(@PathVariable UUID lessonId);
 
   @PatchMapping("/lessons/{lessonId}")
@@ -388,15 +401,18 @@ public interface AdminApi {
         @ApiResponse(responseCode = "200", description = "Lesson updated"),
         @ApiResponse(responseCode = "404", description = "Lesson not found")
       })
+  @PreAuthorize("@courseContentAccessService.lesson(#lessonId, authentication)")
   ResponseEntity<AdminLessonDetailResponse> updateLesson(
       @PathVariable UUID lessonId, @Valid @RequestBody UpdateLessonRequest request);
 
   @PostMapping("/lessons/{lessonId}/publish")
   @Operation(summary = "Publish lesson")
+  @PreAuthorize("@courseContentAccessService.lesson(#lessonId, authentication)")
   ResponseEntity<Void> publishLesson(@PathVariable UUID lessonId);
 
   @PostMapping("/lessons/{lessonId}/unpublish")
   @Operation(summary = "Unpublish lesson")
+  @PreAuthorize("@courseContentAccessService.lesson(#lessonId, authentication)")
   ResponseEntity<Void> unpublishLesson(@PathVariable UUID lessonId);
 
   @DeleteMapping("/lessons/{lessonId}")
@@ -406,35 +422,42 @@ public interface AdminApi {
         @ApiResponse(responseCode = "204", description = "Lesson deleted"),
         @ApiResponse(responseCode = "404", description = "Lesson not found")
       })
+  @PreAuthorize("@courseContentAccessService.lesson(#lessonId, authentication)")
   ResponseEntity<Void> deleteLesson(@PathVariable UUID lessonId);
 
   @PostMapping("/lessons/{lessonId}/resources/upload-url")
   @Operation(summary = "Create direct R2 upload URL for lesson resource")
+  @PreAuthorize("@courseContentAccessService.lesson(#lessonId, authentication)")
   ResponseEntity<LessonResourceUploadResponse> createLessonResourceUpload(
       @PathVariable UUID lessonId, @Valid @RequestBody CreateLessonResourceUploadRequest request);
 
   @PostMapping("/lessons/{lessonId}/video/upload-url")
   @Operation(summary = "Create direct Mux upload URL for lesson video")
+  @PreAuthorize("@courseContentAccessService.lesson(#lessonId, authentication)")
   ResponseEntity<LessonVideoUploadResponse> createLessonVideoUpload(
       @PathVariable UUID lessonId, @Valid @RequestBody CreateLessonVideoUploadRequest request);
 
   @PostMapping("/lessons/{lessonId}/resources")
   @Operation(summary = "Create lesson resource metadata")
+  @PreAuthorize("@courseContentAccessService.lesson(#lessonId, authentication)")
   ResponseEntity<AdminLessonResourceResponse> createLessonResource(
       @PathVariable UUID lessonId, @Valid @RequestBody CreateLessonResourceRequest request);
 
   @GetMapping("/lesson-resources/{resourceId}/download-url")
   @Operation(summary = "Create an admin download URL for a lesson resource")
+  @PreAuthorize("@courseContentAccessService.resource(#resourceId, authentication)")
   ResponseEntity<ResourceDownloadUrlResponse> getLessonResourceDownloadUrl(
       @PathVariable UUID resourceId);
 
   @PatchMapping("/lesson-resources/{resourceId}")
   @Operation(summary = "Update lesson resource")
+  @PreAuthorize("@courseContentAccessService.resource(#resourceId, authentication)")
   ResponseEntity<AdminLessonResourceResponse> updateLessonResource(
       @PathVariable UUID resourceId, @Valid @RequestBody UpdateLessonResourceRequest request);
 
   @DeleteMapping("/lesson-resources/{resourceId}")
   @Operation(summary = "Delete lesson resource metadata")
+  @PreAuthorize("@courseContentAccessService.resource(#resourceId, authentication)")
   ResponseEntity<Void> deleteLessonResource(@PathVariable UUID resourceId);
 
   @PostMapping("/courses/{courseId}/structure/reorder")
@@ -444,6 +467,7 @@ public interface AdminApi {
         @ApiResponse(responseCode = "200", description = "Structure reordered"),
         @ApiResponse(responseCode = "400", description = "Invalid reorder data")
       })
+  @PreAuthorize("@courseContentAccessService.course(#courseId, authentication)")
   ResponseEntity<Void> reorderCourseStructure(
       @PathVariable UUID courseId, @Valid @RequestBody ReorderCourseStructureRequest request);
 
@@ -455,6 +479,7 @@ public interface AdminApi {
         @ApiResponse(responseCode = "200", description = "Media asset created"),
         @ApiResponse(responseCode = "404", description = "Lesson not found")
       })
+  @PreAuthorize("@courseContentAccessService.lesson(#request.lessonId(), authentication)")
   ResponseEntity<AdminMediaAssetResponse> createMediaAsset(
       @Valid @RequestBody CreateMediaAssetRequest request);
 
@@ -469,6 +494,7 @@ public interface AdminApi {
         @ApiResponse(responseCode = "400", description = "Invalid input"),
         @ApiResponse(responseCode = "404", description = "Media asset not found")
       })
+  @PreAuthorize("@courseContentAccessService.media(#mediaAssetId, authentication)")
   ResponseEntity<AdminMediaAssetResponse> updateMediaAsset(
       @PathVariable UUID mediaAssetId, @RequestBody UpdateMediaAssetRequest request);
 
@@ -513,28 +539,34 @@ public interface AdminApi {
   // ===== QUIZ MANAGEMENT =====
   @PostMapping("/sections/{sectionId}/quizzes")
   @Operation(summary = "Create quiz")
+  @PreAuthorize("@courseContentAccessService.section(#sectionId, authentication)")
   ResponseEntity<AdminQuizDetailResponse> createQuiz(
       @PathVariable UUID sectionId, @Valid @RequestBody CreateQuizRequest request);
 
   @PatchMapping("/quizzes/{quizId}")
   @Operation(summary = "Update quiz")
+  @PreAuthorize("@courseContentAccessService.quiz(#quizId, authentication)")
   ResponseEntity<AdminQuizDetailResponse> updateQuiz(
       @PathVariable UUID quizId, @Valid @RequestBody UpdateQuizRequest request);
 
   @GetMapping("/quizzes/{quizId}")
   @Operation(summary = "Read quiz settings, questions and answer choices for editing")
+  @PreAuthorize("@courseContentAccessService.quiz(#quizId, authentication)")
   ResponseEntity<AdminQuizDetailResponse> getQuiz(@PathVariable UUID quizId);
 
   @PostMapping("/quizzes/{quizId}/publish")
   @Operation(summary = "Publish quiz")
+  @PreAuthorize("@courseContentAccessService.quiz(#quizId, authentication)")
   ResponseEntity<Void> publishQuiz(@PathVariable UUID quizId);
 
   @PostMapping("/quizzes/{quizId}/unpublish")
   @Operation(summary = "Unpublish quiz")
+  @PreAuthorize("@courseContentAccessService.quiz(#quizId, authentication)")
   ResponseEntity<Void> unpublishQuiz(@PathVariable UUID quizId);
 
   @DeleteMapping("/quizzes/{quizId}")
   @Operation(summary = "Delete quiz when no student attempts exist")
+  @PreAuthorize("@courseContentAccessService.quiz(#quizId, authentication)")
   ResponseEntity<Void> deleteQuiz(@PathVariable UUID quizId);
 
   // ===== ORDER MANAGEMENT =====

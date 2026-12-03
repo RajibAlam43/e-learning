@@ -39,6 +39,7 @@ public class CourseAnnouncementCreationService {
                 () -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Course not found"));
 
     if (!hasRole(authentication, "ROLE_ADMIN")
+        && !hasRole(authentication, "ROLE_SUPER_ADMIN")
         && !courseInstructorRepository.existsByCourseIdAndInstructorId(courseId, author.getId())) {
       throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Not assigned to this course");
     }

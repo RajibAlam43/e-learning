@@ -18,7 +18,7 @@ class CourseOfferingArchitectureDataJpaTest extends AbstractAdminDataJpaTest {
   @Autowired private LessonProgressRepository lessonProgressRepository;
 
   @Test
-  void offeringsCanShareCurriculumButKeepDeliveryAndProgressIsolated() {
+  void offeringsShareAcademicIdentityButKeepContentDeliveryAndProgressIsolated() {
     var creator = user("Creator", "offering-architecture-creator@example.com");
     var student = user("Student", "offering-architecture-student@example.com");
     var firstCourse = course("Reusable curriculum", "reusable-2026-spring", creator);
@@ -42,8 +42,9 @@ class CourseOfferingArchitectureDataJpaTest extends AbstractAdminDataJpaTest {
     assertThat(secondCourse.getId()).isNotEqualTo(firstCourse.getId());
     assertThat(secondCourse.getTemplate().getId()).isEqualTo(firstCourse.getTemplate().getId());
     assertThat(courseSectionRepository.findByCourseIdOrderByPositionAsc(secondCourse.getId()))
-        .extracting("id")
-        .containsExactly(section.getId());
+        .isEmpty();
+    var secondSection = section(secondCourse, 1);
+    assertThat(secondSection.getId()).isNotEqualTo(section.getId());
     assertThat(liveClassRepository.findByCourseIdOrderByStartsAtAsc(firstCourse.getId()))
         .extracting("id")
         .containsExactly(sourceLiveClass.getId());

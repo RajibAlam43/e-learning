@@ -11,6 +11,7 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
 public interface CourseAnnouncementRepository extends JpaRepository<CourseAnnouncement, UUID> {
+  Page<CourseAnnouncement> findByCourseId(UUID courseId, Pageable pageable);
 
   @Query(
       value =

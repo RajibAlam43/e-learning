@@ -15,6 +15,6 @@ export function useCreateInstructorAnnouncement() {
   const qc = useQueryClient()
   return useMutation({
     mutationFn: ({ courseId, data }: { courseId: string; data: CreateCourseAnnouncementRequest }) => instructorService.createCourseAnnouncement(courseId, data),
-    onSuccess: () => qc.invalidateQueries({ queryKey: QUERY_KEYS.instructorDashboard() }),
+    onSuccess: () => { void qc.invalidateQueries({ queryKey: QUERY_KEYS.instructorDashboard() }); void qc.invalidateQueries({ queryKey: ['instructor', 'course-announcements'] }) },
   })
 }

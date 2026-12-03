@@ -17,8 +17,8 @@ public interface LessonRepository extends JpaRepository<Lesson, UUID> {
   @Query(
       """
         SELECT l FROM Lesson l, SectionItem si
-        WHERE l.section.template.id = (
-          SELECT c.template.id FROM Course c WHERE c.id = :courseId
+        WHERE l.section.course.id = (
+          SELECT c.id FROM Course c WHERE c.id = :courseId
         )
         AND si.section.id = l.section.id
         AND si.itemType = com.gii.common.enums.SectionItemType.LESSON
@@ -42,8 +42,8 @@ public interface LessonRepository extends JpaRepository<Lesson, UUID> {
       """
         SELECT l FROM Lesson l, SectionItem si
         LEFT JOIN FETCH l.primaryMediaAsset
-        WHERE l.section.template.id = (
-          SELECT c.template.id FROM Course c WHERE c.id = :courseId
+        WHERE l.section.course.id = (
+          SELECT c.id FROM Course c WHERE c.id = :courseId
         )
         AND l.status = :status
         AND si.section.id = l.section.id
@@ -57,8 +57,8 @@ public interface LessonRepository extends JpaRepository<Lesson, UUID> {
   @Query(
       """
         SELECT COUNT(l) FROM Lesson l
-        WHERE l.section.template.id = (
-          SELECT c.template.id FROM Course c WHERE c.id = :courseId
+        WHERE l.section.course.id = (
+          SELECT c.id FROM Course c WHERE c.id = :courseId
         )
         AND l.status = :status
       """)
@@ -70,7 +70,7 @@ public interface LessonRepository extends JpaRepository<Lesson, UUID> {
         SELECT c.id, COUNT(l)
         FROM Course c, Lesson l
         WHERE c.id IN :courseIds
-        AND l.section.template.id = c.template.id
+        AND l.section.course.id = c.id
         AND l.status = :status
         GROUP BY c.id
       """)
@@ -82,7 +82,7 @@ public interface LessonRepository extends JpaRepository<Lesson, UUID> {
         SELECT c.id, COUNT(l)
         FROM Course c, Lesson l
         WHERE c.id IN :courseIds
-        AND l.section.template.id = c.template.id
+        AND l.section.course.id = c.id
         AND l.status = :status
         AND l.section.status = :status
         AND l.isMandatory = true

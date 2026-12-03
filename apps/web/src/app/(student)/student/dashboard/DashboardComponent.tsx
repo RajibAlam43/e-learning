@@ -147,7 +147,7 @@ export default function DashboardComponent() {
         <div className='w-full md:w-80 2xl:w-1/3 flex flex-col gap-6'>
           <DailyAyah isLoading={dashLoading} />
           <LearningStreak days={streakData?.currentStreak ?? dashboard?.learningStreak ?? 0} isLoading={dashLoading} />
-          <WeeklyTimeChart isLoading={dashLoading} />
+          <WeeklyTimeChart />
           <SupportCard isLoading={dashLoading} />
         </div>
       </div>

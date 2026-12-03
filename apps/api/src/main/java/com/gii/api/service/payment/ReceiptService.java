@@ -51,7 +51,9 @@ public class ReceiptService {
                     .itemId(
                         item.getCourse() != null
                             ? item.getCourse().getId()
-                            : item.getCollection() != null ? item.getCollection().getId() : null)
+                            : item.getCollection() != null
+                                ? item.getCollection().getId()
+                                : item.getSemester() != null ? item.getSemester().getId() : null)
                     .itemName(
                         localizedContentService.text(
                             item.getTitleSnapshot(), item.getTitleSnapshotEn()))

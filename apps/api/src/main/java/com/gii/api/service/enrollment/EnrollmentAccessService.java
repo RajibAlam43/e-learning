@@ -25,14 +25,18 @@ public class EnrollmentAccessService {
             .orElseThrow(
                 () -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Lesson not found"));
 
+    if (lesson.getSection().getCourse() == null) {
+      throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Lesson not found");
+    }
+
     if (lesson.getIsFree()) {
       return;
     }
 
     boolean hasAccess =
         enrollmentRepository
-            .findByUserIdAndTemplateIdAndStatus(
-                userId, lesson.getSection().getTemplate().getId(), EnrollmentStatus.ACTIVE)
+            .findByUserIdAndContentCourseIdAndStatus(
+                userId, lesson.getSection().getCourse().getId(), EnrollmentStatus.ACTIVE)
             .stream()
             .anyMatch(
                 e -> e.getExpiresAt() == null || e.getExpiresAt().isAfter(java.time.Instant.now()));

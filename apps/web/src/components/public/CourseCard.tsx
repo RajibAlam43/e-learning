@@ -2,10 +2,12 @@
 
 import Image from 'next/image'
 import Link from 'next/link'
-import { Star, Award, MonitorPlay, Users, ChevronRight } from 'lucide-react'
+import { MonitorPlay, ChevronRight } from 'lucide-react'
 import { useTranslations } from 'next-intl'
 import type { CourseSummary } from '@/types'
 import { stripProgramTypeSuffix } from '@/lib/utils'
+import { CourseContentCounts } from './CourseContentCounts'
+import { CourseRating } from './CourseRating'
 
 interface CourseCardProps {
   course: CourseSummary
@@ -55,7 +57,7 @@ export function CourseCard({ course }: CourseCardProps) {
       {/* Card body */}
       <div className="flex w-full flex-col items-start gap-3 p-4 sm:p-5 md:gap-4 md:p-6 relative z-0">
         {/* Program tags + rating */}
-        {(course.programs && course.programs.length > 0) || course.averageRating != null ? (
+        {(course.programs && course.programs.length > 0) || (course.averageRating != null && (course.totalReviews ?? 0) > 0) ? (
           <div className="flex w-full items-center justify-between gap-3">
             {course.programs && course.programs.length > 0 ? (
               <div className="flex min-w-0 flex-wrap gap-1.5">
@@ -70,14 +72,7 @@ export function CourseCard({ course }: CourseCardProps) {
                 ))}
               </div>
             ) : <span />}
-            {course.averageRating != null && (
-              <div className="inline-flex shrink-0 items-center gap-1" aria-label={`Course rating ${course.averageRating} out of 5${course.totalReviews ? ` from ${course.totalReviews} reviews` : ''}`}>
-                <Star className="h-4 w-4 fill-amber-500 text-amber-500 transition-transform duration-300 group-hover:rotate-12" />
-                <span className="font-sans text-sm leading-[150%] text-[#1c3873]">
-                  {course.averageRating.toFixed(1)}{course.totalReviews ? ` (${course.totalReviews})` : ''}
-                </span>
-              </div>
-            )}
+            <CourseRating averageRating={course.averageRating} totalReviews={course.totalReviews} />
           </div>
         ) : null}
         <header className="flex flex-col items-start gap-1 w-full">
@@ -92,37 +87,7 @@ export function CourseCard({ course }: CourseCardProps) {
         </header>
 
         {/* Metadata */}
-        <dl className="flex flex-wrap items-start content-start gap-x-[12px] gap-y-[8px] self-stretch">
-          {course.credits != null && (
-            <div className="inline-flex items-center gap-1">
-              <dt className="sr-only">{t('card.credits', { count: course.credits })}</dt>
-              <dd className="inline-flex items-center gap-1 m-0">
-                <Award className="h-4 w-4 text-[#6b6b68]" />
-                <span className="font-sans text-sm leading-[150%] text-[#6b6b68]">
-                  {t('card.credits', { count: course.credits })}
-                </span>
-              </dd>
-            </div>
-          )}
-          <div className="inline-flex items-center gap-1">
-            <dt className="sr-only">videos</dt>
-            <dd className="inline-flex items-center gap-1 m-0">
-              <MonitorPlay className="h-4 w-4 text-[#6b6b68]" />
-              <span className="font-sans text-sm leading-[150%] text-[#6b6b68]">
-                {t('card.videos', { count: 10 })}
-              </span>
-            </dd>
-          </div>
-          <div className="inline-flex items-center gap-1">
-            <dt className="sr-only">live class</dt>
-            <dd className="inline-flex items-center gap-1 m-0">
-              <Users className="h-4 w-4 text-[#6b6b68]" />
-              <span className="font-sans text-sm leading-[150%] text-[#6b6b68]">
-                {t('card.liveClass', { count: 1 })}
-              </span>
-            </dd>
-          </div>
-        </dl>
+        <CourseContentCounts course={course} />
 
         {/* Price + CTA */}
         <div className="flex w-full items-center justify-between gap-3 self-stretch sm:gap-5">

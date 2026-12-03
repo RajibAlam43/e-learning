@@ -88,7 +88,7 @@ class AcademicFoundationApiIt extends AbstractAdminApiIntegrationTest {
   }
 
   @Test
-  void newCohortsRequireSemesterAndReuseTheCurriculumWhileSelfPacedRemainsIndependent()
+  void newOfferingsRequireSemesterAndCopyTheBlueprintWhileSelfPacedRemainsIndependent()
       throws Exception {
     User admin = user("Course Admin", "academic-course-admin@example.com");
     var category = category("Academic", "Academic", "academic");
@@ -127,6 +127,10 @@ class AcademicFoundationApiIt extends AbstractAdminApiIntegrationTest {
 
     var course = courseRepository.findById(firstId).orElseThrow();
     section(course, 1);
+    mvc.perform(
+            put("/admin/courses/{id}/blueprint", firstId)
+                .with(authentication(adminAuth(admin.getId()))))
+        .andExpect(status().isOk());
     mvc.perform(
             post("/admin/courses/{id}/offerings", firstId)
                 .with(authentication(adminAuth(admin.getId())))

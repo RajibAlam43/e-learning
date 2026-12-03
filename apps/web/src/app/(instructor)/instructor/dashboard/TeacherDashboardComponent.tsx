@@ -69,7 +69,7 @@ export default function TeacherDashboardComponent() {
   const coursesList = assignedCourses.map((c) => ({
     title: c.courseName ?? '',
     thumbnail: '/images/course-quran.jpg',
-    href: c.courseSlug ? `/courses/${encodeURIComponent(c.courseSlug)}` : '/courses',
+    href: c.courseId ? `/instructor/courses/${c.courseId}` : '/instructor/courses',
   }))
 
   // TeacherScheduledClasses expects StudentCourseSummary[]; the underlying
@@ -158,7 +158,7 @@ export default function TeacherDashboardComponent() {
           {/* Learning streak / weekly time aren't in InstructorDashboardResponse —
               keeping the widgets with neutral defaults until backend adds them. */}
           <LearningStreak days={0} isLoading={false} />
-          <WeeklyTimeChart isLoading={false} />
+          <WeeklyTimeChart />
           <SupportCard isLoading={isLoading} />
         </div>
       </div>

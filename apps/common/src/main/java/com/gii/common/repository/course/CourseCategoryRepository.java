@@ -13,18 +13,14 @@ public interface CourseCategoryRepository extends JpaRepository<CourseCategory, 
   @Query(
       """
         SELECT cc FROM CourseCategory cc JOIN FETCH cc.category
-        WHERE cc.template.id = (
-          SELECT c.template.id FROM Course c WHERE c.id = :courseId
-        )
+        WHERE cc.course.id = :courseId
       """)
   List<CourseCategory> findByCourseId(@Param("courseId") UUID courseId);
 
   @Query(
       """
         SELECT cc FROM CourseCategory cc JOIN FETCH cc.category
-        WHERE cc.template.id IN (
-          SELECT c.template.id FROM Course c WHERE c.id IN :courseIds
-        )
+        WHERE cc.course.id IN :courseIds
       """)
   List<CourseCategory> findByCourseIds(@Param("courseIds") List<UUID> courseIds);
 }

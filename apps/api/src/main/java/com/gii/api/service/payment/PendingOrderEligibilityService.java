@@ -27,11 +27,29 @@ public class PendingOrderEligibilityService {
   private final OrderItemCourseRepository orderItemCourseRepository;
   private final CourseRepository courseRepository;
   private final OfferingEnrollmentPolicyService offeringEnrollmentPolicyService;
+  private final CheckoutCourseSelectionService courseSelectionService;
+  private final com.gii.common.service.payment.SemesterEnrollmentPolicyService semesterPolicy;
+  private final com.gii.common.repository.academic.SemesterEnrollmentRepository semesterEnrollments;
 
   @Transactional
   public void validate(Order order) {
     List<Course> courses = new ArrayList<>();
     for (OrderItem item : orderItemRepository.findByOrderId(order.getId())) {
+      if (item.getItemType() == OrderItemType.SEMESTER) {
+        try {
+          semesterPolicy.validatePurchase(item.getSemester(), Instant.now());
+        } catch (com.gii.common.service.payment.EnrollmentPolicyViolationException e) {
+          throw new ResponseStatusException(HttpStatus.CONFLICT, e.getMessage(), e);
+        }
+        if (semesterEnrollments
+            .findByUserIdAndSemesterId(order.getUser().getId(), item.getSemester().getId())
+            .filter(e -> e.isActive())
+            .isPresent()) {
+          throw new ResponseStatusException(
+              HttpStatus.CONFLICT, "You are already enrolled in this semester");
+        }
+        continue;
+      }
       if (item.getItemType() == OrderItemType.COURSE) {
         courses.add(item.getCourse());
         continue;
@@ -54,14 +72,17 @@ public class PendingOrderEligibilityService {
     }
 
     Instant now = Instant.now();
-    courses.stream()
-        .map(Course::getId)
-        .distinct()
-        .sorted(Comparator.naturalOrder())
-        .map(this::lockCourse)
-        .forEach(course ->
-            offeringEnrollmentPolicyService.validateCheckout(
-                course, order.getUser().getId(), now, order.getId()));
+    List<Course> lockedCourses =
+        courses.stream()
+            .map(Course::getId)
+            .distinct()
+            .sorted(Comparator.naturalOrder())
+            .map(this::lockCourse)
+            .toList();
+    courseSelectionService.validate(lockedCourses);
+    lockedCourses.forEach(course ->
+        offeringEnrollmentPolicyService.validateCheckout(
+            course, order.getUser().getId(), now, order.getId()));
   }
 
   private Course lockCourse(UUID courseId) {

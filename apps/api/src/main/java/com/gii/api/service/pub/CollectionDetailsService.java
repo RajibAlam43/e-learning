@@ -3,6 +3,7 @@ package com.gii.api.service.pub;
 import com.gii.api.model.response.CollectionCourseSummaryResponse;
 import com.gii.api.model.response.CollectionDetailsResponse;
 import com.gii.api.model.response.CourseProgramRef;
+import com.gii.api.model.response.CourseSectionResponse;
 import com.gii.api.model.response.InstructorSummaryResponse;
 import com.gii.api.service.localization.LocalizedContentService;
 import com.gii.api.service.storage.AssetUrlService;
@@ -19,6 +20,7 @@ import com.gii.common.repository.collection.CollectionCourseRepository;
 import com.gii.common.repository.collection.CollectionRepository;
 import com.gii.common.repository.course.CourseInstructorRepository;
 import com.gii.common.repository.course.CourseRepository;
+import com.gii.common.repository.course.CourseSectionRepository;
 import com.gii.common.repository.course.CourseTemplateRepository;
 import com.gii.common.repository.user.InstructorProfileRepository;
 import java.util.Comparator;
@@ -38,6 +40,7 @@ import org.springframework.web.server.ResponseStatusException;
 @Transactional(readOnly = true)
 public class CollectionDetailsService {
 
+  private final com.gii.common.repository.live.LiveClassRepository offeringLiveClasses;
   private final CollectionRepository collectionRepository;
   private final CollectionCourseRepository collectionCourseRepository;
   private final CourseInstructorRepository courseInstructorRepository;
@@ -45,6 +48,7 @@ public class CollectionDetailsService {
   private final CoursePrerequisiteRepository coursePrerequisiteRepository;
   private final CourseTemplateRepository courseTemplateRepository;
   private final CourseRepository courseRepository;
+  private final CourseSectionRepository courseSectionRepository;
   private final com.gii.common.service.payment.CourseEnrollmentPolicyService enrollmentPolicy;
   private final AssetUrlService assetUrlService;
   private final LocalizedContentService localizedContentService;
@@ -153,28 +157,72 @@ public class CollectionDetailsService {
         getPrerequisitesByTemplateId(
             collectionCourses.stream().map(cc -> cc.getCourse().getTemplate().getId()).toList());
 
+    var offeringsByTemplate =
+        publicOfferings(
+            collectionCourses.stream()
+                .map(c -> c.getCourse().getTemplate().getId())
+                .distinct()
+                .toList());
+    var templateIds =
+        collectionCourses.stream()
+            .map(c -> c.getCourse().getTemplate().getId())
+            .distinct()
+            .toList();
+    var sectionsByTemplate =
+        templateIds.isEmpty()
+            ? Map.<UUID, List<CourseSectionResponse>>of()
+            : courseSectionRepository
+                .findByTemplateIdInAndCourseIsNullOrderByPositionAsc(templateIds)
+                .stream()
+                .collect(
+                    Collectors.groupingBy(
+                        section -> section.getTemplate().getId(),
+                        Collectors.mapping(
+                            section ->
+                                CourseSectionResponse.builder()
+                                    .id(section.getId())
+                                    .title(
+                                        localizedContentService.text(
+                                            section.getTitle(), section.getTitleEn()))
+                                    .position(section.getPosition())
+                                    .build(),
+                            Collectors.toList())));
     List<CollectionCourseSummaryResponse> courses =
         collectionCourses.stream()
+            .collect(
+                java.util.stream.Collectors.toMap(
+                    c -> c.getCourse().getTemplate().getId(),
+                    c -> c,
+                    (first, duplicate) -> first,
+                    java.util.LinkedHashMap::new))
+            .values()
+            .stream()
             .map(collectionCourse ->
                 CollectionCourseSummaryResponse.builder()
-                    .id(collectionCourse.getCourse().getId())
+                    .id(collectionCourse.getCourse().getTemplate().getId())
                     .title(
                         localizedContentService.text(
-                            collectionCourse.getCourse().getTitle(),
-                            collectionCourse.getCourse().getTitleEn()))
-                    .slug(
-                        collectionCourse.getCourse().getStatus() == PublishStatus.PUBLISHED
-                            ? collectionCourse.getCourse().getSlug()
-                            : null)
-                    .available(collectionCourse.getCourse().getStatus() == PublishStatus.PUBLISHED)
+                            collectionCourse.getCourse().getTemplate().getTitle(),
+                            collectionCourse.getCourse().getTemplate().getTitleEn()))
+                    .slug(null)
+                    .available(
+                        !offeringsByTemplate
+                            .getOrDefault(
+                                collectionCourse.getCourse().getTemplate().getId(), List.of())
+                            .isEmpty())
                     .enrollable(
-                        enrollmentPolicy.isEnrollable(
-                            collectionCourse.getCourse(), java.time.Instant.now()))
+                        offeringsByTemplate
+                            .getOrDefault(
+                                collectionCourse.getCourse().getTemplate().getId(), List.of())
+                            .stream()
+                            .anyMatch(
+                                com.gii.api.model.response.CourseOfferingSummaryResponse
+                                    ::enrollable))
                     .courseTemplateId(collectionCourse.getCourse().getTemplate().getId())
                     .credits(collectionCourse.getCourse().getCredits())
                     .thumbnailUrl(
                         assetUrlService.publicUrl(
-                            collectionCourse.getCourse().getThumbnailObjectKey()))
+                            collectionCourse.getCourse().getTemplate().getThumbnailObjectKey()))
                     .position(collectionCourse.getPosition())
                     .isMandatory(collectionCourse.getIsMandatory())
                     .termLabel(collectionCourse.getTermLabel())
@@ -188,6 +236,27 @@ public class CollectionDetailsService {
                             .coursesByTemplateId()
                             .getOrDefault(
                                 collectionCourse.getCourse().getTemplate().getId(), List.of()))
+                    .shortDescription(
+                        localizedContentService.text(
+                            collectionCourse.getCourse().getTemplate().getShortDescription(),
+                            collectionCourse.getCourse().getTemplate().getShortDescriptionEn()))
+                    .description(
+                        localizedContentService.text(
+                            collectionCourse.getCourse().getTemplate().getDescription(),
+                            collectionCourse.getCourse().getTemplate().getDescriptionEn()))
+                    .lessonCount(collectionCourse.getCourse().getTemplate().getLessonCount())
+                    .videoCount(collectionCourse.getCourse().getTemplate().getVideoCount())
+                    .quizCount(collectionCourse.getCourse().getTemplate().getQuizCount())
+                    .liveSessionCount(
+                        collectionCourse.getCourse().getTemplate().getLiveSessionCount())
+                    .recordedHoursCount(
+                        collectionCourse.getCourse().getTemplate().getRecordedHoursCount())
+                    .sections(
+                        sectionsByTemplate.getOrDefault(
+                            collectionCourse.getCourse().getTemplate().getId(), List.of()))
+                    .offerings(
+                        offeringsByTemplate.getOrDefault(
+                            collectionCourse.getCourse().getTemplate().getId(), List.of()))
                     .build())
             .toList();
 
@@ -222,6 +291,70 @@ public class CollectionDetailsService {
         .build();
   }
 
+  private java.util.Map<UUID, List<com.gii.api.model.response.CourseOfferingSummaryResponse>>
+      publicOfferings(List<UUID> templateIds) {
+    if (templateIds.isEmpty()) {
+      return java.util.Map.of();
+    }
+    var offerings =
+        courseRepository.findByTemplateIdIn(templateIds).stream()
+            .filter(c -> c.getStatus() == PublishStatus.PUBLISHED)
+            .sorted(
+                java.util.Comparator.comparing(com.gii.common.entity.course.Course::getCreatedAt)
+                    .reversed())
+            .toList();
+    if (offerings.isEmpty()) {
+      return java.util.Map.of();
+    }
+    var ids = offerings.stream().map(com.gii.common.entity.course.Course::getId).toList();
+    var instructors =
+        courseInstructorRepository.findByCourseIds(ids).stream()
+            .collect(
+                java.util.stream.Collectors.groupingBy(
+                    i -> i.getCourse().getId(),
+                    java.util.stream.Collectors.mapping(
+                        i -> i.getInstructor().getFullName(),
+                        java.util.stream.Collectors.toList())));
+    var times =
+        offeringLiveClasses
+            .findByCourseIdInAndStatusInOrderByStartsAtAsc(
+                ids,
+                List.of(
+                    com.gii.common.enums.LiveClassStatus.SCHEDULED,
+                    com.gii.common.enums.LiveClassStatus.LIVE,
+                    com.gii.common.enums.LiveClassStatus.COMPLETED))
+            .stream()
+            .collect(
+                java.util.stream.Collectors.groupingBy(
+                    l -> l.getCourse().getId(),
+                    java.util.stream.Collectors.mapping(
+                        l ->
+                            new com.gii.api.model.response.CourseOfferingSummaryResponse.ClassTime(
+                                l.getStartsAt(), l.getEndsAt()),
+                        java.util.stream.Collectors.toList())));
+    var result =
+        new java.util.LinkedHashMap<
+            UUID, List<com.gii.api.model.response.CourseOfferingSummaryResponse>>();
+    offerings.forEach(c ->
+        result
+            .computeIfAbsent(c.getTemplate().getId(), ignored -> new java.util.ArrayList<>())
+            .add(
+                new com.gii.api.model.response.CourseOfferingSummaryResponse(
+                    c.getId(),
+                    localizedContentService.text(c.getTitle(), c.getTitleEn()),
+                    c.getSlug(),
+                    c.getPriceBdt(),
+                    c.getStudyMode(),
+                    c.getSemester() == null ? null : c.getSemester().getName(),
+                    c.getStartsAt(),
+                    c.getEndsAt(),
+                    c.getTimezone(),
+                    enrollmentPolicy.isEnrollable(c, java.time.Instant.now()),
+                    instructors.getOrDefault(c.getId(), List.of()),
+                    times.getOrDefault(c.getId(), List.of()).stream().limit(12).toList())));
+    return result;
+  }
+
   private InstructorSummaryResponse toInstructorSummaryResponse(User instructor) {
     return InstructorSummaryResponse.builder()
         .id(instructor.getId())
@@ -238,27 +371,25 @@ public class CollectionDetailsService {
     }
     Map<UUID, InstructorProfile> profileById =
         instructorProfileRepository.findAllById(instructorIds).stream()
-            .filter(
-                profile ->
-                    Boolean.TRUE.equals(profile.getIsPublic())
-                        && profile.getUser().getStatus() == UserStatus.ACTIVE)
+            .filter(profile ->
+                Boolean.TRUE.equals(profile.getIsPublic())
+                    && profile.getUser().getStatus() == UserStatus.ACTIVE)
             .collect(Collectors.toMap(InstructorProfile::getUserId, profile -> profile));
     return instructorIds.stream()
         .map(profileById::get)
         .filter(java.util.Objects::nonNull)
-        .map(
-            profile ->
-                InstructorSummaryResponse.builder()
-                    .id(profile.getUserId())
-                    .slug(profile.getUserId().toString())
-                    .fullName(profile.getUser().getFullName())
-                    .avatarUrl(profile.getPhotoUrl())
-                    .shortBio(localizedContentService.text(profile.getAbout(), profile.getAboutEn()))
-                    .credentials(
-                        localizedContentService.text(
-                            profile.getCredentialsText(), profile.getCredentialsTextEn()))
-                    .yearsExperience(profile.getYearsExperience())
-                    .build())
+        .map(profile ->
+            InstructorSummaryResponse.builder()
+                .id(profile.getUserId())
+                .slug(profile.getUserId().toString())
+                .fullName(profile.getUser().getFullName())
+                .avatarUrl(profile.getPhotoUrl())
+                .shortBio(localizedContentService.text(profile.getAbout(), profile.getAboutEn()))
+                .credentials(
+                    localizedContentService.text(
+                        profile.getCredentialsText(), profile.getCredentialsTextEn()))
+                .yearsExperience(profile.getYearsExperience())
+                .build())
         .toList();
   }
 }

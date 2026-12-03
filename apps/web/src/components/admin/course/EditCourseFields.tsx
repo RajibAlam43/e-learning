@@ -18,17 +18,35 @@ import { CourseAcademicFields } from './CourseAcademicFields'
 import { TIMEZONES } from '@/lib/timezones'
 
 type Props = {
+  teacherMode?: boolean
   form: ReturnType<typeof courseEditValues>
   setForm: Dispatch<SetStateAction<ReturnType<typeof courseEditValues>>>
   categories: ReturnType<typeof useAdminCategories>
   handleChange: (key: string, value: string | number | boolean | null | undefined) => void
 }
 
-export function EditCourseFields({ form, setForm, categories, handleChange }: Props) {
+export function EditCourseFields({ form, setForm, categories, handleChange, teacherMode = false }: Props) {
   return <>
-          <CourseAcademicFields credits={form.credits} semesterId={form.semesterId}
+          <fieldset className="grid gap-3 rounded-lg border border-slate-200 p-4">
+            <legend className="px-1 text-sm font-semibold text-[#1c3873]">Advertised course totals</legend>
+            <p className="text-sm text-slate-600">These totals belong to this offering and stay independent of the released curriculum.</p>
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+              {([
+                ['lessonCount', 'Lessons'],
+                ['videoCount', 'Videos'],
+                ['quizCount', 'Quizzes'],
+                ['liveSessionCount', 'Live classes'],
+                ['recordedHoursCount', 'Recorded hours'],
+              ] as const).map(([name, label]) => (
+                <FormField key={name} label={label}>
+                  <Input aria-label={label} className="h-11" type="number" required min={0} max={2147483647} step={1} value={form[name]} onChange={event => handleChange(name, Number(event.target.value))} />
+                </FormField>
+              ))}
+            </div>
+          </fieldset>
+          {!teacherMode && <CourseAcademicFields credits={form.credits} semesterId={form.semesterId}
             onCreditsChange={value => handleChange('credits', value)}
-            onSemesterChange={value => handleChange('semesterId', value)} />
+            onSemesterChange={value => handleChange('semesterId', value)} />}
           <div className="grid grid-cols-2 gap-3">
             <FormField label="Title (English) *">
               <Input
@@ -127,6 +145,7 @@ export function EditCourseFields({ form, setForm, categories, handleChange }: Pr
             />
           </FormField>
 
+          {!teacherMode && <>
           <div className="grid grid-cols-2 gap-3">
             <FormField label="Price (BDT)">
               <Input
@@ -152,6 +171,7 @@ export function EditCourseFields({ form, setForm, categories, handleChange }: Pr
               </label>
             </div>
           </div>
+          </>}
 
           <div className="grid grid-cols-3 gap-3">
             <FormField label="Level">
@@ -179,7 +199,7 @@ export function EditCourseFields({ form, setForm, categories, handleChange }: Pr
                 </SelectContent>
               </Select>
             </FormField>
-            <FormField label="Study Mode">
+            {!teacherMode && <FormField label="Study Mode">
               <Select
                 value={form.studyMode}
                 onValueChange={(v) => handleChange('studyMode', v)}
@@ -190,7 +210,7 @@ export function EditCourseFields({ form, setForm, categories, handleChange }: Pr
                   <SelectItem value="SELF_PACED">Self Paced</SelectItem>
                 </SelectContent>
               </Select>
-            </FormField>
+            </FormField>}
           </div>
 
           <FormField label="Duration (minutes)">
@@ -204,6 +224,7 @@ export function EditCourseFields({ form, setForm, categories, handleChange }: Pr
             />
           </FormField>
 
+          {!teacherMode && <>
           <div className="grid grid-cols-2 gap-3">
             <FormField label="Timezone" hint="All dates below use this timezone."><select value={form.timezone || 'Asia/Dhaka'} onChange={(e) => handleChange('timezone', e.target.value)} className="h-10 w-full rounded-md border border-input bg-background px-3 text-sm outline-none focus:border-[#1c3873] focus:ring-2 focus:ring-[#1c3873]/10">{TIMEZONES.map((timezone) => <option key={timezone} value={timezone}>{timezone}</option>)}</select></FormField>
             <FormField label="Capacity"><Input type="number" min={0} value={form.capacity ?? 0} onChange={(e) => handleChange('capacity', e.target.value === '' ? 0 : Number(e.target.value))} /></FormField>
@@ -215,6 +236,7 @@ export function EditCourseFields({ form, setForm, categories, handleChange }: Pr
             <FormField label="Course ends"><Input type="datetime-local" value={form.endsAt} onChange={(e) => handleChange('endsAt', e.target.value)} /></FormField>
           </div>
           <FormField label="Access duration (days)"><Input type="number" min={0} value={form.accessDurationDays ?? 0} onChange={(e) => handleChange('accessDurationDays', e.target.value === '' ? 0 : Number(e.target.value))} /></FormField>
+          </>}
 
           <FormField label="Outcomes (one per line)">
             <Textarea

@@ -1,6 +1,8 @@
 'use client'
 
+import { CourseAnnouncements } from '@/components/shared/CourseAnnouncements'
 import { CourseOfferings } from '@/components/admin/course/CourseOfferings'
+import { CourseBlueprintPanel } from '@/components/admin/course/CourseBlueprintPanel'
 
 import { use } from 'react'
 import { useState } from 'react'
@@ -109,12 +111,14 @@ export default function CourseDetailPage({
 
       {/* Tabs */}
       <Tabs defaultValue="overview">
-        <TabsList variant="line">
+        <div className="max-w-full overflow-x-auto"><TabsList variant="line">
           <TabsTrigger value="overview">Overview</TabsTrigger>
           <TabsTrigger value="curriculum">Curriculum</TabsTrigger>
           <TabsTrigger value="instructors">Instructors</TabsTrigger>
-          <TabsTrigger value="cohorts">Cohorts</TabsTrigger>
-        </TabsList>
+          <TabsTrigger value="announcements">Announcements</TabsTrigger>
+          <TabsTrigger value="blueprint">Blueprint</TabsTrigger>
+          <TabsTrigger value="cohorts">Offerings</TabsTrigger>
+        </TabsList></div>
 
         <TabsContent value="overview">
           <CourseOverviewTab course={course} />
@@ -124,6 +128,8 @@ export default function CourseDetailPage({
           <CourseCurriculumTab course={course} />
         </TabsContent>
 
+        <TabsContent value="announcements"><CourseAnnouncements courseId={id} /></TabsContent>
+        <TabsContent value="blueprint"><CourseBlueprintPanel courseId={id} /></TabsContent>
         <TabsContent value="cohorts"><CourseOfferings course={course} /></TabsContent>
 
         <TabsContent value="instructors">

@@ -59,6 +59,8 @@ export function CurriculumSection({
         .filter((lesson) => lesson.lessonType !== 'QUIZ')
         .map((lesson) => ({ itemType: 'LESSON' as const, position: lesson.position, lesson }))
   const itemCount = items.length
+  const lessonCount = items.filter(item => Boolean(item.lesson)).length
+  const liveClassCount = items.filter(item => Boolean(item.liveClass)).length
   const hasItems = itemCount > 0
   const num = String(section.position ?? index + 1).padStart(2, '0')
   const panelId = `curriculum-panel-${section.id ?? index}`
@@ -94,7 +96,10 @@ export function CurriculumSection({
           )}
           {hasItems && (
             <span className="font-sans text-xs font-normal leading-4 text-[#999]">
-              {itemCount} {t('lessons')}
+              {[
+                ...(lessonCount > 0 ? [t('availableLessons', { count: lessonCount })] : []),
+                ...(liveClassCount > 0 ? [t('availableLiveClasses', { count: liveClassCount })] : []),
+              ].join(' · ')}
             </span>
           )}
         </span>

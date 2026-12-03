@@ -54,6 +54,18 @@ public class SemesterService {
     semester.setEndsAt(request.endsAt());
     semester.setRegistrationStartsAt(request.registrationStartsAt());
     semester.setRegistrationEndsAt(request.registrationEndsAt());
+    if (request.enrollmentEnabled() != null) {
+      semester.setEnrollmentEnabled(request.enrollmentEnabled());
+    }
+    if (request.enrollmentPriceBdt() != null) {
+      semester.setEnrollmentPriceBdt(request.enrollmentPriceBdt());
+    }
+    if (request.creditLimit() != null) {
+      semester.setCreditLimit(request.creditLimit());
+    }
+    if (semester.isEnrollmentEnabled() && semester.getEnrollmentPriceBdt() == null) {
+      throw badRequest("Set a semester enrollment price before enabling enrollment");
+    }
     if (id != null) {
       courses.findBySemesterId(id).forEach(course -> validateDates(course, semester));
     }

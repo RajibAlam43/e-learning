@@ -107,6 +107,8 @@ class PaymentFlowSupportServiceTest {
   private PaymentFlowSupportService service(
       OrderRepository orderRepository, PaymentAttemptRepository attemptRepository) {
     return new PaymentFlowSupportService(
+        org.mockito.Mockito.mock(
+            com.gii.common.repository.academic.SemesterEnrollmentRepository.class),
         orderRepository,
         mock(OrderItemRepository.class),
         mock(EnrollmentRepository.class),

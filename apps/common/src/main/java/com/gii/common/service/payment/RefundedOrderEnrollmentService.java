@@ -28,6 +28,7 @@ public class RefundedOrderEnrollmentService {
   private final EnrollmentMutationLockService mutationLock;
   private final ProgramCourseAccessService programAccess;
   private final CourseEnrollmentPolicyService enrollmentPolicy;
+  private final SemesterOrderEntitlementService semesterAccess;
 
   @Transactional
   public void revoke(UUID orderId) {
@@ -40,6 +41,7 @@ public class RefundedOrderEnrollmentService {
     UUID userId = order.getUser().getId();
     mutationLock.lock(userId);
     programAccess.lockManagedEnrollments(userId);
+    semesterAccess.revoke(order, now);
     for (Enrollment enrollment : enrollmentRepository.findBySourceOrderIdForUpdate(orderId)) {
       List<OrderItem> alternatives =
           orderItemRepository.findPaidCourseEntitlementsExcludingOrder(

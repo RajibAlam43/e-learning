@@ -48,6 +48,7 @@ public interface InstructorApi {
   ResponseEntity<InstructorDashboardResponse> getDashboard(Authentication authentication);
 
   @PostMapping("/courses/{courseId}/announcements")
+  @PreAuthorize("hasAnyRole('INSTRUCTOR', 'ADMIN', 'SUPER_ADMIN')")
   @Operation(
       summary = "Create course announcement",
       description =

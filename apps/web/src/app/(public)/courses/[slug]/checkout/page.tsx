@@ -27,6 +27,7 @@ export default function CheckoutPage() {
   const [agreedToTerms, setAgreedToTerms] = useState(false)
   const [country, setCountry] = useState('')
   const t = useTranslations('checkout')
+  const levelLabel = useTranslations('courses.filters')
 
   // Pre-fill from auth store
   useEffect(() => {
@@ -217,7 +218,7 @@ export default function CheckoutPage() {
                   )}
                   {course.level && (
                     <span className="absolute top-4 left-4 rounded-[4px] bg-[#b45309] flex items-center justify-center py-1 px-2 z-[1] text-[12px] leading-5 font-medium text-[#fffbeb] font-sans">
-                      {course.level}
+                      {levelLabel(course.level.toLowerCase())}
                     </span>
                   )}
                 </div>

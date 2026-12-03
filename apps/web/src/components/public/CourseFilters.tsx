@@ -1,6 +1,7 @@
 'use client'
 
 import { useState } from 'react'
+import { useTranslations } from 'next-intl'
 import { useSearchParams, useRouter } from 'next/navigation'
 import { Search, SlidersHorizontal } from 'lucide-react'
 import type { CourseFilters as Filters } from '@/services/course.service'
@@ -19,6 +20,7 @@ const languages = [
 ] as const
 
 export function CourseFilters() {
+  const levelLabel = useTranslations('courses.filters')
   const router = useRouter()
   const searchParams = useSearchParams()
 
@@ -87,7 +89,7 @@ export function CourseFilters() {
         >
           {levels.map((l) => (
             <option key={l.value} value={l.value}>
-              {l.label}
+              {l.value ? levelLabel(l.value.toLowerCase()) : l.label}
             </option>
           ))}
         </select>
@@ -102,7 +104,7 @@ export function CourseFilters() {
         >
           {languages.map((l) => (
             <option key={l.value} value={l.value}>
-              {l.label}
+              {l.value ? levelLabel(l.value.toLowerCase()) : l.label}
             </option>
           ))}
         </select>

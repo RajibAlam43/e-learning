@@ -10,6 +10,7 @@ public record CheckoutOrderItemResponse(
     OrderItemType itemType,
     UUID courseId,
     UUID collectionId,
+    UUID semesterId,
     String courseName,
     String courseSlug,
     String courseThumbnailUrl,

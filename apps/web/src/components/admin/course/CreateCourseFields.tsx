@@ -26,6 +26,22 @@ type Props = Pick<UseFormReturn<CourseFormValues>, 'register' | 'control'> & {
 
 export function CreateCourseFields({ register, control, errors, categories, isFree, slugHint }: Props) {
   return <>
+        <FormSection title="Advertised course totals">
+          <p className="text-sm text-slate-600">Set the totals students see on course cards and details. New offerings receive their own copy. These totals stay independent of the released curriculum.</p>
+          <FieldRow>
+            {([
+              ['lessonCount', 'Lessons'],
+              ['videoCount', 'Videos'],
+              ['quizCount', 'Quizzes'],
+              ['liveSessionCount', 'Live classes'],
+              ['recordedHoursCount', 'Recorded hours'],
+            ] as const).map(([name, label]) => (
+              <Field key={name} label={label} error={errors[name]?.message}>
+                <Input aria-label={label} className="h-11" type="number" required min={0} max={2147483647} step={1} {...register(name, { valueAsNumber: true })} />
+              </Field>
+            ))}
+          </FieldRow>
+        </FormSection>
         <CreateCourseAcademicFields control={control} />
         <FormSection title="Basic Info">
           <FieldRow>

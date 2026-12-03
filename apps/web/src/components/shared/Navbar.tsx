@@ -3,7 +3,7 @@
 import { useState, useEffect, useRef } from 'react'
 import Link from 'next/link'
 import Image from 'next/image'
-import { useRouter } from 'next/navigation'
+import { usePathname, useRouter } from 'next/navigation'
 import { useTranslations, useLocale } from 'next-intl'
 import { Search, Globe, ShoppingCart, Menu, X, LayoutDashboard, LogOut } from 'lucide-react'
 import { useAuthStore } from '@/store/auth.store'
@@ -22,6 +22,7 @@ export function Navbar() {
   const t = useTranslations('nav')
   const locale = useLocale()
   const router = useRouter()
+  const pathname = usePathname()
   const [mobileOpen, setMobileOpen] = useState(false)
   const [scrolled, setScrolled] = useState(false)
   const [search, setSearch] = useState('')
@@ -75,10 +76,12 @@ export function Navbar() {
     }
   }, [mobileOpen])
 
+  const te = useTranslations('enrollment')
   const navLinks = [
     { label: t('home'), href: ROUTES.home },
     { label: t('courses'), href: ROUTES.courses },
     { label: t('programs'), href: ROUTES.programs },
+    { label: te('semesters'), href: '/semesters' },
     { label: t('faculty'), href: '/faculty' },
     { label: t('aboutUs'), href: '#about' },
     { label: t('contact'), href: ROUTES.contact },
@@ -96,6 +99,13 @@ export function Navbar() {
           <div className="flex items-center gap-4 min-w-0 md:gap-6">
             <Link
               href="/"
+              onClick={(event) => {
+                if (pathname !== '/' || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button !== 0) return
+                event.preventDefault()
+                setMobileOpen(false)
+                setProfileOpen(false)
+                window.scrollTo({ top: 0, left: 0, behavior: 'instant' })
+              }}
               className="flex items-center gap-2 shrink-0 transition-opacity duration-200 hover:opacity-80"
             >
               <Image

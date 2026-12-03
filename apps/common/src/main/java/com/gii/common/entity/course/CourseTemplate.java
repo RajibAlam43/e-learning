@@ -23,7 +23,7 @@ import lombok.experimental.SuperBuilder;
 import org.hibernate.annotations.JdbcTypeCode;
 import org.hibernate.type.SqlTypes;
 
-/** Reusable curriculum content shared by every {@link Course} offering built on it. */
+/** Academic course definition and creation blueprint. Offerings own their teaching snapshots. */
 @SuperBuilder
 @Getter
 @Setter
@@ -101,6 +101,14 @@ public class CourseTemplate extends BaseUuidEntity {
   @Column(name = "language", nullable = false, length = 20)
   @Builder.Default
   private CourseLanguage language = CourseLanguage.BN;
+
+  @Column(name = "lesson_count", nullable = false)
+  @Builder.Default
+  private Integer lessonCount = 0;
+
+  @Column(name = "video_count", nullable = false)
+  @Builder.Default
+  private Integer videoCount = 0;
 
   @Column(name = "live_session_count", nullable = false)
   @Builder.Default

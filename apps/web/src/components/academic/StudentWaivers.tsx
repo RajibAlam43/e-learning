@@ -3,7 +3,7 @@ import { useRef, useState } from 'react'
 import { useCreateWaiver, useWaiverCourses, useWaivers } from '@/services/prerequisite.service'
 import { WaiverHistory } from './WaiverHistory'
 import { toast } from 'sonner'
-export function StudentWaivers({ initialTemplateId = '' }: { initialTemplateId?: string }) {
+export function StudentWaivers({ initialTemplateId = '', embedded = false }: { initialTemplateId?: string; embedded?: boolean }) {
  const courses = useWaiverCourses()
  const [page, setPage] = useState(0)
  const history = useWaivers(false, 'PENDING', page)
@@ -20,7 +20,7 @@ export function StudentWaivers({ initialTemplateId = '' }: { initialTemplateId?:
   catch (cause) { setError(cause instanceof Error ? cause.message : 'Unable to submit request. Try again.') }
  }
  return <div className="mx-auto flex max-w-4xl flex-col gap-6">
-  <div><h1 className="font-heading text-2xl text-[#1c3873]">Credit waivers</h1><p className="mt-2 max-w-prose text-sm text-slate-600">Request recognition of prior learning for a course. Approval awards its credits and satisfies course prerequisites without marking lessons or exams completed.</p></div>
+  <div>{embedded ? <h2 className="font-heading text-xl text-[#1c3873]">Credit waivers</h2> : <h1 className="font-heading text-2xl text-[#1c3873]">Credit waivers</h1>}<p className="mt-2 max-w-prose text-sm text-slate-600">Request recognition of prior learning for a course. Approval awards its credits and satisfies course prerequisites without marking lessons or exams completed.</p></div>
   <form onSubmit={submit} className="grid gap-4 rounded-xl bg-white p-5 sm:p-6">
    <h2 className="font-heading text-xl text-[#1c3873]">Request a waiver</h2>
    {courses.isError ? <p role="alert" className="text-sm text-red-700">Unable to load courses. <button type="button" onClick={() => courses.refetch()} className="underline">Retry</button></p> : <label className="grid gap-1.5 text-sm font-medium">Course<select required disabled={courses.isLoading} value={templateId} onChange={e => setTemplateId(e.target.value)} className="h-11 w-full min-w-0 rounded-md border bg-white px-3"><option value="">{courses.isLoading ? 'Loading courses…' : 'Select the course to receive credit for'}</option>{courses.data?.map(c => <option key={c.courseTemplateId} value={c.courseTemplateId}>{c.title} · {c.credits} credits</option>)}</select></label>}

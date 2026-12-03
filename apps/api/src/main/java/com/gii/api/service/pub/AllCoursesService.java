@@ -141,7 +141,7 @@ public class AllCoursesService {
             .filter(order -> ALLOWED_SORT_FIELDS.contains(order.getProperty()))
             .map(order ->
                 order.getProperty().equals("title")
-                    ? new Sort.Order(order.getDirection(), "template.title")
+                    ? new Sort.Order(order.getDirection(), "title")
                     : order)
             .toList();
 
@@ -167,12 +167,12 @@ public class AllCoursesService {
         courseRepository.findAllById(courseIds).stream()
             .collect(
                 Collectors.groupingBy(
-                    course -> course.getTemplate().getId(),
+                    course -> course.getId(),
                     Collectors.mapping(Course::getId, Collectors.toList())));
     Map<UUID, List<String>> result = new HashMap<>();
     for (CourseCategory courseCategory : courseCategories) {
       for (UUID courseId :
-          courseIdsByTemplateId.getOrDefault(courseCategory.getTemplate().getId(), List.of())) {
+          courseIdsByTemplateId.getOrDefault(courseCategory.getCourse().getId(), List.of())) {
         result
             .computeIfAbsent(courseId, ignored -> new java.util.ArrayList<>())
             .add(
@@ -228,6 +228,11 @@ public class AllCoursesService {
         .publishedAt(course.getPublishedAt())
         .categoryNames(categoryNames.stream().sorted(Comparator.naturalOrder()).toList())
         .instructorNames(instructorNames.stream().sorted(Comparator.naturalOrder()).toList())
+        .lessonCount(course.getLessonCount())
+        .videoCount(course.getVideoCount())
+        .quizCount(course.getQuizCount())
+        .liveSessionCount(course.getLiveSessionCount())
+        .recordedHoursCount(course.getRecordedHoursCount())
         .averageRating(reviews.averageRating())
         .totalReviews(reviews.totalReviews())
         .build();
@@ -237,13 +242,23 @@ public class AllCoursesService {
     if (courseIds.isEmpty()) {
       return Map.of();
     }
-    return collectionCourseRepository
-        .findByCourse_IdInAndCollection_StatusWithCollection(courseIds, PublishStatus.PUBLISHED)
-        .stream()
-        .collect(
-            Collectors.groupingBy(
-                cc -> cc.getCourse().getId(),
-                Collectors.mapping(this::toProgramRef, Collectors.toList())));
+    var courses = courseRepository.findAllById(courseIds);
+    var grouped =
+        collectionCourseRepository
+            .findPublishedByTemplateIds(
+                courses.stream().map(c -> c.getTemplate().getId()).distinct().toList(),
+                PublishStatus.PUBLISHED)
+            .stream()
+            .collect(
+                Collectors.groupingBy(
+                    cc -> cc.getCourse().getTemplate().getId(),
+                    Collectors.mapping(this::toProgramRef, Collectors.toList())));
+    Map<UUID, List<CourseProgramRef>> result = new HashMap<>();
+    courses.forEach(c ->
+        result.put(
+            c.getId(),
+            grouped.getOrDefault(c.getTemplate().getId(), List.of()).stream().distinct().toList()));
+    return result;
   }
 
   private CourseProgramRef toProgramRef(CollectionCourse collectionCourse) {

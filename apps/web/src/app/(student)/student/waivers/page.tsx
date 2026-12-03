@@ -1,5 +1,5 @@
-import { StudentWaivers } from '@/components/academic/StudentWaivers'
+import { redirect } from 'next/navigation'
 export default async function WaiversPage({ searchParams }: { searchParams: Promise<{ courseTemplateId?: string }> }) {
  const { courseTemplateId } = await searchParams
- return <StudentWaivers initialTemplateId={courseTemplateId} />
+ redirect('/student/enrollment?tab=waivers' + (courseTemplateId ? '&courseTemplateId=' + encodeURIComponent(courseTemplateId) : ''))
 }

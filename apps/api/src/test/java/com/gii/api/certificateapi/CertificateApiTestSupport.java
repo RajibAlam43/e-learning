@@ -141,7 +141,7 @@ abstract class CertificateApiTestSupport {
   protected CourseSection section(Course course, int position, PublishStatus status) {
     return courseSectionRepository.save(
         CourseSection.builder()
-            .template(course.getTemplate())
+            .course(course)
             .title("Section " + position)
             .slug("section-" + position + "-" + UUID.randomUUID().toString().substring(0, 6))
             .position(position)
@@ -178,15 +178,15 @@ abstract class CertificateApiTestSupport {
   protected LessonProgress completedProgress(User user, Lesson lesson) {
     Enrollment enrollment =
         enrollmentRepository
-            .findByUserIdAndTemplateIdAndStatus(
-                user.getId(), lesson.getSection().getTemplate().getId(), EnrollmentStatus.ACTIVE)
+            .findByUserIdAndContentCourseIdAndStatus(
+                user.getId(), lesson.getSection().getCourse().getId(), EnrollmentStatus.ACTIVE)
             .stream()
             .findFirst()
             .orElseGet(() ->
                 enrollment(
                     user,
                     courseRepository
-                        .findByTemplateId(lesson.getSection().getTemplate().getId())
+                        .findAllById(java.util.List.of(lesson.getSection().getCourse().getId()))
                         .getFirst(),
                     EnrollmentStatus.ACTIVE,
                     null));

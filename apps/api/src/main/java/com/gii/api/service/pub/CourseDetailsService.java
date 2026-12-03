@@ -207,7 +207,7 @@ public class CourseDetailsService {
         .studyMode(course.getStudyMode())
         .credits(course.getCredits())
         .semester(course.getSemester() == null ? null : SemesterResponse.from(course.getSemester()))
-        .programs(getPrograms(course.getId()))
+        .programs(getPrograms(course))
         .timezone(course.getTimezone())
         .enrollmentStartsAt(course.getEnrollmentStartsAt())
         .enrollmentEndsAt(course.getEnrollmentEndsAt())
@@ -218,6 +218,8 @@ public class CourseDetailsService {
         .categories(categoryResponses)
         .publishedAt(course.getPublishedAt())
         .instructors(instructors)
+        .lessonCount(course.getLessonCount())
+        .videoCount(course.getVideoCount())
         .liveSessionCount(course.getLiveSessionCount())
         .quizCount(course.getQuizCount())
         .recordedHoursCount(course.getRecordedHoursCount())
@@ -250,10 +252,9 @@ public class CourseDetailsService {
         .toList();
   }
 
-  private List<CourseProgramRef> getPrograms(UUID courseId) {
+  private List<CourseProgramRef> getPrograms(Course course) {
     return collectionCourseRepository
-        .findByCourse_IdInAndCollection_StatusWithCollection(
-            List.of(courseId), PublishStatus.PUBLISHED)
+        .findPublishedByTemplateIds(List.of(course.getTemplate().getId()), PublishStatus.PUBLISHED)
         .stream()
         .map(cc -> {
           var collection = cc.getCollection();

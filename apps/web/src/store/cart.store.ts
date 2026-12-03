@@ -8,6 +8,7 @@ export interface CartItem {
   slug: string
   priceBdt: number | null
   thumbnailUrl?: string | null
+  courseTemplateId?: string
 }
 
 // Persistence is optional: a blocked store, corrupt JSON or quota error must
@@ -35,6 +36,7 @@ interface CartState {
   items: CartItem[]
   hasHydrated: boolean
   addItem: (item: CartItem) => void
+  toggleCourse: (item: CartItem & { itemType: 'COURSE' }, siblingOfferingIds?: string[]) => void
   removeItem: (itemType: CartItem['itemType'], id: string) => void
   clear: () => void
   has: (itemType: CartItem['itemType'], id: string) => boolean
@@ -49,7 +51,21 @@ export const useCartStore = create<CartState>()(
 
       addItem: (item) => {
         if (get().has(item.itemType, item.id)) return
-        set((state) => ({ items: [...state.items, item] }))
+        set((state) => ({ items: [
+          ...state.items.filter(existing => !(item.itemType === 'COURSE' && item.courseTemplateId && existing.itemType === 'COURSE' && existing.courseTemplateId === item.courseTemplateId)),
+          item,
+        ] }))
+      },
+
+      toggleCourse: (item, siblingOfferingIds = []) => {
+        const siblingIds = new Set([item.id, ...siblingOfferingIds])
+        set((state) => {
+          const selected = state.items.some(existing => existing.itemType === 'COURSE' && existing.id === item.id)
+          const others = state.items.filter(existing => !(existing.itemType === 'COURSE' && (
+            siblingIds.has(existing.id) || item.courseTemplateId && existing.courseTemplateId === item.courseTemplateId
+          )))
+          return { items: selected ? others : [...others, item] }
+        })
       },
 
       removeItem: (itemType, id) => {

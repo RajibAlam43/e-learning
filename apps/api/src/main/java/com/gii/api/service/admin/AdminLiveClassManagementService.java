@@ -287,7 +287,7 @@ public class AdminLiveClassManagementService {
     }
     sectionItemRepository.flush();
     liveClassSlotRepository.flush();
-    enrollmentCompletionService.refreshCoursesForTemplate(course.getTemplate().getId());
+    enrollmentCompletionService.refreshCourse(course.getId());
   }
 
   @Transactional(readOnly = true)
@@ -354,7 +354,7 @@ public class AdminLiveClassManagementService {
     }
     liveClassSlotRepository.saveAndFlush(slot);
     if (demoted) {
-      enrollmentCompletionService.refreshCoursesForTemplate(course.getTemplate().getId());
+      enrollmentCompletionService.refreshCourse(course.getId());
     }
     return toItemResponse(
         slot,
@@ -718,7 +718,7 @@ public class AdminLiveClassManagementService {
   }
 
   private void validateHierarchy(Course course, CourseSection section) {
-    if (!section.getTemplate().getId().equals(course.getTemplate().getId())) {
+    if (!section.getCourse().getId().equals(course.getId())) {
       throw new ResponseStatusException(
           HttpStatus.BAD_REQUEST, "Section does not belong to course");
     }

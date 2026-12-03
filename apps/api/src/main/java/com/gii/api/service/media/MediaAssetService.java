@@ -44,7 +44,8 @@ public class MediaAssetService {
             .findById(courseId)
             .orElseThrow(
                 () -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Course not found"));
-    if (!lesson.getSection().getTemplate().getId().equals(course.getTemplate().getId())) {
+    if (lesson.getSection().getCourse() == null
+        || !lesson.getSection().getCourse().getId().equals(course.getId())) {
       throw new BadRequestApiException("Lesson does not belong to course");
     }
 

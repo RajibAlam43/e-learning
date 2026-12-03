@@ -23,6 +23,7 @@ import { CTASection } from '@/components/public/CTASection'
 import { Star } from 'lucide-react'
 import { useCreateCourseReview } from '@/hooks/useStudentDashboard'
 import { useState } from 'react'
+import { EnrollmentButton } from '@/components/public/EnrollmentButton'
 import { CourseEligibilityNotice } from '@/components/academic/CourseEligibilityNotice'
 import { useTranslations } from 'next-intl'
 import {
@@ -42,6 +43,7 @@ interface CourseDetailClientProps {
 
 export default function CourseDetailClient({ slug, initialData }: CourseDetailClientProps) {
   const ui = useTranslations('privateUi')
+  const levelLabel = useTranslations('courses.filters')
 
   const { data: course, isLoading, isPending, isFetching, isError, error, refetch } = useCourse(slug, initialData)
   const { data: relatedData } = useCourses({ level: course?.level, size: 10 })
@@ -114,15 +116,7 @@ export default function CourseDetailClient({ slug, initialData }: CourseDetailCl
       : t('courses.detail.relatedTitle.tba')
 
   const relatedCourses = relatedData?.content
-    ?.filter((c) => c.id !== course.id)
-    .map((c) => ({
-      id: c.id,
-      title: c.title,
-      slug: c.slug,
-      thumbnailUrl: c.thumbnailUrl,
-      priceBdt: c.priceBdt,
-      level: c.level,
-    })) ?? []
+    ?.filter((c) => c.id !== course.id) ?? []
 
   return (
     <main className="min-h-screen bg-white">
@@ -143,7 +137,7 @@ export default function CourseDetailClient({ slug, initialData }: CourseDetailCl
               <div className="flex flex-wrap items-center gap-2">
                 {course.level && (
                   <span className="inline-flex items-center justify-center rounded-[4px] bg-[#b45309] px-2 py-1 font-sans text-xs leading-5 font-medium text-[#fffbeb]">
-                    {course.level}
+                    {levelLabel(course.level.toLowerCase())}
                   </span>
                 )}
                 {isCohortBased ? (
@@ -216,10 +210,10 @@ export default function CourseDetailClient({ slug, initialData }: CourseDetailCl
                     <Image src="/images/check-mark.png" alt="" width={18} height={18} className="h-[18px] w-[18px] shrink-0" />
                     <span className="flex-1 leading-6 font-medium inline-block min-w-[168px]">{t('courses.detail.includes.dashboard')}</span>
                   </div>
-                  <div className="flex w-full items-center gap-2 max-[450px]:flex-wrap">
+                  {(course.liveSessionCount ?? 0) > 0 && <div className="flex w-full items-center gap-2 max-[450px]:flex-wrap">
                     <Image src="/images/check-mark.png" alt="" width={18} height={18} className="h-[18px] w-[18px] shrink-0" />
                     <span className="flex-1 leading-6 font-medium inline-block min-w-[139px]">{t('courses.detail.includes.liveFeedback')}</span>
-                  </div>
+                  </div>}
                 </div>
                 <div className="flex flex-1 flex-col gap-3 min-w-[185px]">
                   <div className="flex w-full items-center gap-2 max-[450px]:flex-wrap">
@@ -251,11 +245,7 @@ export default function CourseDetailClient({ slug, initialData }: CourseDetailCl
                   {t('courses.detail.closed')}
                 </span>
               ) : (
-                <Link
-                  href={isEnrolled ? `/student/courses/${course?.id ?? slug}` : `/courses/${slug}/checkout`}
-                  className="flex h-11 w-full items-center justify-center gap-2 rounded-[6px] px-5 py-2.5 text-base font-semibold text-white no-underline transition-all duration-200 hover:opacity-90 hover:shadow-lg hover:scale-[1.02] cursor-pointer max-lg:w-auto max-lg:shrink-0 max-lg:px-4 max-lg:text-sm"
-                  style={{ background: 'linear-gradient(19.99deg, #4f67d8, #3a4fc2 60%, #2e3fa8)', boxShadow: '0 -1px 0 0 rgba(0,0,0,0.18) inset, 0 1px 0 0 rgba(255,255,255,0.12) inset' }}
-                >
+                <EnrollmentButton href={isEnrolled ? `/student/courses/${course?.id ?? slug}` : `/courses/${slug}/checkout`}>
                   {isEnrolled ? (
                     <>
                       <PlayCircle className="h-5 w-5" />
@@ -268,7 +258,7 @@ export default function CourseDetailClient({ slug, initialData }: CourseDetailCl
                       <ChevronRight className="h-6 w-6" />
                     </>
                   )}
-                </Link>
+                </EnrollmentButton>
               )}
             </div>
           </section>
@@ -299,7 +289,7 @@ export default function CourseDetailClient({ slug, initialData }: CourseDetailCl
         {course.id && <CourseEligibilityNotice courseId={course.id} enrolled={isEnrolled} />}
         <CourseOverviewRequirements description={course.description ?? undefined} prerequisiteCourses={course.prerequisiteCourses ?? undefined} />
         <CourseOutcomes outcomes={course.courseOutcomes ?? undefined} />
-        <CourseContents recordedHoursCount={course.recordedHoursCount ?? undefined} liveSessionCount={course.liveSessionCount ?? undefined} />
+        <CourseContents lessonCount={course.lessonCount} videoCount={course.videoCount} quizCount={course.quizCount} recordedHoursCount={course.recordedHoursCount} liveSessionCount={course.liveSessionCount} />
         <RequirementsBand title={t('courses.detail.requirementsTitle.title')} requirements={course.requirements ?? undefined} accent="gold" />
         <CurriculumStructure sections={course.sections ?? undefined} />
       </div>

@@ -11,6 +11,12 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
 public interface CourseSectionRepository extends JpaRepository<CourseSection, UUID> {
+  List<CourseSection> findByTemplateIdAndCourseIsNullOrderByPositionAsc(UUID templateId);
+
+  List<CourseSection> findByTemplateIdInAndCourseIsNullOrderByPositionAsc(List<UUID> templateIds);
+
+  void deleteByTemplateIdAndCourseIsNull(UUID templateId);
+
   // Let database cascades remove the unused curriculum and clear stale managed child references.
   @Modifying(flushAutomatically = true, clearAutomatically = true)
   @Query("DELETE FROM CourseSection s WHERE s.id = :sectionId")
@@ -19,8 +25,8 @@ public interface CourseSectionRepository extends JpaRepository<CourseSection, UU
   @Query(
       """
         SELECT cs FROM CourseSection cs
-        WHERE cs.template.id = (
-          SELECT c.template.id FROM Course c WHERE c.id = :courseId
+        WHERE cs.course.id = (
+          SELECT c.id FROM Course c WHERE c.id = :courseId
         )
         ORDER BY cs.position ASC
       """)
@@ -29,8 +35,8 @@ public interface CourseSectionRepository extends JpaRepository<CourseSection, UU
   @Query(
       """
         SELECT cs FROM CourseSection cs
-        WHERE cs.template.id = (
-          SELECT c.template.id FROM Course c WHERE c.id = :courseId
+        WHERE cs.course.id = (
+          SELECT c.id FROM Course c WHERE c.id = :courseId
         )
         AND cs.status = :status
         ORDER BY cs.position ASC
@@ -43,7 +49,7 @@ public interface CourseSectionRepository extends JpaRepository<CourseSection, UU
         SELECT c.id, COUNT(cs)
         FROM Course c, CourseSection cs
         WHERE c.id IN :courseIds
-        AND cs.template.id = c.template.id
+        AND cs.course.id = c.id
         GROUP BY c.id
       """)
   List<Object[]> countByCourseIds(@Param("courseIds") List<UUID> courseIds);
@@ -53,7 +59,7 @@ public interface CourseSectionRepository extends JpaRepository<CourseSection, UU
         SELECT cs
         FROM CourseSection cs, Course c
         WHERE cs.id = :sectionId
-        AND cs.template.id = c.template.id
+        AND cs.course.id = c.id
         AND c.id = :courseId
         AND EXISTS (
           SELECT 1 FROM CourseInstructor ci

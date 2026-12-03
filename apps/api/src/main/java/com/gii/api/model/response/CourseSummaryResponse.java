@@ -30,4 +30,9 @@ public record CourseSummaryResponse(
     Long totalReviews,
     BigDecimal credits,
     SemesterResponse semester,
-    List<CourseProgramRef> programs) {}
+    List<CourseProgramRef> programs,
+    Integer lessonCount,
+    Integer videoCount,
+    Integer quizCount,
+    Integer liveSessionCount,
+    Integer recordedHoursCount) {}
