@@ -55,13 +55,12 @@ public class SqsConfig {
       SqsAsyncClient sqsAsyncClient) {
     return SqsMessageListenerContainerFactory.builder()
         .sqsAsyncClient(sqsAsyncClient)
-        .configure(
-            options ->
-                options
-                    .autoStartup(autoStartup)
-                    .queueNotFoundStrategy(QueueNotFoundStrategy.FAIL)
-                    .maxMessagesPerPoll(5)
-                    .pollTimeout(Duration.ofSeconds(20)))
+        .configure(options ->
+            options
+                .autoStartup(autoStartup)
+                .queueNotFoundStrategy(QueueNotFoundStrategy.FAIL)
+                .maxMessagesPerPoll(5)
+                .pollTimeout(Duration.ofSeconds(20)))
         .build();
   }
 }

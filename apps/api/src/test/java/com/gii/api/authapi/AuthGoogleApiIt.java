@@ -266,20 +266,18 @@ class AuthGoogleApiIt extends AbstractAuthApiIntegrationTest {
                 .content("{\"fullName\":\"No Password\",\"email\":\"no-password@gmail.com\"}"))
         .andExpect(status().isBadRequest());
 
-    assertThatThrownBy(
-            () ->
-                jdbcTemplate.update(
-                    "INSERT INTO users (email, full_name, status) VALUES (?, ?, 'ACTIVE')",
-                    "constraint@gmail.com",
-                    "Constraint"))
+    assertThatThrownBy(() ->
+            jdbcTemplate.update(
+                "INSERT INTO users (email, full_name, status) VALUES (?, ?, 'ACTIVE')",
+                "constraint@gmail.com",
+                "Constraint"))
         .isInstanceOf(DataIntegrityViolationException.class);
-    assertThatThrownBy(
-            () ->
-                jdbcTemplate.update(
-                    "INSERT INTO users (email, full_name, status, google_subject)"
-                        + " VALUES (?, ?, 'ACTIVE', '')",
-                    "blank-subject@gmail.com",
-                    "Blank Subject"))
+    assertThatThrownBy(() ->
+            jdbcTemplate.update(
+                "INSERT INTO users (email, full_name, status, google_subject)"
+                    + " VALUES (?, ?, 'ACTIVE', '')",
+                "blank-subject@gmail.com",
+                "Blank Subject"))
         .isInstanceOf(DataIntegrityViolationException.class);
     assertThat(userRepository.count()).isZero();
   }

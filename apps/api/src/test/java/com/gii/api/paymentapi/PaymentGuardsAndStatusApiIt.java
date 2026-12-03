@@ -227,7 +227,8 @@ class PaymentGuardsAndStatusApiIt extends AbstractPaymentApiIntegrationTest {
     // Completion is sticky: repurchasing after expiry must not erase a prior completion.
     // (compared with tolerance: Postgres timestamptz has microsecond precision, so an exact
     // round-trip match against the in-memory nanosecond-precision Instant isn't guaranteed)
-    assertThat(reactivated.getCompletedAt()).isCloseTo(originalCompletedAt, within(1, ChronoUnit.SECONDS));
+    assertThat(reactivated.getCompletedAt())
+        .isCloseTo(originalCompletedAt, within(1, ChronoUnit.SECONDS));
     assertThat(reactivated.getExpiresAt())
         .isAfter(java.time.Instant.now().plusSeconds(29 * 86400L));
   }
@@ -270,12 +271,12 @@ class PaymentGuardsAndStatusApiIt extends AbstractPaymentApiIntegrationTest {
 
   private String singleCourseCheckoutPayload(java.util.UUID courseId) {
     return """
-        {
-          "items": [
-            {"itemType":"COURSE","courseId":"%s"}
-          ]
-        }
-        """
+    {
+      "items": [
+        {"itemType":"COURSE","courseId":"%s"}
+      ]
+    }
+    """
         .formatted(courseId);
   }
 }

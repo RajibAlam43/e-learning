@@ -46,10 +46,9 @@ public class CourseReviewSubmissionService {
         enrollmentRepository
             .findByUserIdAndCourseId(user.getId(), courseId)
             .filter(found -> found.getStatus() == EnrollmentStatus.ACTIVE)
-            .orElseThrow(
-                () ->
-                    new ResponseStatusException(
-                        HttpStatus.FORBIDDEN, "Active course enrollment is required"));
+            .orElseThrow(() ->
+                new ResponseStatusException(
+                    HttpStatus.FORBIDDEN, "Active course enrollment is required"));
     if (enrollment.getExpiresAt() != null
         && enrollment.getExpiresAt().isBefore(java.time.Instant.now())) {
       throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Course enrollment has expired");

@@ -44,9 +44,9 @@ import com.gii.common.repository.collection.CollectionEnrollmentRepository;
 import com.gii.common.repository.collection.CollectionRepository;
 import com.gii.common.repository.course.CourseAnnouncementRepository;
 import com.gii.common.repository.course.CourseRepository;
-import com.gii.common.repository.course.CourseTemplateRepository;
 import com.gii.common.repository.course.CourseReviewRepository;
 import com.gii.common.repository.course.CourseSectionRepository;
+import com.gii.common.repository.course.CourseTemplateRepository;
 import com.gii.common.repository.course.LessonRepository;
 import com.gii.common.repository.course.LessonResourceRepository;
 import com.gii.common.repository.course.SectionItemRepository;
@@ -303,15 +303,14 @@ abstract class StudentApiTestSupport {
                 user.getId(), lesson.getSection().getTemplate().getId(), EnrollmentStatus.ACTIVE)
             .stream()
             .findFirst()
-            .orElseGet(
-                () ->
-                    enrollment(
-                        user,
-                        courseRepository
-                            .findByTemplateId(lesson.getSection().getTemplate().getId())
-                            .getFirst(),
-                        EnrollmentStatus.ACTIVE,
-                        null));
+            .orElseGet(() ->
+                enrollment(
+                    user,
+                    courseRepository
+                        .findByTemplateId(lesson.getSection().getTemplate().getId())
+                        .getFirst(),
+                    EnrollmentStatus.ACTIVE,
+                    null));
     return lessonProgressRepository.save(
         LessonProgress.builder()
             .id(

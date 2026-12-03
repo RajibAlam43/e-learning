@@ -85,17 +85,16 @@ public class QuizAttemptResultService {
 
       List<QuizResultChoiceResponse> allChoices =
           choices.stream()
-              .map(
-                  choice ->
-                      QuizResultChoiceResponse.builder()
-                          .choiceId(choice.getId())
-                          .choiceText(
-                              localizedContentService.text(
-                                  choice.getChoiceText(), choice.getChoiceTextEn()))
-                          .isCorrect(choice.getIsCorrect())
-                          .wasUserChoice(
-                              userChoice != null && userChoice.getId().equals(choice.getId()))
-                          .build())
+              .map(choice ->
+                  QuizResultChoiceResponse.builder()
+                      .choiceId(choice.getId())
+                      .choiceText(
+                          localizedContentService.text(
+                              choice.getChoiceText(), choice.getChoiceTextEn()))
+                      .isCorrect(choice.getIsCorrect())
+                      .wasUserChoice(
+                          userChoice != null && userChoice.getId().equals(choice.getId()))
+                      .build())
               .toList();
 
       questionResults.add(

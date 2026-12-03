@@ -68,10 +68,9 @@ class AdminLiveClassesApiIt extends AbstractAdminApiIntegrationTest {
         .andExpect(jsonPath("$.content[0].registeredStudents").doesNotExist())
         .andExpect(jsonPath("$.content[0].startsAt").isNotEmpty())
         .andExpect(jsonPath("$.content[0].createdAt").isNotEmpty())
-        .andExpect(
-            result ->
-                assertThat(result.getResponse().getContentAsString())
-                    .doesNotContain("hostStartUrl", "participantJoinUrl", "providerMeetingId"));
+        .andExpect(result ->
+            assertThat(result.getResponse().getContentAsString())
+                .doesNotContain("hostStartUrl", "participantJoinUrl", "providerMeetingId"));
   }
 
   @Test

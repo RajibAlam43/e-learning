@@ -222,11 +222,10 @@ public class AdminLessonResourceManagementService {
     lessonResourceRepository
         .findByLessonIdAndPurpose(lesson.getId(), LessonResourcePurpose.PRIMARY_CONTENT)
         .filter(existing -> !existing.getId().equals(currentResourceId))
-        .ifPresent(
-            existing -> {
-              throw new ResponseStatusException(
-                  HttpStatus.BAD_REQUEST, "PDF lesson already has a primary resource");
-            });
+        .ifPresent(existing -> {
+          throw new ResponseStatusException(
+              HttpStatus.BAD_REQUEST, "PDF lesson already has a primary resource");
+        });
   }
 
   private void ensurePositionAvailable(UUID lessonId, Integer position, UUID currentResourceId) {
@@ -234,11 +233,10 @@ public class AdminLessonResourceManagementService {
         .filter(resource -> resource.getPosition().equals(position))
         .filter(resource -> !resource.getId().equals(currentResourceId))
         .findFirst()
-        .ifPresent(
-            resource -> {
-              throw new ResponseStatusException(
-                  HttpStatus.BAD_REQUEST, "Resource position is already used");
-            });
+        .ifPresent(resource -> {
+          throw new ResponseStatusException(
+              HttpStatus.BAD_REQUEST, "Resource position is already used");
+        });
   }
 
   private AdminLessonResourceResponse toResponse(LessonResource resource) {

@@ -26,12 +26,10 @@ class AwsSdkSqsCompatibilityTest {
   void realSqsClientCanExecuteRequestWithoutBinaryLinkageErrors() {
     try (SqsAsyncClient client = newClient()) {
       GetQueueUrlResponse response =
-          assertDoesNotThrow(
-              () ->
-                  client
-                      .getQueueUrl(
-                          GetQueueUrlRequest.builder().queueName("compatibility-test").build())
-                      .join());
+          assertDoesNotThrow(() ->
+              client
+                  .getQueueUrl(GetQueueUrlRequest.builder().queueName("compatibility-test").build())
+                  .join());
 
       assertThat(response.queueUrl()).isEqualTo("http://localhost/compatibility-test");
     }

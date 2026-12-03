@@ -64,10 +64,9 @@ class SslcommerzCallbackValidationServiceTest {
 
     assertThatThrownBy(() -> service.validateSuccessCallback(order, params))
         .isInstanceOf(ResponseStatusException.class)
-        .satisfies(
-            ex ->
-                assertThat(((ResponseStatusException) ex).getStatusCode())
-                    .isEqualTo(HttpStatus.BAD_REQUEST));
+        .satisfies(ex ->
+            assertThat(((ResponseStatusException) ex).getStatusCode())
+                .isEqualTo(HttpStatus.BAD_REQUEST));
   }
 
   @Test
@@ -80,10 +79,9 @@ class SslcommerzCallbackValidationServiceTest {
 
     assertThatThrownBy(() -> service.validateSuccessCallback(order, params))
         .isInstanceOf(ResponseStatusException.class)
-        .satisfies(
-            ex ->
-                assertThat(((ResponseStatusException) ex).getStatusCode())
-                    .isEqualTo(HttpStatus.SERVICE_UNAVAILABLE));
+        .satisfies(ex ->
+            assertThat(((ResponseStatusException) ex).getStatusCode())
+                .isEqualTo(HttpStatus.SERVICE_UNAVAILABLE));
   }
 
   @Test
@@ -111,10 +109,9 @@ class SslcommerzCallbackValidationServiceTest {
 
     assertThatThrownBy(() -> service.validateWebhookSignature(params))
         .isInstanceOf(ResponseStatusException.class)
-        .satisfies(
-            ex ->
-                assertThat(((ResponseStatusException) ex).getStatusCode())
-                    .isEqualTo(HttpStatus.BAD_REQUEST));
+        .satisfies(ex ->
+            assertThat(((ResponseStatusException) ex).getStatusCode())
+                .isEqualTo(HttpStatus.BAD_REQUEST));
   }
 
   @Test

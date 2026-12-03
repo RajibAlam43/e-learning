@@ -162,13 +162,76 @@
     "courses": "Courses",
     "students": "Students",
     "scholars": "Scholars",
-    "diplomas": "Diplomas"
+    "diplomas": "Programs"
   },
   "about": {
     "eyebrow": "Our mission",
     "title": "Alongside Islamic education, Muslim exemplary conduct is our foundation.",
     "description": "Global Islamic Institute is a comprehensive e-learning platform offering Quranic studies, Islamic education for all ages, and character development. Our mission is to provide general and advanced Islamic education to help individuals succeed, God willing.\n\nWe emphasize interactive learning and community engagement to create a supportive environment. Our courses are accessible and enriching, promoting lifelong learning and spiritual growth.",
     "cta": "Learn more"
+  },
+  "cartPage": {
+    "emptyTitle": "Your cart is empty",
+    "emptyDescription": "Browse courses and programs to add them to your cart.",
+    "browseCourses": "Browse courses",
+    "browsePrograms": "Browse programs",
+    "priceAtCheckout": "Price shown at checkout",
+    "priceAtCheckoutNote": "Some items don't show a price until checkout.",
+    "remove": "Remove"
+  },
+  "programDetail": {
+    "notFound": "Program not found",
+    "tba": "TBA",
+    "allPrograms": "All programs",
+    "eyebrow": "Program",
+    "secureYourSeat": "Secure Your Seat",
+    "creditsToGraduate": "{count} credits to graduate",
+    "expectedDuration": "{count, plural, one {Expected # month} other {Expected # months}}",
+    "courseCount": "{count, plural, one {# course} other {# courses}}",
+    "electiveCredits": "Up to {count} elective credits",
+    "programFee": "Program Fee",
+    "semesterFee": "Semester Fee",
+    "viewCart": "View cart",
+    "addToCart": "Add to cart",
+    "enroll": "Enroll",
+    "paymentMode": {
+      "full": "Full",
+      "semester": "Semester"
+    },
+    "about": "About this program",
+    "taughtBy": "Taught by {names}",
+    "curriculum": "Curriculum Structure",
+    "elective": "Elective",
+    "mandatory": "Mandatory",
+    "comingSoon": "Coming soon",
+    "credits": "{count, plural, one {# credit} other {# credits}}",
+    "prerequisite": "Prerequisite",
+    "noPrerequisite": "No prerequisite — open enrollment",
+    "courseDetails": "Course details",
+    "noCurriculumYet": "Curriculum for this course has not been published yet.",
+    "highlights": {
+      "degreeType": "Degree Type",
+      "totalCredits": "Total Credits",
+      "degreeTitle": "Degree Title",
+      "duration": "{count, plural, one {# month} other {# months}}",
+      "durationLabel": "Duration",
+      "paymentLabel": "Payment",
+      "paymentFull": "Full only",
+      "paymentTermWise": "Full / Term-wise"
+    },
+    "highlightsTitle": "Program Highlights",
+    "outcomesTitle": "Program Outcomes",
+    "requirementsTitle": "Requirements",
+    "format": {
+      "title": "Program Format",
+      "item1": "Weekly live classes",
+      "item2": "Recorded lessons for revision",
+      "item3": "Mentor support",
+      "item4": "Certificate after completion",
+      "item5": "Topic based assessments & quiz"
+    },
+    "instructorsTitle": "Our Expert Instructor",
+    "yearsExperience": "{count}+ Years Experience"
   },
   "programs": {
     "title": "Programs",
@@ -289,7 +352,9 @@
     "startCourse": "Start a course",
     "nextSlide": "Next slide"
   },
-  "studentMilestone": { "count": "{count}k+" },
+  "studentMilestone": {
+    "count": "{count}k+"
+  },
   "testimonials": {
     "ctaWithCount": "Join {count} learners",
     "student": "Student",
@@ -426,8 +491,8 @@
       "priceHigh": "Price: High to Low"
     },
     "badge": {
-      "popular": "POPULAR",
-      "shortCourse": "Short Course"
+      "selfPaced": "Self-paced",
+      "cohortBased": "Cohort-based"
     },
     "card": {
       "seeDetails": "See details",
@@ -437,6 +502,8 @@
       "level": "Level",
       "videos": "{count} videos",
       "liveClass": "{count} live class",
+      "credits": "{count, plural, one {# credit} other {# credits}}",
+      "partOf": "Part of",
       "free": "Free",
       "enroll": "Enroll Now",
       "continue": "Continue Learning",
@@ -462,6 +529,7 @@
       "backToCourses": "Courses",
       "secureYourSeat": "Secure Your Seat",
       "enrollShort": "Enroll",
+      "closed": "Closed",
       "includes": {
         "dashboard": "12 Months Dashboard Access",
         "liveFeedback": "Live Feedback Sessions",
@@ -474,6 +542,18 @@
       "breadcrumbCourses": "Courses",
       "requirementsTitle": {
         "title": "Course Requirements"
+      },
+      "prerequisitesTitle": {
+        "title": "Prerequisites"
+      },
+      "studyMode": {
+        "selfPaced": "Self-paced",
+        "cohortBased": "Cohort-based"
+      },
+      "scheduleInfo": {
+        "semesterLabel": "Semester",
+        "datesLabel": "Course Dates",
+        "scheduleLabel": "Class Schedule"
       },
       "outcomesTitle": {
         "title": "Course Outcomes"
@@ -524,7 +604,14 @@
       "filters": {
         "type": "Type",
         "studyMode": "Study Mode"
-      }
+      },
+      "types": {
+        "PACK": "Pack",
+        "TRACK": "Certificate",
+        "DIPLOMA": "Diploma",
+        "DEGREE": "Degree"
+      },
+      "courseCount": "{count, plural, one {# course} other {# courses}}"
     },
     "errors": {
       "loadFailed": "Failed to load courses. Please try again.",
@@ -696,6 +783,7 @@
     "complete2": "% complete",
     "complete3": "% complete ·",
     "yearsExperience": "+ years experience",
+    "studentsCount": " students mentored",
     "about": "About",
     "accuracy": "Accuracy",
     "americaNewYorkGmt5": "America/New_York (GMT-5)",
@@ -1029,17 +1117,19 @@
     "specialties": "Specialties",
     "experience": "Experience",
     "yearsExperience": "{count, plural, one {# year} other {# years}}",
+    "studentsCount": "{count, plural, one {# student mentored} other {# students mentored}}",
     "previousProfiles": "Previous profiles",
     "nextProfiles": "Next profiles",
     "title": "Faculty",
     "description": "Meet our teachers, staff and the boards supporting the institute.",
-    "viewProfile": "View teacher profile",
+    "viewProfile": "View profile",
     "viewAll": "Meet our faculty",
     "featuredTitle": "Our Scholars and Leaders",
     "groups": "Faculty groups",
     "loading": "Loading faculty profiles…",
     "error": "Faculty profiles could not be loaded. Please try again.",
     "retry": "Try again",
-    "empty": "Faculty profiles will be added soon."
+    "empty": "Faculty profiles will be added soon.",
+    "noPublicProfile": "No public profile"
   }
 }

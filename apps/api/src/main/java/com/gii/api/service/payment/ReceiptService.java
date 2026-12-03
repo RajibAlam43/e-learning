@@ -46,46 +46,37 @@ public class ReceiptService {
     List<OrderItem> items = orderItemRepository.findByOrderId(order.getId());
     List<ReceiptItemResponse> receiptItems =
         items.stream()
-            .map(
-                item ->
-                    ReceiptItemResponse.builder()
-                        .itemId(
-                            item.getCourse() != null
-                                ? item.getCourse().getId()
-                                : item.getCollection() != null
-                                    ? item.getCollection().getId()
-                                    : null)
-                        .itemName(
-                            localizedContentService.text(
-                                item.getTitleSnapshot(), item.getTitleSnapshotEn()))
-                        .itemSlug(
-                            item.getCourse() != null
-                                ? item.getCourse().getSlug()
-                                : item.getCollection() != null
-                                    ? item.getCollection().getSlug()
-                                    : null)
-                        .courseId(
-                            item.getCourse() != null
-                                ? item.getCourse().getId()
-                                : item.getCollection() != null
-                                    ? item.getCollection().getId()
-                                    : null)
-                        .courseName(
-                            localizedContentService.text(
-                                item.getTitleSnapshot(), item.getTitleSnapshotEn()))
-                        .courseSlug(
-                            item.getCourse() != null
-                                ? item.getCourse().getSlug()
-                                : item.getCollection() != null
-                                    ? item.getCollection().getSlug()
-                                    : null)
-                        .unitPrice(item.getPriceBdt())
-                        .discountAmount(item.getDiscountBdt())
-                        .lineTotal(item.getPriceBdt().subtract(item.getDiscountBdt()))
-                        .accessStartDate(
-                            order.getPaidAt() != null ? order.getPaidAt().toString() : null)
-                        .accessExpiryDate(null)
-                        .build())
+            .map(item ->
+                ReceiptItemResponse.builder()
+                    .itemId(
+                        item.getCourse() != null
+                            ? item.getCourse().getId()
+                            : item.getCollection() != null ? item.getCollection().getId() : null)
+                    .itemName(
+                        localizedContentService.text(
+                            item.getTitleSnapshot(), item.getTitleSnapshotEn()))
+                    .itemSlug(
+                        item.getCourse() != null
+                            ? item.getCourse().getSlug()
+                            : item.getCollection() != null ? item.getCollection().getSlug() : null)
+                    .courseId(
+                        item.getCourse() != null
+                            ? item.getCourse().getId()
+                            : item.getCollection() != null ? item.getCollection().getId() : null)
+                    .courseName(
+                        localizedContentService.text(
+                            item.getTitleSnapshot(), item.getTitleSnapshotEn()))
+                    .courseSlug(
+                        item.getCourse() != null
+                            ? item.getCourse().getSlug()
+                            : item.getCollection() != null ? item.getCollection().getSlug() : null)
+                    .unitPrice(item.getPriceBdt())
+                    .discountAmount(item.getDiscountBdt())
+                    .lineTotal(item.getPriceBdt().subtract(item.getDiscountBdt()))
+                    .accessStartDate(
+                        order.getPaidAt() != null ? order.getPaidAt().toString() : null)
+                    .accessExpiryDate(null)
+                    .build())
             .toList();
 
     BigDecimal subtotal =

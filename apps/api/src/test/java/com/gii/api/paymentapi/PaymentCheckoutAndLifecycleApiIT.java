@@ -35,48 +35,48 @@ class PaymentCheckoutAndLifecycleApiIt extends AbstractPaymentApiIntegrationTest
 
   private String singleCourseCheckoutPayload(java.util.UUID courseId) {
     return """
-        {
-          "items": [
-            {"itemType":"COURSE","courseId":"%s"}
-          ]
-        }
-        """
+    {
+      "items": [
+        {"itemType":"COURSE","courseId":"%s"}
+      ]
+    }
+    """
         .formatted(courseId);
   }
 
   private String singleCollectionCheckoutPayload(java.util.UUID collectionId) {
     return """
-        {
-          "items": [
-            {"itemType":"COLLECTION","collectionId":"%s"}
-          ]
-        }
-        """
+    {
+      "items": [
+        {"itemType":"COLLECTION","collectionId":"%s"}
+      ]
+    }
+    """
         .formatted(collectionId);
   }
 
   private String mixedCheckoutPayload(java.util.UUID courseId, java.util.UUID collectionId) {
     return """
-        {
-          "items": [
-            {"itemType":"COURSE","courseId":"%s"},
-            {"itemType":"COLLECTION","collectionId":"%s"}
-          ]
-        }
-        """
+    {
+      "items": [
+        {"itemType":"COURSE","courseId":"%s"},
+        {"itemType":"COLLECTION","collectionId":"%s"}
+      ]
+    }
+    """
         .formatted(courseId, collectionId);
   }
 
   private String twoCollectionCheckoutPayload(
       java.util.UUID firstCollectionId, java.util.UUID secondCollectionId) {
     return """
-        {
-          "items": [
-            {"itemType":"COLLECTION","collectionId":"%s"},
-            {"itemType":"COLLECTION","collectionId":"%s"}
-          ]
-        }
-        """
+    {
+      "items": [
+        {"itemType":"COLLECTION","collectionId":"%s"},
+        {"itemType":"COLLECTION","collectionId":"%s"}
+      ]
+    }
+    """
         .formatted(firstCollectionId, secondCollectionId);
   }
 

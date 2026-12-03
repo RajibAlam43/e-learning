@@ -38,7 +38,8 @@ class AcademicMigrationCompatibilityIt {
       "ARRAY['credits','semester_id','required_credits',"
           + "'elective_credit_limit','expected_duration_months','access_duration_months',"
           + "'program_snapshot','program_access_managed','independent_access_available',"
-          + "'independent_access_expires_at']";
+          + "'independent_access_expires_at','term_label','outcomes','outcomes_en',"
+          + "'requirements','requirements_en','featured_instructor_ids']";
 
   @Test
   void realUpgradePreservesHistoryAndReadOnlyReviewNeverAwardsHistoricalCredits() throws Exception {

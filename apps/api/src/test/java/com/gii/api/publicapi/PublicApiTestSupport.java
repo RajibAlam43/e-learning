@@ -183,10 +183,7 @@ abstract class PublicApiTestSupport {
 
   protected void attachCategory(Course course, Category category) {
     courseCategoryRepository.save(
-        CourseCategory.builder()
-            .template(course.getTemplate())
-            .category(category)
-            .build());
+        CourseCategory.builder().template(course.getTemplate()).category(category).build());
   }
 
   protected void attachInstructor(Course course, User instructor) {

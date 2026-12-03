@@ -52,11 +52,14 @@ public class QuizAccessService {
     Enrollment enrollment =
         enrollmentRepository
             .findByUserIdAndCourseIdAndStatus(userId, courseId, EnrollmentStatus.ACTIVE)
-            .orElseThrow(
-                () ->
-                    new ResponseStatusException(
-                        HttpStatus.FORBIDDEN, "You do not have access to this quiz"));
-    if (!enrollment.getCourse().getTemplate().getId().equals(quiz.getSection().getTemplate().getId())) {
+            .orElseThrow(() ->
+                new ResponseStatusException(
+                    HttpStatus.FORBIDDEN, "You do not have access to this quiz"));
+    if (!enrollment
+        .getCourse()
+        .getTemplate()
+        .getId()
+        .equals(quiz.getSection().getTemplate().getId())) {
       throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Quiz not found in course");
     }
     curriculumAccessService.requireSectionAccess(
@@ -80,10 +83,9 @@ public class QuizAccessService {
     Enrollment enrollment =
         enrollments.stream()
             .findFirst()
-            .orElseThrow(
-                () ->
-                    new ResponseStatusException(
-                        HttpStatus.FORBIDDEN, "You do not have access to this quiz"));
+            .orElseThrow(() ->
+                new ResponseStatusException(
+                    HttpStatus.FORBIDDEN, "You do not have access to this quiz"));
     curriculumAccessService.requireSectionAccess(
         quiz.getSection(), enrollment, Instant.now(), "Quiz");
     return enrollment;

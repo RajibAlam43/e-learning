@@ -18,4 +18,5 @@ public record InstructorDetailsResponse(
     String credentialsText,
     List<String> specialties,
     Integer yearsExperience,
+    Integer studentsCount,
     List<CourseSummaryResponse> publishedCourses) {}

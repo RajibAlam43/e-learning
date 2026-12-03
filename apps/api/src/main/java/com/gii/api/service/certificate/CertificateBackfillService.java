@@ -14,9 +14,9 @@ import org.springframework.stereotype.Service;
 /**
  * Certificates aren't generated automatically the instant an enrollment completes (see {@link
  * com.gii.api.service.progress.EnrollmentCompletionService}), so this fills in any missing ones
- * lazily. Called from the "list my certificates" read path before returning results, so a
- * completed learner always sees a certificate without needing a dedicated "issue" action in the
- * client. Each candidate is issued in its own transaction (see {@link
+ * lazily. Called from the "list my certificates" read path before returning results, so a completed
+ * learner always sees a certificate without needing a dedicated "issue" action in the client. Each
+ * candidate is issued in its own transaction (see {@link
  * CertificateIssueService#tryIssueCourseCertificate} / {@link
  * CertificateIssueService#tryIssueCollectionCertificate}) so one failure can't block the rest.
  */

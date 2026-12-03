@@ -69,33 +69,30 @@ public class QuizQuestionsService {
 
     List<QuizQuestionResponse> questionResponses =
         questions.stream()
-            .map(
-                question ->
-                    QuizQuestionResponse.builder()
-                        .questionId(question.getId())
-                        .position(question.getPosition())
-                        .questionText(
-                            localizedContentService.text(
-                                question.getQuestionText(), question.getQuestionTextEn()))
-                        .questionType(question.getQuestionType())
-                        .points(question.getPoints())
-                        .choices(
-                            choicesByQuestion.getOrDefault(question.getId(), List.of()).stream()
-                                .sorted(Comparator.comparing(QuizChoice::getChoiceText))
-                                // Never expose correctness before submission.
-                                .map(
-                                    choice ->
-                                        QuizChoiceResponse.builder()
-                                            .choiceId(choice.getId())
-                                            .choiceText(
-                                                localizedContentService.text(
-                                                    choice.getChoiceText(),
-                                                    choice.getChoiceTextEn()))
-                                            .isCorrect(null)
-                                            .build())
-                                .toList())
-                        .showAsShuffled(false)
-                        .build())
+            .map(question ->
+                QuizQuestionResponse.builder()
+                    .questionId(question.getId())
+                    .position(question.getPosition())
+                    .questionText(
+                        localizedContentService.text(
+                            question.getQuestionText(), question.getQuestionTextEn()))
+                    .questionType(question.getQuestionType())
+                    .points(question.getPoints())
+                    .choices(
+                        choicesByQuestion.getOrDefault(question.getId(), List.of()).stream()
+                            .sorted(Comparator.comparing(QuizChoice::getChoiceText))
+                            // Never expose correctness before submission.
+                            .map(choice ->
+                                QuizChoiceResponse.builder()
+                                    .choiceId(choice.getId())
+                                    .choiceText(
+                                        localizedContentService.text(
+                                            choice.getChoiceText(), choice.getChoiceTextEn()))
+                                    .isCorrect(null)
+                                    .build())
+                            .toList())
+                    .showAsShuffled(false)
+                    .build())
             .toList();
 
     return QuizQuestionsResponse.builder()

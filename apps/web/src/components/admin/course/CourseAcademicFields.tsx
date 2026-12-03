@@ -27,10 +27,10 @@ export function CourseAcademicFields({ credits, semesterId, onCreditsChange, onS
 }) {
   return <div className="grid gap-4 sm:grid-cols-2">
     <label className="grid gap-1.5 text-sm font-medium text-[#1c3873]">Course credits
-      <input type="number" min={1} step={1} required value={Number.isNaN(credits) ? '' : credits}
+      <input type="number" min={0.5} step={0.5} required value={Number.isNaN(credits) ? '' : credits}
         onChange={event => onCreditsChange(event.target.valueAsNumber)}
         className="h-11 min-w-0 rounded-md border border-slate-300 bg-white px-3 text-slate-800 focus-visible:outline-2 focus-visible:outline-offset-2" />
-      <span className="text-xs font-normal text-slate-600">Default: 3. Previously awarded credits remain unchanged.</span>
+      <span className="text-xs font-normal text-slate-600">Default: 3. Half-credit steps allowed (e.g. 1.5). Previously awarded credits remain unchanged.</span>
     </label>
     <SemesterPicker value={semesterId} onChange={onSemesterChange} required={requiredSemester} />
   </div>

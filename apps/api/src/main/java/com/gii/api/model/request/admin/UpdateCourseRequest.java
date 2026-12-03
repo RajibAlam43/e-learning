@@ -20,7 +20,7 @@ import lombok.Setter;
 @Setter
 @NoArgsConstructor
 public class UpdateCourseRequest {
-  @Positive private Integer credits;
+  @Positive private BigDecimal credits;
 
   @Setter(AccessLevel.NONE)
   private UUID semesterId;

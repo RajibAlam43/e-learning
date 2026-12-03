@@ -20,8 +20,8 @@ import com.gii.common.enums.QuestionType;
 import com.gii.common.enums.SectionItemType;
 import com.gii.common.enums.UserStatus;
 import com.gii.common.repository.course.CourseRepository;
-import com.gii.common.repository.course.CourseTemplateRepository;
 import com.gii.common.repository.course.CourseSectionRepository;
+import com.gii.common.repository.course.CourseTemplateRepository;
 import com.gii.common.repository.course.LessonRepository;
 import com.gii.common.repository.course.SectionItemRepository;
 import com.gii.common.repository.enrollment.EnrollmentRepository;
@@ -206,13 +206,12 @@ abstract class QuizApiTestSupport {
     Enrollment quizEnrollment =
         enrollmentRepository
             .findByUserIdAndCourseId(user.getId(), courseForQuiz(quiz).getId())
-            .orElseGet(
-                () ->
-                    enrollment(
-                        user,
-                        courseForQuiz(quiz),
-                        EnrollmentStatus.ACTIVE,
-                        Instant.now().plusSeconds(86400)));
+            .orElseGet(() ->
+                enrollment(
+                    user,
+                    courseForQuiz(quiz),
+                    EnrollmentStatus.ACTIVE,
+                    Instant.now().plusSeconds(86400)));
     return attempt(quiz, user, quizEnrollment, attemptNo, scorePct, passed, startedAt, submittedAt);
   }
 

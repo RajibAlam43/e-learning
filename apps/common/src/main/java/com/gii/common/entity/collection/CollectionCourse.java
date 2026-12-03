@@ -46,4 +46,10 @@ public class CollectionCourse {
   @Column(name = "is_mandatory", nullable = false)
   @Builder.Default
   private Boolean isMandatory = true;
+
+  /**
+   * Free-text curriculum grouping shown on the program details page (e.g. "Term 1: Foundations").
+   */
+  @Column(name = "term_label")
+  private String termLabel;
 }

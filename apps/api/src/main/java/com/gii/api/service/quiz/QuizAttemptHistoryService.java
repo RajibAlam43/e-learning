@@ -47,33 +47,31 @@ public class QuizAttemptHistoryService {
         attemptRepository.findByQuizIdAndEnrollmentIdOrderByAttemptNoDesc(
             quiz.getId(), enrollment.getId());
     return attempts.stream()
-        .map(
-            attempt -> {
-              int earnedPoints =
-                  attempt.getScorePct() == null
-                      ? 0
-                      : (int) Math.round((attempt.getScorePct() / 100.0) * totalPoints);
-              Long durationSec =
-                  attempt.getSubmittedAt() == null
-                      ? null
-                      : Duration.between(attempt.getStartedAt(), attempt.getSubmittedAt())
-                          .toSeconds();
-              String status = attempt.getSubmittedAt() == null ? "IN_PROGRESS" : "GRADED";
+        .map(attempt -> {
+          int earnedPoints =
+              attempt.getScorePct() == null
+                  ? 0
+                  : (int) Math.round((attempt.getScorePct() / 100.0) * totalPoints);
+          Long durationSec =
+              attempt.getSubmittedAt() == null
+                  ? null
+                  : Duration.between(attempt.getStartedAt(), attempt.getSubmittedAt()).toSeconds();
+          String status = attempt.getSubmittedAt() == null ? "IN_PROGRESS" : "GRADED";
 
-              return QuizAttemptSummaryResponse.builder()
-                  .attemptId(attempt.getId())
-                  .attemptNumber(attempt.getAttemptNo())
-                  .scorePct(attempt.getScorePct())
-                  .passed(attempt.getPassed())
-                  .totalPoints(totalPoints)
-                  .earnedPoints(earnedPoints)
-                  .startedAt(attempt.getStartedAt())
-                  .submittedAt(attempt.getSubmittedAt())
-                  .durationSeconds(durationSec)
-                  .status(status)
-                  .resultUrl("/learn/quiz-attempts/" + attempt.getId())
-                  .build();
-            })
+          return QuizAttemptSummaryResponse.builder()
+              .attemptId(attempt.getId())
+              .attemptNumber(attempt.getAttemptNo())
+              .scorePct(attempt.getScorePct())
+              .passed(attempt.getPassed())
+              .totalPoints(totalPoints)
+              .earnedPoints(earnedPoints)
+              .startedAt(attempt.getStartedAt())
+              .submittedAt(attempt.getSubmittedAt())
+              .durationSeconds(durationSec)
+              .status(status)
+              .resultUrl("/learn/quiz-attempts/" + attempt.getId())
+              .build();
+        })
         .toList();
   }
 }

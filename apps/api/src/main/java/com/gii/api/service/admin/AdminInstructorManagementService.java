@@ -111,9 +111,8 @@ public class AdminInstructorManagementService {
     User user =
         userRepository
             .findById(instructorId)
-            .orElseThrow(
-                () ->
-                    new ResponseStatusException(HttpStatus.NOT_FOUND, "Instructor user not found"));
+            .orElseThrow(() ->
+                new ResponseStatusException(HttpStatus.NOT_FOUND, "Instructor user not found"));
     validateUniqueContacts(request.email(), request.phone(), instructorId);
 
     if (request.fullName() != null && !request.fullName().isBlank()) {
@@ -129,10 +128,8 @@ public class AdminInstructorManagementService {
     InstructorProfile profile =
         instructorProfileRepository
             .findById(instructorId)
-            .orElseThrow(
-                () ->
-                    new ResponseStatusException(
-                        HttpStatus.NOT_FOUND, "Instructor profile not found"));
+            .orElseThrow(() ->
+                new ResponseStatusException(HttpStatus.NOT_FOUND, "Instructor profile not found"));
 
     if (request.displayName() != null && !request.displayName().isBlank()) {
       profile.setDisplayName(request.displayName().trim());
@@ -220,10 +217,8 @@ public class AdminInstructorManagementService {
     InstructorProfile profile =
         instructorProfileRepository
             .findById(instructorId)
-            .orElseThrow(
-                () ->
-                    new ResponseStatusException(
-                        HttpStatus.NOT_FOUND, "Instructor profile not found"));
+            .orElseThrow(() ->
+                new ResponseStatusException(HttpStatus.NOT_FOUND, "Instructor profile not found"));
     List<CourseInstructor> assignments =
         courseInstructorRepository.findByInstructorId(instructorId);
     if (!assignments.isEmpty()) {
@@ -239,10 +234,9 @@ public class AdminInstructorManagementService {
     Role role =
         roleRepository
             .findByName("INSTRUCTOR")
-            .orElseThrow(
-                () ->
-                    new ResponseStatusException(
-                        HttpStatus.INTERNAL_SERVER_ERROR, "INSTRUCTOR role missing"));
+            .orElseThrow(() ->
+                new ResponseStatusException(
+                    HttpStatus.INTERNAL_SERVER_ERROR, "INSTRUCTOR role missing"));
     UserRoleId id = UserRoleId.builder().userId(user.getId()).roleId(role.getId()).build();
     userRoleRepository.save(UserRole.builder().id(id).user(user).role(role).build());
   }
@@ -327,23 +321,21 @@ public class AdminInstructorManagementService {
     if (normalizedEmail != null) {
       userRepository
           .findByEmail(normalizedEmail)
-          .ifPresent(
-              existing -> {
-                if (!existing.getId().equals(currentUserId)) {
-                  throw new ResponseStatusException(HttpStatus.CONFLICT, "Email already in use");
-                }
-              });
+          .ifPresent(existing -> {
+            if (!existing.getId().equals(currentUserId)) {
+              throw new ResponseStatusException(HttpStatus.CONFLICT, "Email already in use");
+            }
+          });
     }
     String normalizedPhone = trimToNull(phone);
     if (normalizedPhone != null) {
       userRepository
           .findByPhone(normalizedPhone)
-          .ifPresent(
-              existing -> {
-                if (!existing.getId().equals(currentUserId)) {
-                  throw new ResponseStatusException(HttpStatus.CONFLICT, "Phone already in use");
-                }
-              });
+          .ifPresent(existing -> {
+            if (!existing.getId().equals(currentUserId)) {
+              throw new ResponseStatusException(HttpStatus.CONFLICT, "Phone already in use");
+            }
+          });
     }
   }
 

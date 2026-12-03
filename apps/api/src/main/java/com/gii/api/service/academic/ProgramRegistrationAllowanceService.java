@@ -5,6 +5,7 @@ import com.gii.common.entity.academic.ProgramCourseRegistration;
 import com.gii.common.entity.collection.CollectionEnrollment;
 import com.gii.common.repository.academic.AcademicAchievementRepository;
 import com.gii.common.repository.collection.CollectionCourseRepository;
+import java.math.BigDecimal;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
@@ -24,7 +25,7 @@ public class ProgramRegistrationAllowanceService {
       CollectionEnrollment program, List<ProgramCourseRegistration> active) {
     var snapshot = program.getProgramSnapshot();
     if (snapshot == null || !snapshot.creditBased()) {
-      return new ProgramAllowanceResponse(null, 0, null);
+      return new ProgramAllowanceResponse(null, BigDecimal.ZERO, null);
     }
     var mandatory = new HashSet<UUID>();
     var eligible = new HashSet<UUID>();
@@ -39,7 +40,7 @@ public class ProgramRegistrationAllowanceService {
     courses
         .findByCollection_IdOrderByPositionAsc(program.getCollection().getId())
         .forEach(c -> eligible.add(c.getCourse().getTemplate().getId()));
-    var used = new HashMap<UUID, Integer>();
+    var used = new HashMap<UUID, BigDecimal>();
     for (var r : active) {
       eligible.add(r.getCourseTemplateId());
       if (!r.isMandatory()) {
@@ -53,10 +54,11 @@ public class ProgramRegistrationAllowanceService {
         used.putIfAbsent(a.getCourseTemplateId(), a.getCredits());
       }
     }
-    long count = used.values().stream().mapToLong(Integer::longValue).sum();
+    BigDecimal count = used.values().stream().reduce(BigDecimal.ZERO, BigDecimal::add);
+    BigDecimal limit = BigDecimal.valueOf(snapshot.electiveCreditLimit());
     return new ProgramAllowanceResponse(
         snapshot.electiveCreditLimit(),
-        Math.min(count, snapshot.electiveCreditLimit()),
-        Math.max(0, snapshot.electiveCreditLimit() - count));
+        count.min(limit),
+        limit.subtract(count).max(BigDecimal.ZERO));
   }
 }

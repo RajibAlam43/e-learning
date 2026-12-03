@@ -63,5 +63,5 @@ public record AdminCourseDetailResponse(
     List<AdminCourseSectionResponse> sections,
     List<AdminInstructorSummaryResponse> instructors,
     UUID courseTemplateId,
-    Integer credits,
+    BigDecimal credits,
     SemesterResponse semester) {}

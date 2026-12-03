@@ -9,6 +9,7 @@ import com.gii.common.enums.ProgramRegistrationStatus;
 import com.gii.common.repository.academic.AcademicAchievementRepository;
 import com.gii.common.repository.academic.ProgramCourseRegistrationRepository;
 import com.gii.common.repository.collection.CollectionCourseRepository;
+import java.math.BigDecimal;
 import java.util.Comparator;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
@@ -71,8 +72,8 @@ public class ProgramCreditProgressService {
     achievements
         .findByUserIdOrderByAchievedAtDesc(enrollment.getUser().getId())
         .forEach(a -> awards.put(a.getCourseTemplateId(), a));
-    var countedElectives = new HashMap<UUID, Integer>();
-    int remaining = snapshot.electiveCreditLimit();
+    var countedElectives = new HashMap<UUID, BigDecimal>();
+    BigDecimal remaining = BigDecimal.valueOf(snapshot.electiveCreditLimit());
     // Stable allocation explains exactly which awards occupy a partly used elective cap.
     var electiveAwards =
         awards.values().stream()
@@ -84,35 +85,43 @@ public class ProgramCreditProgressService {
                     .thenComparing(AcademicAchievement::getCourseTemplateId))
             .toList();
     for (var award : electiveAwards) {
-      int counted = Math.min(remaining, award.getCredits());
+      BigDecimal counted = remaining.min(award.getCredits());
       countedElectives.put(award.getCourseTemplateId(), counted);
-      remaining -= counted;
+      remaining = remaining.subtract(counted);
     }
     var rows =
         eligible.values().stream()
             .map(c -> {
               var a = awards.get(c.courseTemplateId());
-              int credited = a == null ? 0 : a.getCredits();
+              BigDecimal credited = a == null ? BigDecimal.ZERO : a.getCredits();
               return new ProgramCreditCourseResponse(
                   c.courseTemplateId(),
                   c.title(),
                   c.mandatory(),
                   c.credits(),
                   credited,
-                  c.mandatory() ? credited : countedElectives.getOrDefault(c.courseTemplateId(), 0),
+                  c.mandatory()
+                      ? credited
+                      : countedElectives.getOrDefault(c.courseTemplateId(), BigDecimal.ZERO),
                   a == null ? null : a.getSource(),
                   a == null ? null : a.getAchievedAt());
             })
             .toList();
-    long earned = rows.stream().mapToLong(ProgramCreditCourseResponse::countedCredits).sum();
-    long electives =
+    BigDecimal earned =
+        rows.stream()
+            .map(ProgramCreditCourseResponse::countedCredits)
+            .reduce(BigDecimal.ZERO, BigDecimal::add);
+    BigDecimal electives =
         rows.stream()
             .filter(c -> !c.mandatory())
-            .mapToLong(ProgramCreditCourseResponse::countedCredits)
-            .sum();
+            .map(ProgramCreditCourseResponse::countedCredits)
+            .reduce(BigDecimal.ZERO, BigDecimal::add);
     int mandatory = (int) rows.stream().filter(ProgramCreditCourseResponse::mandatory).count();
     int completed =
-        (int) rows.stream().filter(c -> c.mandatory() && c.awardedCredits() > 0).count();
+        (int)
+            rows.stream()
+                .filter(c -> c.mandatory() && c.awardedCredits().compareTo(BigDecimal.ZERO) > 0)
+                .count();
     return new Breakdown(
         new ProgramCreditProgressResponse(
             snapshot.requiredCredits(),
@@ -121,7 +130,8 @@ public class ProgramCreditProgressService {
             snapshot.electiveCreditLimit(),
             completed,
             mandatory,
-            completed == mandatory && earned >= snapshot.requiredCredits()),
+            completed == mandatory
+                && earned.compareTo(BigDecimal.valueOf(snapshot.requiredCredits())) >= 0),
         rows);
   }
 }

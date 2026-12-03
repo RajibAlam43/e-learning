@@ -46,9 +46,7 @@ public class CurrentUserService {
     UUID userId = getCurrentUserId(authentication);
     return userRepository
         .findById(userId)
-        .orElseThrow(
-            () ->
-                new ResponseStatusException(
-                    HttpStatus.UNAUTHORIZED, "Authenticated user not found"));
+        .orElseThrow(() ->
+            new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Authenticated user not found"));
   }
 }

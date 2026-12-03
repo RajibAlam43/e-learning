@@ -89,6 +89,7 @@ export type StudentCollectionSummary = components['schemas']['StudentCollectionS
 export type StudentCollectionDetails = components['schemas']['StudentCollectionDetailsResponse']
 export type CollectionSummary = components['schemas']['CollectionSummaryResponse']
 export type CollectionDetails = components['schemas']['CollectionDetailsResponse']
+export type InstructorSummary = components['schemas']['InstructorSummaryResponse']
 export type AdminCollectionSummary = components['schemas']['AdminCollectionSummaryResponse']
 export type AdminCollectionDetail = components['schemas']['AdminCollectionDetailResponse']
 export type CreateCollectionRequest = components['schemas']['CreateCollectionRequest']

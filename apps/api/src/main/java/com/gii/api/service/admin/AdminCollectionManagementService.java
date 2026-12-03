@@ -3,6 +3,7 @@ package com.gii.api.service.admin;
 import com.gii.api.model.request.admin.CreateCollectionRequest;
 import com.gii.api.model.request.admin.SetCollectionCoursesRequest;
 import com.gii.api.model.request.admin.UpdateCollectionRequest;
+import com.gii.api.model.response.InstructorSummaryResponse;
 import com.gii.api.model.response.admin.AdminCollectionCourseResponse;
 import com.gii.api.model.response.admin.AdminCollectionDetailResponse;
 import com.gii.api.model.response.admin.AdminCollectionSummaryResponse;
@@ -12,11 +13,13 @@ import com.gii.common.entity.collection.Collection;
 import com.gii.common.entity.collection.CollectionCourse;
 import com.gii.common.entity.collection.CollectionCourseId;
 import com.gii.common.entity.course.Course;
+import com.gii.common.entity.user.InstructorProfile;
 import com.gii.common.entity.user.User;
 import com.gii.common.enums.PublishStatus;
 import com.gii.common.repository.collection.CollectionCourseRepository;
 import com.gii.common.repository.collection.CollectionRepository;
 import com.gii.common.repository.course.CourseRepository;
+import com.gii.common.repository.user.InstructorProfileRepository;
 import java.time.Instant;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -38,6 +41,7 @@ public class AdminCollectionManagementService {
   private final CollectionRepository collectionRepository;
   private final CollectionCourseRepository collectionCourseRepository;
   private final CourseRepository courseRepository;
+  private final InstructorProfileRepository instructorProfileRepository;
   private final CurrentUserService currentUserService;
   private final AssetUrlService assetUrlService;
   private final com.gii.common.service.payment.ProgramSnapshotService programSnapshots;
@@ -135,8 +139,23 @@ public class AdminCollectionManagementService {
     if (request.descriptionEn() != null) {
       collection.setDescriptionEn(request.descriptionEn());
     }
+    if (request.outcomes() != null) {
+      collection.setOutcomes(request.outcomes());
+    }
+    if (request.outcomesEn() != null) {
+      collection.setOutcomesEn(request.outcomesEn());
+    }
+    if (request.requirements() != null) {
+      collection.setRequirements(request.requirements());
+    }
+    if (request.requirementsEn() != null) {
+      collection.setRequirementsEn(request.requirementsEn());
+    }
     if (request.priceBdt() != null) {
       collection.setPriceBdt(request.priceBdt());
+    }
+    if (request.featuredInstructorIds() != null) {
+      collection.setFeaturedInstructorIds(request.featuredInstructorIds());
     }
     return toDetail(collectionRepository.save(collection));
   }
@@ -237,6 +256,7 @@ public class AdminCollectionManagementService {
                     .course(courseById.get(item.courseId()))
                     .position(item.position())
                     .isMandatory(!Boolean.FALSE.equals(item.isMandatory()))
+                    .termLabel(item.termLabel())
                     .build())
             .toList();
     validateProgram(collection, newRows);
@@ -267,6 +287,7 @@ public class AdminCollectionManagementService {
                     .courseSlug(row.getCourse().getSlug())
                     .position(row.getPosition())
                     .isMandatory(row.getIsMandatory())
+                    .termLabel(row.getTermLabel())
                     .build())
             .toList();
     return AdminCollectionDetailResponse.builder()
@@ -287,12 +308,42 @@ public class AdminCollectionManagementService {
         .shortDescriptionEn(collection.getShortDescriptionEn())
         .description(collection.getDescription())
         .descriptionEn(collection.getDescriptionEn())
+        .outcomes(collection.getOutcomes())
+        .outcomesEn(collection.getOutcomesEn())
+        .requirements(collection.getRequirements())
+        .requirementsEn(collection.getRequirementsEn())
         .priceBdt(collection.getPriceBdt())
+        .featuredInstructors(resolveFeaturedInstructors(collection.getFeaturedInstructorIds()))
         .status(collection.getStatus())
         .publishedAt(collection.getPublishedAt())
         .createdAt(collection.getCreatedAt())
         .updatedAt(collection.getUpdatedAt())
         .courses(courses)
         .build();
+  }
+
+  private List<InstructorSummaryResponse> resolveFeaturedInstructors(List<UUID> instructorIds) {
+    if (instructorIds == null || instructorIds.isEmpty()) {
+      return List.of();
+    }
+    Map<UUID, InstructorProfile> profileById =
+        instructorProfileRepository.findAllById(instructorIds).stream()
+            .collect(
+                java.util.stream.Collectors.toMap(InstructorProfile::getUserId, profile -> profile));
+    return instructorIds.stream()
+        .map(profileById::get)
+        .filter(java.util.Objects::nonNull)
+        .map(
+            profile ->
+                InstructorSummaryResponse.builder()
+                    .id(profile.getUserId())
+                    .slug(profile.getUserId().toString())
+                    .fullName(profile.getUser().getFullName())
+                    .avatarUrl(profile.getPhotoUrl())
+                    .shortBio(profile.getAbout())
+                    .credentials(profile.getCredentialsText())
+                    .yearsExperience(profile.getYearsExperience())
+                    .build())
+        .toList();
   }
 }

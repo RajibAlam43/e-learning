@@ -30,8 +30,7 @@ public class CourseSpecifications {
       subquery
           .select(courseCategory.get("template").get("id"))
           .where(
-              cb.equal(
-                  courseCategory.get("template").get("id"), root.get("template").get("id")),
+              cb.equal(courseCategory.get("template").get("id"), root.get("template").get("id")),
               courseCategory.get("category").get("slug").in(uniqueSlugs));
 
       return cb.exists(subquery);

@@ -36,6 +36,7 @@ async page => {
  const cookies=async()=>page.context().addCookies([{name:'session',value:'1',url:origin},{name:'locale',value:'en',url:origin},{name:'user_roles',value:encodeURIComponent(JSON.stringify([role])),url:origin}]);
  await cookies();await page.goto(origin+`/student/waivers?courseTemplateId=${requiredId}`);
  await page.getByRole('heading',{name:'Credit waivers',exact:true}).waitFor();
+ await page.getByRole('combobox',{name:'Course',exact:true}).locator(`option[value="${requiredId}"]`).waitFor({state:'attached'});
  if(await page.getByRole('combobox',{name:'Course',exact:true}).inputValue()!==requiredId)throw Error('Course preselection failed');
  await page.getByLabel('Reason',{exact:true}).fill('I completed an equivalent Arabic curriculum and have attached my transcript.');
  await page.getByLabel('Supporting file (optional)').setInputFiles({name:'transcript.pdf',mimeType:'application/pdf',buffer:Buffer.from('%PDF-1.7 test supporting file')});

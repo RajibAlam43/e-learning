@@ -119,6 +119,6 @@ public class CoursePrerequisiteManagementService {
         """,
         (r, n) ->
             new CourseOption(
-                r.getObject("id", UUID.class), r.getString("title"), r.getInt("credits")));
+                r.getObject("id", UUID.class), r.getString("title"), r.getBigDecimal("credits")));
   }
 }

@@ -194,23 +194,19 @@ public class PaymentFlowSupportService {
     int enrolledCount =
         (int)
             items.stream()
-                .filter(
-                    item -> {
-                      if (item.getItemType() == OrderItemType.COURSE) {
-                        return enrollmentRepository.existsByUserIdAndCourseIdAndStatus(
-                            order.getUser().getId(),
-                            item.getCourse().getId(),
-                            EnrollmentStatus.ACTIVE);
-                      }
-                      if (item.getItemType() == OrderItemType.COLLECTION) {
-                        return collectionEnrollmentRepository
-                            .existsByUserIdAndCollectionIdAndStatus(
-                                order.getUser().getId(),
-                                item.getCollection().getId(),
-                                EnrollmentStatus.ACTIVE);
-                      }
-                      return false;
-                    })
+                .filter(item -> {
+                  if (item.getItemType() == OrderItemType.COURSE) {
+                    return enrollmentRepository.existsByUserIdAndCourseIdAndStatus(
+                        order.getUser().getId(), item.getCourse().getId(), EnrollmentStatus.ACTIVE);
+                  }
+                  if (item.getItemType() == OrderItemType.COLLECTION) {
+                    return collectionEnrollmentRepository.existsByUserIdAndCollectionIdAndStatus(
+                        order.getUser().getId(),
+                        item.getCollection().getId(),
+                        EnrollmentStatus.ACTIVE);
+                  }
+                  return false;
+                })
                 .count();
     return PaymentStatusResponse.builder()
         .orderId(order.getId())

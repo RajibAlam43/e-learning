@@ -12,6 +12,7 @@ import jakarta.persistence.FetchType;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.OneToOne;
 import jakarta.persistence.Table;
+import java.math.BigDecimal;
 import java.util.List;
 import lombok.AccessLevel;
 import lombok.Builder;
@@ -31,9 +32,9 @@ import org.hibernate.type.SqlTypes;
 @Table(name = "course_templates")
 public class CourseTemplate extends BaseUuidEntity {
 
-  @Column(nullable = false)
+  @Column(nullable = false, precision = 4, scale = 1)
   @Builder.Default
-  private Integer credits = 3;
+  private BigDecimal credits = BigDecimal.valueOf(3);
 
   @Column(name = "title", nullable = false)
   private String title;

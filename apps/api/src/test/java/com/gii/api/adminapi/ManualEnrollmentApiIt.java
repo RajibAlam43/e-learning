@@ -226,7 +226,8 @@ class ManualEnrollmentApiIt extends AbstractAdminApiIntegrationTest {
     waivers.review(
         waiver.id(),
         admin.getId(),
-        new ReviewWaiverRequest(WaiverStatus.APPROVED, "Evidence checked", 3, null));
+        new ReviewWaiverRequest(
+            WaiverStatus.APPROVED, "Evidence checked", BigDecimal.valueOf(3), null));
     enroll(admin, student, request(target.getId(), null, false, false, false, false))
         .andExpect(status().isOk());
     assertThat(achievements.findByUserIdOrderByAchievedAtDesc(student.getId())).hasSize(1);

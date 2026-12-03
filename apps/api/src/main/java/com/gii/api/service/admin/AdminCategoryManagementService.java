@@ -74,10 +74,8 @@ public class AdminCategoryManagementService {
         ? null
         : categoryRepository
             .findById(parentId)
-            .orElseThrow(
-                () ->
-                    new ResponseStatusException(
-                        HttpStatus.BAD_REQUEST, "Parent category not found"));
+            .orElseThrow(() ->
+                new ResponseStatusException(HttpStatus.BAD_REQUEST, "Parent category not found"));
   }
 
   private void ensureValidParent(Category category, Category parent) {
@@ -95,11 +93,9 @@ public class AdminCategoryManagementService {
     categoryRepository
         .findBySlug(slug)
         .filter(existing -> !existing.getId().equals(currentCategoryId))
-        .ifPresent(
-            existing -> {
-              throw new ResponseStatusException(
-                  HttpStatus.CONFLICT, "Category slug already exists");
-            });
+        .ifPresent(existing -> {
+          throw new ResponseStatusException(HttpStatus.CONFLICT, "Category slug already exists");
+        });
   }
 
   private String requiredText(String value, String message) {

@@ -154,10 +154,9 @@ public class SslcommerzValidationJobService {
     }
     return paymentAttemptRepository
         .findOrderByProviderAndProviderTxnId(OrderProvider.SSLCOMMERZ, job.providerTxnId())
-        .or(
-            () ->
-                orderRepository.findByProviderAndProviderTxnId(
-                    OrderProvider.SSLCOMMERZ, job.providerTxnId()))
+        .or(() ->
+            orderRepository.findByProviderAndProviderTxnId(
+                OrderProvider.SSLCOMMERZ, job.providerTxnId()))
         .orElse(null);
   }
 
@@ -179,13 +178,11 @@ public class SslcommerzValidationJobService {
                         .queryParam("v", "1")
                         .queryParam("format", "json")
                         .build())
-            .exchangeToMono(
-                clientResponse ->
-                    clientResponse
-                        .bodyToMono(String.class)
-                        .defaultIfEmpty("")
-                        .map(
-                            body -> new RawHttpResponse(clientResponse.statusCode().value(), body)))
+            .exchangeToMono(clientResponse ->
+                clientResponse
+                    .bodyToMono(String.class)
+                    .defaultIfEmpty("")
+                    .map(body -> new RawHttpResponse(clientResponse.statusCode().value(), body)))
             .block(Duration.ofMillis(validationTimeoutMs));
     if (response == null || response.statusCode() < 200 || response.statusCode() >= 300) {
       throw new IllegalStateException("Validation API call failed");

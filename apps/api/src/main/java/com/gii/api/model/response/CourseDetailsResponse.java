@@ -24,6 +24,8 @@ public record CourseDetailsResponse(
     List<String> courseOutcomes,
     List<String> requirements,
     List<String> prerequisites,
+    List<CourseProgramRef> prerequisiteCourses,
+    Boolean enrollable,
     CourseLevel level,
     CourseLanguage language,
     StudyMode studyMode,
@@ -44,5 +46,6 @@ public record CourseDetailsResponse(
     Boolean isFree,
     Double averageRating,
     Long totalReviews,
-    Integer credits,
-    SemesterResponse semester) {}
+    BigDecimal credits,
+    SemesterResponse semester,
+    List<CourseProgramRef> programs) {}

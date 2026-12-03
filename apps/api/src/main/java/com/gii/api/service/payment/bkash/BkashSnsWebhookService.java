@@ -81,9 +81,8 @@ public class BkashSnsWebhookService {
             ? Optional.empty()
             : paymentAttemptRepository
                 .findOrderByProviderAndProviderTxnId(OrderProvider.BKASH, txnId)
-                .or(
-                    () ->
-                        orderRepository.findByProviderAndProviderTxnId(OrderProvider.BKASH, txnId));
+                .or(() ->
+                    orderRepository.findByProviderAndProviderTxnId(OrderProvider.BKASH, txnId));
 
     PaymentEventStatus eventStatus = PaymentEventStatus.RECEIVED;
     if (orderOpt.isPresent()) {

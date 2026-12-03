@@ -173,11 +173,10 @@ class PublicSupportTicketApiIt extends AbstractPublicApiIntegrationTest {
     mockMvc
         .perform(
             post("/public/support/tickets")
-                .with(
-                    request -> {
-                      request.setRemoteAddr("198.51.100.10");
-                      return request;
-                    })
+                .with(request -> {
+                  request.setRemoteAddr("198.51.100.10");
+                  return request;
+                })
                 .contentType(APPLICATION_JSON)
                 .content(attackerBody))
         .andExpect(status().isCreated());
@@ -185,11 +184,10 @@ class PublicSupportTicketApiIt extends AbstractPublicApiIntegrationTest {
     mockMvc
         .perform(
             post("/public/support/tickets")
-                .with(
-                    request -> {
-                      request.setRemoteAddr("203.0.113.20");
-                      return request;
-                    })
+                .with(request -> {
+                  request.setRemoteAddr("203.0.113.20");
+                  return request;
+                })
                 .contentType(APPLICATION_JSON)
                 .content(victimBody))
         .andExpect(status().isCreated());
@@ -204,11 +202,10 @@ class PublicSupportTicketApiIt extends AbstractPublicApiIntegrationTest {
     mockMvc
         .perform(
             post("/public/support/tickets")
-                .with(
-                    request -> {
-                      request.setRemoteAddr("198.51.100.30");
-                      return request;
-                    })
+                .with(request -> {
+                  request.setRemoteAddr("198.51.100.30");
+                  return request;
+                })
                 .header("X-Forwarded-For", "203.0.113.1")
                 .contentType(APPLICATION_JSON)
                 .content(
@@ -224,11 +221,10 @@ class PublicSupportTicketApiIt extends AbstractPublicApiIntegrationTest {
     mockMvc
         .perform(
             post("/public/support/tickets")
-                .with(
-                    request -> {
-                      request.setRemoteAddr("198.51.100.30");
-                      return request;
-                    })
+                .with(request -> {
+                  request.setRemoteAddr("198.51.100.30");
+                  return request;
+                })
                 .header("X-Forwarded-For", "203.0.113.2")
                 .contentType(APPLICATION_JSON)
                 .content(

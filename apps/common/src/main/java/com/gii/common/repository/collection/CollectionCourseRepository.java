@@ -86,4 +86,15 @@ public interface CollectionCourseRepository
       """)
   boolean existsByCourseIdAndCollectionStatus(
       @Param("courseId") UUID courseId, @Param("status") PublishStatus status);
+
+  @Query(
+      """
+      SELECT cc
+      FROM CollectionCourse cc
+      JOIN FETCH cc.collection
+      WHERE cc.course.id IN :courseIds
+      AND cc.collection.status = :status
+      """)
+  List<CollectionCourse> findByCourse_IdInAndCollection_StatusWithCollection(
+      @Param("courseIds") List<UUID> courseIds, @Param("status") PublishStatus status);
 }

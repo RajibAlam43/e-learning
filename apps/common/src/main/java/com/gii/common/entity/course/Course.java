@@ -44,11 +44,11 @@ public class Course extends BaseUuidEntity {
   @JoinColumn(name = "semester_id")
   private Semester semester;
 
-  public Integer getCredits() {
+  public BigDecimal getCredits() {
     return template.getCredits();
   }
 
-  public void setCredits(Integer value) {
+  public void setCredits(BigDecimal value) {
     template.setCredits(value);
   }
 

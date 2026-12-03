@@ -15,4 +15,5 @@ public record FacultyProfileDetailsRequest(
     @Size(max = 255) String expertiseAreaEn,
     @Size(max = 20) List<@NotBlank @Size(max = 100) String> specialties,
     @Size(max = 20) List<@NotBlank @Size(max = 100) String> specialtiesEn,
-    @Min(0) @Max(100) Integer yearsExperience) {}
+    @Min(0) @Max(100) Integer yearsExperience,
+    @Min(0) Integer studentsCount) {}
