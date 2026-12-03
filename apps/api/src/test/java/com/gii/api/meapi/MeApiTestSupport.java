@@ -126,7 +126,7 @@ abstract class MeApiTestSupport {
   protected CourseSection section(Course course, int position) {
     return courseSectionRepository.save(
         CourseSection.builder()
-            .template(course.getTemplate())
+            .course(course)
             .title("Section " + position)
             .slug("section-" + position + "-" + UUID.randomUUID().toString().substring(0, 6))
             .position(position)

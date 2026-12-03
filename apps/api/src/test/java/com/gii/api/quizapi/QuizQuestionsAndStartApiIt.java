@@ -107,8 +107,7 @@ class QuizQuestionsAndStartApiIt extends AbstractQuizApiIntegrationTest {
 
   @Test
   @Transactional
-  void courseScopedAttemptsAreIsolatedAcrossRepeatedCoursesAndLegacyRouteRejectsAmbiguity()
-      throws Exception {
+  void courseScopedAttemptsRejectAnotherOfferingQuizAndLegacyRouteUsesItsOwner() throws Exception {
     var creator = user("Creator", "creator-repeated-quiz@example.com");
     var student = user("Student", "student-repeated-quiz@example.com");
     var firstCourse =
@@ -120,8 +119,13 @@ class QuizQuestionsAndStartApiIt extends AbstractQuizApiIntegrationTest {
         enrollment(student, firstCourse, EnrollmentStatus.ACTIVE, Instant.now().plusSeconds(3600));
     final var secondEnrollment =
         enrollment(student, secondCourse, EnrollmentStatus.ACTIVE, Instant.now().plusSeconds(3600));
-    var quiz = quiz(firstCourse, lesson, "Shared Quiz", PublishStatus.PUBLISHED, 60, 1, 600);
+    var quiz = quiz(firstCourse, lesson, "First Quiz", PublishStatus.PUBLISHED, 60, 2, 600);
     question(quiz, 1, "Question", 10);
+    var secondSection = section(secondCourse, 1, PublishStatus.PUBLISHED);
+    var secondLesson = lesson(secondCourse, secondSection, 1, PublishStatus.PUBLISHED);
+    var secondQuiz =
+        quiz(secondCourse, secondLesson, "Second Quiz", PublishStatus.PUBLISHED, 60, 1, 600);
+    question(secondQuiz, 1, "Question", 10);
     var firstAttempt =
         attempt(
             quiz,
@@ -140,6 +144,14 @@ class QuizQuestionsAndStartApiIt extends AbstractQuizApiIntegrationTest {
                     secondCourse.getId(),
                     quiz.getId())
                 .with(authentication(studentAuth(student.getId()))))
+        .andExpect(status().isNotFound());
+    mockMvc
+        .perform(
+            post(
+                    "/learn/courses/{courseId}/quizzes/{quizId}/attempts",
+                    secondCourse.getId(),
+                    secondQuiz.getId())
+                .with(authentication(studentAuth(student.getId()))))
         .andExpect(status().isOk())
         .andExpect(jsonPath("$.attemptNumber").value(1));
 
@@ -149,7 +161,7 @@ class QuizQuestionsAndStartApiIt extends AbstractQuizApiIntegrationTest {
         .isEqualTo(1);
     assertThat(
             quizAttemptRepository.countByQuizIdAndEnrollmentId(
-                quiz.getId(), secondEnrollment.getId()))
+                secondQuiz.getId(), secondEnrollment.getId()))
         .isEqualTo(1);
 
     mockMvc
@@ -175,6 +187,6 @@ class QuizQuestionsAndStartApiIt extends AbstractQuizApiIntegrationTest {
         .perform(
             post("/learn/quizzes/{quizId}/attempts", quiz.getId())
                 .with(authentication(studentAuth(student.getId()))))
-        .andExpect(status().isConflict());
+        .andExpect(status().isOk());
   }
 }

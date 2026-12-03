@@ -40,6 +40,8 @@ public record CourseDetailsResponse(
     List<CourseSectionResponse> sections,
     List<InstructorSummaryResponse> instructors,
     Instant publishedAt,
+    Integer lessonCount,
+    Integer videoCount,
     Integer liveSessionCount,
     Integer quizCount,
     Integer recordedHoursCount,

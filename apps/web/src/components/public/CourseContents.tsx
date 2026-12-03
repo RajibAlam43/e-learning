@@ -1,19 +1,20 @@
 'use client'
 
 import { useTranslations } from 'next-intl'
-import Image from 'next/image'
+import { BookOpen, CircleHelp, Clock, MonitorPlay, Users } from 'lucide-react'
 
 interface CourseContentsProps {
+  lessonCount?: number
+  videoCount?: number
+  quizCount?: number
   recordedHoursCount?: number
   liveSessionCount?: number
 }
 
-const CONTENT_ITEMS = [
-  { iconSrc: '/images/icon-play.png', key: 'hours' },
-  { iconSrc: '/images/icon-user.png', key: 'live' },
-] as const
-
 export function CourseContents({
+  lessonCount = 0,
+  videoCount = 0,
+  quizCount = 0,
   recordedHoursCount,
   liveSessionCount,
 }: CourseContentsProps) {
@@ -21,13 +22,16 @@ export function CourseContents({
   const hours = recordedHoursCount ?? 0
   const liveSessions = liveSessionCount ?? 0
 
-  const hasContent = hours > 0 || liveSessions > 0
+  const hasContent = lessonCount > 0 || videoCount > 0 || quizCount > 0 || hours > 0 || liveSessions > 0
   if (!hasContent) return null
 
   const items = [
-    { title: t('contentsTitle.hoursLectures', { hours }), description: t('contentsTitle.learnAtYourPace'), ...CONTENT_ITEMS[0], show: hours > 0 },
-    { title: t('contentsTitle.liveSession', { liveSessions }), description: t('contentsTitle.interactiveSession'), ...CONTENT_ITEMS[1], show: liveSessions > 0 },
-  ].filter((item) => item.show)
+    { key: 'lessons', title: t('contentsTitle.lessonsTotal', { count: lessonCount }), description: t('contentsTitle.learnAtYourPace'), Icon: BookOpen },
+    { key: 'videos', title: t('contentsTitle.videosTotal', { count: videoCount }), description: t('contentsTitle.learnAtYourPace'), Icon: MonitorPlay },
+    { key: 'quizzes', title: t('contentsTitle.quizSets', { quizzes: quizCount }), description: t('contentsTitle.practiceWhatYouLearn'), Icon: CircleHelp },
+    { key: 'live', title: t('contentsTitle.liveSession', { liveSessions }), description: t('contentsTitle.interactiveSession'), Icon: Users },
+    ...(hours > 0 ? [{ key: 'hours', title: t('contentsTitle.hoursLectures', { hours }), description: t('contentsTitle.learnAtYourPace'), Icon: Clock }] : []),
+  ]
 
   return (
     <section className="flex w-full py-20 bg-[#fdfcf8] max-[450px]:py-12">
@@ -40,7 +44,7 @@ export function CourseContents({
           </header>
 
           <div
-            className="flex w-full gap-4 max-[450px]:flex-col rounded-2xl overflow-hidden"
+            className="flex w-full flex-wrap gap-4 max-[450px]:flex-col rounded-2xl"
             style={{
               boxShadow:
                 '0px 3px 8px #6e5f0d40, 0px 14px 14px #6e5f0d36, 0px 31px 19px #6e5f0d21, 0px 55px 22px #6e5f0d0a, 0px 86px 24px transparent',
@@ -48,29 +52,22 @@ export function CourseContents({
             role="list"
             aria-label="Course content highlights"
           >
-            {items.map((item, i) => (
+            {items.map(({ key, title, description, Icon }, i) => (
               <article
-                key={item.key}
-                className="group flex flex-1 flex-col h-[212px] items-center gap-4 rounded-xl bg-[#735c00] px-6 py-12 shadow-[inset_0px_8px_24px_#d4af37] max-[450px]:h-auto max-[450px]:py-6 transition-all duration-300 hover:brightness-110 opacity-0 animate-fade-in-up"
+                key={key}
+                className="group flex min-w-[180px] flex-1 flex-col items-center gap-4 rounded-xl bg-[#735c00] px-6 py-8 shadow-[inset_0px_8px_24px_#d4af37] max-[450px]:min-w-0 max-[450px]:py-6 transition-all duration-300 hover:brightness-110 opacity-0 animate-fade-in-up"
                 role="listitem"
                 style={{ animationDelay: `${i * 100}ms` }}
               >
                 <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-[linear-gradient(180deg,rgba(255,255,255,1)_0%,rgba(255,255,255,0)_100%)] transition-transform duration-300 group-hover:scale-110">
-                  <Image
-                    src={item.iconSrc}
-                    alt=""
-                    aria-hidden="true"
-                    width={25}
-                    height={25}
-                    className="h-[25px] w-[25px]"
-                  />
+                  <Icon aria-hidden="true" className="h-[25px] w-[25px] text-[#735c00]" />
                 </div>
                 <div className="flex flex-col items-center gap-1">
-                  <h3 className="flex w-fit items-center justify-center whitespace-nowrap text-lg font-medium leading-7 text-white font-sans">
-                    {item.title}
+                  <h3 className="text-center text-lg font-medium leading-7 text-white font-sans">
+                    {title}
                   </h3>
-                  <p className="flex w-fit items-center justify-center whitespace-nowrap text-xs font-normal leading-5 text-white/90 font-sans">
-                    {item.description}
+                  <p className="text-center text-xs font-normal leading-5 text-white/90 font-sans">
+                    {description}
                   </p>
                 </div>
               </article>

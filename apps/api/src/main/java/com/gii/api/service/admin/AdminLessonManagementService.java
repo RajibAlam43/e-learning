@@ -159,8 +159,7 @@ public class AdminLessonManagementService {
     sectionItemRepository.save(sectionItem);
     if (demotedFromMandatory) {
       lessonRepository.flush();
-      enrollmentCompletionService.refreshCoursesForTemplate(
-          saved.getSection().getTemplate().getId());
+      enrollmentCompletionService.refreshCourse(saved.getSection().getCourse().getId());
     }
     return toDetail(saved);
   }
@@ -171,11 +170,11 @@ public class AdminLessonManagementService {
             .findById(lessonId)
             .orElseThrow(
                 () -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Lesson not found"));
-    UUID templateId = lesson.getSection().getTemplate().getId();
+    final UUID courseId = lesson.getSection().getCourse().getId();
     sectionItemRepository.deleteByItemTypeAndItemId(SectionItemType.LESSON, lesson.getId());
     lessonRepository.delete(lesson);
     lessonRepository.flush();
-    enrollmentCompletionService.refreshCoursesForTemplate(templateId);
+    enrollmentCompletionService.refreshCourse(courseId);
   }
 
   public void publish(UUID lessonId) {
@@ -202,8 +201,7 @@ public class AdminLessonManagementService {
                 () -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Lesson not found"));
     lesson.setStatus(PublishStatus.DRAFT);
     lessonRepository.saveAndFlush(lesson);
-    enrollmentCompletionService.refreshCoursesForTemplate(
-        lesson.getSection().getTemplate().getId());
+    enrollmentCompletionService.refreshCourse(lesson.getSection().getCourse().getId());
   }
 
   private void ensurePositionAvailable(

@@ -4,8 +4,10 @@ import com.gii.common.entity.common.BaseUuidEntity;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.Table;
+import java.math.BigDecimal;
 import java.time.Instant;
 import lombok.AccessLevel;
+import lombok.Builder;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
@@ -35,4 +37,15 @@ public class Semester extends BaseUuidEntity {
 
   @Column(name = "registration_ends_at", nullable = false)
   private Instant registrationEndsAt;
+
+  @Column(nullable = false)
+  @Builder.Default
+  private boolean enrollmentEnabled = false;
+
+  @Column(precision = 12, scale = 2)
+  private BigDecimal enrollmentPriceBdt;
+
+  @Column(nullable = false, precision = 4, scale = 1)
+  @Builder.Default
+  private BigDecimal creditLimit = BigDecimal.valueOf(18);
 }

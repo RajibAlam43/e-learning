@@ -1,5 +1,6 @@
 import { apiClient } from '@/lib/api-client'
 import type { components } from '@/types/api'
+import type { AdminCourseDetail, UpdateCourseRequest } from '@/types'
 
 type InstructorSummary = components['schemas']['InstructorSummaryResponse']
 type InstructorDetails = components['schemas']['InstructorDetailsResponse']
@@ -8,6 +9,8 @@ type CreateCourseAnnouncementRequest = components['schemas']['CreateCourseAnnoun
 type CourseAnnouncementResponse = components['schemas']['CourseAnnouncementResponse']
 
 export const instructorService = {
+  updateCourse: async (id: string, data: UpdateCourseRequest): Promise<AdminCourseDetail> =>
+    (await apiClient.patch<AdminCourseDetail>(`/instructor/courses/${id}`, data)).data,
   getPublicInstructors: async (signal?: AbortSignal, locale?: string): Promise<InstructorSummary[]> => {
     const res = await apiClient.get<InstructorSummary[]>('/public/instructors', { signal, ...(locale ? { headers: { 'Accept-Language': locale } } : {}) })
     return res.data

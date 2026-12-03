@@ -106,7 +106,7 @@ abstract class LessonApiTestSupport {
   protected CourseSection section(Course course, int position, PublishStatus status) {
     return courseSectionRepository.save(
         CourseSection.builder()
-            .template(course.getTemplate())
+            .course(course)
             .title("Section " + position)
             .slug("section-" + position + "-" + UUID.randomUUID().toString().substring(0, 6))
             .position(position)
@@ -185,8 +185,8 @@ abstract class LessonApiTestSupport {
       User user, Lesson lesson, boolean completed, int lastPositionSec) {
     Enrollment enrollment =
         enrollmentRepository
-            .findByUserIdAndTemplateIdAndStatus(
-                user.getId(), lesson.getSection().getTemplate().getId(), EnrollmentStatus.ACTIVE)
+            .findByUserIdAndContentCourseIdAndStatus(
+                user.getId(), lesson.getSection().getCourse().getId(), EnrollmentStatus.ACTIVE)
             .getFirst();
     return lessonProgressRepository.save(
         LessonProgress.builder()

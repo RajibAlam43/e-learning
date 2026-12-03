@@ -47,6 +47,14 @@ public interface EnrollmentRepository extends JpaRepository<Enrollment, UUID> {
       @Param("templateId") UUID templateId,
       @Param("status") EnrollmentStatus status);
 
+  @Query(
+      "SELECT e FROM Enrollment e WHERE e.user.id = :userId AND e.course"
+          + ".id = :courseId AND e.status = :status ORDER BY e.enrolledAt DESC")
+  List<Enrollment> findByUserIdAndContentCourseIdAndStatus(
+      @Param("userId") UUID userId,
+      @Param("courseId") UUID courseId,
+      @Param("status") EnrollmentStatus status);
+
   @Lock(LockModeType.PESSIMISTIC_WRITE)
   @Query("SELECT e FROM Enrollment e WHERE e.sourceOrderItem.order.id = :orderId")
   List<Enrollment> findBySourceOrderIdForUpdate(@Param("orderId") UUID orderId);
@@ -54,6 +62,9 @@ public interface EnrollmentRepository extends JpaRepository<Enrollment, UUID> {
   boolean existsByUserIdAndCourseIdAndStatus(UUID userId, UUID courseId, EnrollmentStatus status);
 
   boolean existsByCourseId(UUID courseId);
+
+  org.springframework.data.domain.Page<Enrollment> findByCourseId(
+      UUID courseId, org.springframework.data.domain.Pageable pageable);
 
   List<Enrollment> findByUserIdAndStatus(UUID userId, EnrollmentStatus status);
 

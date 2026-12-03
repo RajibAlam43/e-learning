@@ -12,4 +12,12 @@ public record SaveSemesterRequest(
     @NotNull Instant startsAt,
     @NotNull Instant endsAt,
     @NotNull Instant registrationStartsAt,
-    @NotNull Instant registrationEndsAt) {}
+    @NotNull Instant registrationEndsAt,
+    Boolean enrollmentEnabled,
+    @jakarta.validation.constraints.DecimalMin("0.00")
+        @jakarta.validation.constraints.Digits(integer = 10, fraction = 2)
+        java.math.BigDecimal enrollmentPriceBdt,
+    @jakarta.validation.constraints.DecimalMin("0.1")
+        @jakarta.validation.constraints.DecimalMax("18")
+        @jakarta.validation.constraints.Digits(integer = 2, fraction = 1)
+        java.math.BigDecimal creditLimit) {}

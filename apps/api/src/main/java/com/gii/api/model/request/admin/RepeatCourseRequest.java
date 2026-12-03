@@ -24,4 +24,6 @@ public record RepeatCourseRequest(
     Instant endsAt,
     @Positive Integer capacity,
     @Positive Integer accessDurationDays,
-    UUID semesterId) {}
+    UUID semesterId,
+    Boolean copyContent,
+    UUID sourceOfferingId) {}

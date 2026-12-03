@@ -115,7 +115,7 @@ abstract class QuizApiTestSupport {
   protected CourseSection section(Course course, int position, PublishStatus status) {
     return courseSectionRepository.save(
         CourseSection.builder()
-            .template(course.getTemplate())
+            .course(course)
             .title("Section " + position)
             .slug("section-" + position + "-" + UUID.randomUUID().toString().substring(0, 6))
             .position(position)
@@ -238,7 +238,7 @@ abstract class QuizApiTestSupport {
   }
 
   private Course courseForQuiz(Quiz quiz) {
-    return courseRepository.findByTemplateId(quiz.getSection().getTemplate().getId()).getFirst();
+    return quiz.getSection().getCourse();
   }
 
   protected QuizAttemptAnswer attemptAnswer(

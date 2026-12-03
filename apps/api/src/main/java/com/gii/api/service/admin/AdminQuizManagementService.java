@@ -105,7 +105,7 @@ public class AdminQuizManagementService {
               .findById(request.sectionId())
               .orElseThrow(
                   () -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Section not found"));
-      if (!section.getTemplate().getId().equals(quiz.getSection().getTemplate().getId())) {
+      if (!section.getCourse().getId().equals(quiz.getSection().getCourse().getId())) {
         throw new ResponseStatusException(
             HttpStatus.BAD_REQUEST, "Section must belong to the same course");
       }
@@ -141,8 +141,7 @@ public class AdminQuizManagementService {
     }
     if (sectionChanged) {
       quizRepository.flush();
-      enrollmentCompletionService.refreshCoursesForTemplate(
-          savedQuiz.getSection().getTemplate().getId());
+      enrollmentCompletionService.refreshCourse(savedQuiz.getSection().getCourse().getId());
     }
     return toDetail(quiz.getId());
   }
@@ -178,7 +177,7 @@ public class AdminQuizManagementService {
             .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Quiz not found"));
     quiz.setStatus(PublishStatus.DRAFT);
     quizRepository.saveAndFlush(quiz);
-    enrollmentCompletionService.refreshCoursesForTemplate(quiz.getSection().getTemplate().getId());
+    enrollmentCompletionService.refreshCourse(quiz.getSection().getCourse().getId());
   }
 
   public void delete(UUID quizId) {
@@ -190,12 +189,12 @@ public class AdminQuizManagementService {
       throw new ResponseStatusException(
           HttpStatus.CONFLICT, "Quiz with student attempts cannot be deleted");
     }
-    final UUID templateId = quiz.getSection().getTemplate().getId();
+    final UUID courseId = quiz.getSection().getCourse().getId();
     sectionItemRepository.deleteByItemTypeAndItemId(SectionItemType.QUIZ, quizId);
     deleteQuestions(quiz);
     quizRepository.delete(quiz);
     quizRepository.flush();
-    enrollmentCompletionService.refreshCoursesForTemplate(templateId);
+    enrollmentCompletionService.refreshCourse(courseId);
   }
 
   private void createQuestions(Quiz quiz, List<CreateQuizQuestionRequest> questionRequests) {

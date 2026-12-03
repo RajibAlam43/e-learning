@@ -50,7 +50,7 @@ export default function InstructorCoursesPage() {
           {courses.map((c) => (
             <Link
               key={c.courseId}
-              href={c.courseSlug ? `/courses/${encodeURIComponent(c.courseSlug)}` : '/courses'}
+              href={c.courseId ? `/instructor/courses/${c.courseId}` : '/instructor/courses'}
               className='bg-white rounded-2xl shadow-[0px_2px_6px_rgba(16,24,40,0.06)] overflow-hidden hover:shadow-lg transition-shadow'
             >
               <div className='relative h-32 bg-gray-100'>

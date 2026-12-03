@@ -2,7 +2,10 @@
 
 import { useTranslations } from 'next-intl'
 
-import { useState } from 'react'
+import { Suspense, useState } from 'react'
+import { useSearchParams } from 'next/navigation'
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
+import { AcademicProgressView } from '@/components/academic/AcademicProgressView'
 import Link from 'next/link'
 import { useCertificates } from '@/hooks/useStudentDashboard'
 import { studentService } from '@/services/student.service'
@@ -116,7 +119,7 @@ function CertificateCard({ cert }: { cert: Certificate }) {
   )
 }
 
-export default function CertificatesPage() {
+function CertificateList() {
   const ui = useTranslations('privateUi')
 
   const { data: apiCerts, isLoading, isError, refetch } = useCertificates()
@@ -222,3 +225,13 @@ export default function CertificatesPage() {
     </div>
   )
 }
+
+function CertificateTabs() {
+  const t = useTranslations('enrollment')
+  const params = useSearchParams()
+  return <Tabs defaultValue={params.get('tab') === 'academic' ? 'academic' : 'certificates'}>
+    <TabsList className="mb-6 group-data-horizontal/tabs:h-auto max-w-full flex-wrap gap-2 p-1"><TabsTrigger value="certificates" className="h-auto min-h-11 px-3 py-2">{t('certificates')}</TabsTrigger><TabsTrigger value="academic" className="h-auto min-h-11 px-3 py-2">{t('academicRecord')}</TabsTrigger></TabsList>
+    <TabsContent value="certificates"><CertificateList /></TabsContent><TabsContent value="academic"><AcademicProgressView /></TabsContent>
+  </Tabs>
+}
+export default function CertificatesPage() { return <Suspense><CertificateTabs /></Suspense> }

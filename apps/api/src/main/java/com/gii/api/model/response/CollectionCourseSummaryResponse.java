@@ -19,4 +19,13 @@ public record CollectionCourseSummaryResponse(
     Boolean enrollable,
     String termLabel,
     List<String> prerequisiteTitles,
-    List<CourseProgramRef> prerequisiteCourses) {}
+    List<CourseProgramRef> prerequisiteCourses,
+    String shortDescription,
+    String description,
+    Integer lessonCount,
+    Integer videoCount,
+    Integer quizCount,
+    Integer liveSessionCount,
+    Integer recordedHoursCount,
+    List<CourseSectionResponse> sections,
+    List<CourseOfferingSummaryResponse> offerings) {}

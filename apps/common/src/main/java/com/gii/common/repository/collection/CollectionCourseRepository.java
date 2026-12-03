@@ -97,4 +97,11 @@ public interface CollectionCourseRepository
       """)
   List<CollectionCourse> findByCourse_IdInAndCollection_StatusWithCollection(
       @Param("courseIds") List<UUID> courseIds, @Param("status") PublishStatus status);
+
+  @Query(
+      "SELECT cc FROM CollectionCourse cc JOIN FETCH cc.collection JOIN "
+          + "FETCH cc.course WHERE cc.course.template.id IN :templateIds AND c"
+          + "c.collection.status = :status")
+  List<CollectionCourse> findPublishedByTemplateIds(
+      @Param("templateIds") List<UUID> templateIds, @Param("status") PublishStatus status);
 }

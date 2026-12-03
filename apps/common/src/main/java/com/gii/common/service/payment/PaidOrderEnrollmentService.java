@@ -38,6 +38,7 @@ public class PaidOrderEnrollmentService {
   private final CourseEnrollmentPolicyService enrollmentPolicyService;
   private final EnrollmentMutationLockService mutationLock;
   private final ProgramCourseAccessService programAccess;
+  private final SemesterOrderEntitlementService semesterAccess;
 
   @Transactional
   public void grant(UUID orderId) {
@@ -61,6 +62,10 @@ public class PaidOrderEnrollmentService {
         .forEach(courseId -> courseRepository.findByIdForUpdate(courseId).orElseThrow());
 
     for (OrderItem item : items) {
+      if (item.getItemType() == OrderItemType.SEMESTER) {
+        semesterAccess.grant(order, item, now);
+        continue;
+      }
       if (item.getItemType() == OrderItemType.COURSE) {
         activateOrCreateCourseEnrollment(order, item, item.getCourse(), now, item.getCollection());
       } else if (item.getItemType() == OrderItemType.COLLECTION) {

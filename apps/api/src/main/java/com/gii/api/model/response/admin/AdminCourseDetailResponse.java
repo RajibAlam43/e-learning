@@ -41,6 +41,8 @@ public record AdminCourseDetailResponse(
     Integer featuredPosition,
     Instant featuredAt,
     Boolean isFree,
+    Integer lessonCount,
+    Integer videoCount,
     Integer liveSessionCount,
     Integer quizCount,
     Integer recordedHoursCount,

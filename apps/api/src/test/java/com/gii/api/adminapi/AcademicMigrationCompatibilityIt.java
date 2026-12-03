@@ -39,7 +39,8 @@ class AcademicMigrationCompatibilityIt {
           + "'elective_credit_limit','expected_duration_months','access_duration_months',"
           + "'program_snapshot','program_access_managed','independent_access_available',"
           + "'independent_access_expires_at','term_label','outcomes','outcomes_en',"
-          + "'requirements','requirements_en','featured_instructor_ids']";
+          + "'requirements','requirements_en','featured_instructor_ids',"
+          + "'lesson_count','video_count','semester_course_limit','semester_credit_limit']";
 
   @Test
   void realUpgradePreservesHistoryAndReadOnlyReviewNeverAwardsHistoricalCredits() throws Exception {
@@ -71,8 +72,57 @@ class AcademicMigrationCompatibilityIt {
                   .dataSource(url, db.getUsername(), db.getPassword())
                   .locations("classpath:db/migration")
                   .load();
+          Flyway.configure()
+              .dataSource(url, db.getUsername(), db.getPassword())
+              .locations("classpath:db/migration")
+              .target("37")
+              .load()
+              .migrate();
+          try (var fixture = getClass().getResourceAsStream("/fixtures/offering-content-v37.sql");
+              var statement = connection.createStatement()) {
+            statement.execute(new String(fixture.readAllBytes(), StandardCharsets.UTF_8));
+          }
           flyway.migrate();
           flyway.validate();
+          assertThat(
+                  query(
+                      connection,
+                      "SELECT count(*) FROM lesson_progress p JOIN lessons l ON l.id=p.l"
+                          + "esson_id JOIN course_sections s ON s.id=l.section_id JOIN enrollm"
+                          + "ents e ON e.id=p.enrollment_id WHERE s.course_offering_id=e.cours"
+                          + "e_offering_id"))
+              .isEqualTo("2");
+          assertThat(
+                  query(
+                      connection,
+                      "SELECT count(*) FROM quiz_attempts a JOIN quizzes q ON q.id=a.qui"
+                          + "z_id JOIN course_sections s ON s.id=q.section_id JOIN enrollments"
+                          + " e ON e.id=a.enrollment_id WHERE s.course_offering_id=e.course_of"
+                          + "fering_id AND a.score_pct=100 AND a.passed"))
+              .isEqualTo("2");
+          assertThat(
+                  query(
+                      connection,
+                      "SELECT count(*) FROM quiz_attempt_answers a JOIN quiz_questions q"
+                          + " ON q.id=a.question_id JOIN quiz_choices c ON c.id=a.choice_id JO"
+                          + "IN quiz_attempts t ON t.id=a.attempt_id WHERE q.quiz_id=t.quiz_id"
+                          + " AND c.question_id=q.id AND c.is_correct"))
+              .isEqualTo("2");
+          assertThat(
+                  query(
+                      connection,
+                      "SELECT count(*) FROM live_classes l JOIN live_class_slots slot ON"
+                          + " slot.id=l.live_class_slot_id JOIN course_sections s ON s.id=slot"
+                          + ".section_id WHERE s.course_offering_id=l.course_offering_id AND l"
+                          + ".status='COMPLETED'"))
+              .isEqualTo("1");
+          assertThat(query(connection, "SELECT count(DISTINCT p.lesson_id) FROM lesson_progress p"))
+              .isEqualTo("2");
+          try (var statement = connection.createStatement()) {
+            statement.execute(
+                "UPDATE course_templates SET preview_lesson_id=NULL WHERE id='0000"
+                    + "0000-0000-0000-0000-000000000011'");
+          }
           assertThat(snapshot(connection)).isEqualTo(before);
           assertThat(query(connection, "SELECT count(*) FROM academic_achievements"))
               .isEqualTo("0");
@@ -121,6 +171,11 @@ class AcademicMigrationCompatibilityIt {
                       .path("purchased_courses_missing_from_snapshot")
                       .asInt())
               .isZero();
+          try (var statement = connection.createStatement()) {
+            statement.execute(
+                "UPDATE course_templates SET preview_lesson_id=NULL WHERE id='0000"
+                    + "0000-0000-0000-0000-000000000011'");
+          }
           assertThat(snapshot(connection)).isEqualTo(before);
           assertThat(query(connection, "SELECT count(*) FROM academic_achievements"))
               .isEqualTo("0");
@@ -143,6 +198,16 @@ class AcademicMigrationCompatibilityIt {
               statement.executeQuery(
                   "SELECT (to_jsonb(t) - "
                       + ADDED_COLUMNS
+                      + (table.equals("course_offerings")
+                          ? " - ARRAY['title','title_en','thumbnail_object_key','youtube_video"
+                              + "_id','short_description','short_description_en','description','de"
+                              + "scription_en','highlights','highlights_en','course_outcomes','cou"
+                              + "rse_outcomes_en','requirements','requirements_en','prerequisites'"
+                              + ",'prerequisites_en','level','language','lesson_count','video_coun"
+                              + "t','live_session_count','quiz_count','recorded_hours_count','prev"
+                              + "iew_lesson_id','estimated_duration_minutes','target_audience','ta"
+                              + "rget_audience_en']"
+                          : "")
                       + ")::text FROM "
                       + table
                       + " t ORDER BY 1")) {

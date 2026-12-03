@@ -1,5 +1,6 @@
 package com.gii.api.service.course;
 
+import com.gii.common.entity.academic.CoursePrerequisite;
 import com.gii.common.entity.course.Course;
 import com.gii.common.entity.course.CourseCategory;
 import com.gii.common.entity.course.CourseSection;
@@ -49,6 +50,7 @@ import org.springframework.web.server.ResponseStatusException;
 public class CourseDuplicationService {
 
   private final CourseTemplateRepository templateRepository;
+  private final com.gii.common.repository.course.BlueprintCategoryRepository blueprintCategories;
   private final com.gii.common.repository.academic.CoursePrerequisiteRepository
       prerequisiteRepository;
   private final CourseRepository courseRepository;
@@ -64,87 +66,193 @@ public class CourseDuplicationService {
   private final SectionItemRepository sectionItemRepository;
 
   public Course duplicate(Course source, String slug, User createdBy) {
-    CourseTemplate target = templateRepository.save(copyTemplate(source.getTemplate()));
-    copyCategories(source, target);
-    UUID targetId = target.getId();
+    CourseTemplate blueprint =
+        templateRepository.save(
+            CourseTemplate.builder()
+                .title(source.getTitle())
+                .titleEn(source.getTitleEn())
+                .credits(source.getCredits())
+                .build());
+    Course target = Course.builder().template(blueprint).slug(slug).createdBy(createdBy).build();
+    copyDetails(source, target);
+    target.initializeFromBlueprint();
+    target.setCredits(source.getCredits());
+    target = courseRepository.save(target);
+    copyContent(source, target, true, false);
+    updateBlueprint(target);
+    final UUID blueprintId = blueprint.getId();
     prerequisiteRepository.saveAll(
         prerequisiteRepository.findByCourseTemplateId(source.getTemplate().getId()).stream()
             .map(link ->
-                com.gii.common.entity.academic.CoursePrerequisite.builder()
-                    .courseTemplateId(targetId)
+                CoursePrerequisite.builder()
+                    .courseTemplateId(blueprintId)
                     .prerequisiteTemplateId(link.getPrerequisiteTemplateId())
                     .build())
             .toList());
+    return target;
+  }
 
+  public void copyDetails(Course source, Course target) {
+    target.setTitle(source.getTitle());
+    target.setTitleEn(source.getTitleEn());
+    target.setThumbnailObjectKey(source.getThumbnailObjectKey());
+    target.setYoutubeVideoId(source.getYoutubeVideoId());
+    target.setShortDescription(source.getShortDescription());
+    target.setShortDescriptionEn(source.getShortDescriptionEn());
+    target.setDescription(source.getDescription());
+    target.setDescriptionEn(source.getDescriptionEn());
+    target.setHighlights(source.getHighlights());
+    target.setHighlightsEn(source.getHighlightsEn());
+    target.setCourseOutcomes(source.getCourseOutcomes());
+    target.setCourseOutcomesEn(source.getCourseOutcomesEn());
+    target.setRequirements(source.getRequirements());
+    target.setRequirementsEn(source.getRequirementsEn());
+    target.setPrerequisites(source.getPrerequisites());
+    target.setPrerequisitesEn(source.getPrerequisitesEn());
+    target.setLevel(source.getLevel());
+    target.setLanguage(source.getLanguage());
+    target.setLessonCount(source.getLessonCount());
+    target.setVideoCount(source.getVideoCount());
+    target.setLiveSessionCount(source.getLiveSessionCount());
+    target.setQuizCount(source.getQuizCount());
+    target.setRecordedHoursCount(source.getRecordedHoursCount());
+    target.setEstimatedDurationMinutes(source.getEstimatedDurationMinutes());
+    target.setTargetAudience(source.getTargetAudience());
+    target.setTargetAudienceEn(source.getTargetAudienceEn());
+  }
+
+  /** Copy once into the target course, without sharing sections, quizzes or media records. */
+  public void copyContent(Course source, Course target, boolean includeCurriculum, boolean draft) {
+    copyCategories(source, target);
+    if (!includeCurriculum) {
+      return;
+    }
+    target.setPreviewLesson(
+        copyCurriculum(
+            sectionRepository.findByCourseIdOrderByPositionAsc(source.getId()),
+            target,
+            target.getTemplate(),
+            source.getPreviewLesson(),
+            draft));
+    courseRepository.save(target);
+  }
+
+  public void copyBlueprint(Course target, boolean includeCurriculum) {
+    categoryRepository.saveAll(
+        blueprintCategories.findByTemplateId(target.getTemplate().getId()).stream()
+            .map(c -> CourseCategory.builder().course(target).category(c.getCategory()).build())
+            .toList());
+    if (includeCurriculum) {
+      target.setPreviewLesson(
+          copyCurriculum(
+              sectionRepository.findByTemplateIdAndCourseIsNullOrderByPositionAsc(
+                  target.getTemplate().getId()),
+              target,
+              target.getTemplate(),
+              target.getTemplate().getPreviewLesson(),
+              true));
+    }
+    courseRepository.save(target);
+  }
+
+  /** Explicitly replace the blueprint; existing offerings are never updated. */
+  public void updateBlueprint(Course source) {
+    CourseTemplate target = source.getTemplate();
+    target.setTitle(source.getTitle());
+    target.setTitleEn(source.getTitleEn());
+    target.setThumbnailObjectKey(source.getThumbnailObjectKey());
+    target.setYoutubeVideoId(source.getYoutubeVideoId());
+    target.setShortDescription(source.getShortDescription());
+    target.setShortDescriptionEn(source.getShortDescriptionEn());
+    target.setDescription(source.getDescription());
+    target.setDescriptionEn(source.getDescriptionEn());
+    target.setHighlights(source.getHighlights());
+    target.setHighlightsEn(source.getHighlightsEn());
+    target.setCourseOutcomes(source.getCourseOutcomes());
+    target.setCourseOutcomesEn(source.getCourseOutcomesEn());
+    target.setRequirements(source.getRequirements());
+    target.setRequirementsEn(source.getRequirementsEn());
+    target.setPrerequisites(source.getPrerequisites());
+    target.setPrerequisitesEn(source.getPrerequisitesEn());
+    target.setLevel(source.getLevel());
+    target.setLanguage(source.getLanguage());
+    target.setLessonCount(source.getLessonCount());
+    target.setVideoCount(source.getVideoCount());
+    target.setLiveSessionCount(source.getLiveSessionCount());
+    target.setQuizCount(source.getQuizCount());
+    target.setRecordedHoursCount(source.getRecordedHoursCount());
+    target.setEstimatedDurationMinutes(source.getEstimatedDurationMinutes());
+    target.setTargetAudience(source.getTargetAudience());
+    target.setTargetAudienceEn(source.getTargetAudienceEn());
+    target.setPreviewLesson(null);
+    templateRepository.saveAndFlush(target);
+    for (CourseSection section :
+        sectionRepository.findByTemplateIdAndCourseIsNullOrderByPositionAsc(target.getId())) {
+      sectionRepository.deleteCurriculumById(section.getId());
+    }
+    blueprintCategories.deleteByTemplateId(target.getId());
+    blueprintCategories.flush();
+    blueprintCategories.saveAll(
+        categoryRepository.findByCourseId(source.getId()).stream()
+            .map(c ->
+                com.gii.common.entity.course.BlueprintCategory.builder()
+                    .template(target)
+                    .category(c.getCategory())
+                    .build())
+            .toList());
+    target.setPreviewLesson(
+        copyCurriculum(
+            sectionRepository.findByCourseIdOrderByPositionAsc(source.getId()),
+            null,
+            target,
+            source.getPreviewLesson(),
+            true));
+    templateRepository.save(target);
+  }
+
+  private Lesson copyCurriculum(
+      List<CourseSection> originals,
+      Course target,
+      CourseTemplate blueprint,
+      Lesson preview,
+      boolean draft) {
     Map<UUID, UUID> itemIds = new HashMap<>();
     Map<UUID, Lesson> lessons = new HashMap<>();
-    for (CourseSection sourceSection :
-        sectionRepository.findByCourseIdOrderByPositionAsc(source.getId())) {
-      CourseSection targetSection = sectionRepository.save(copySection(sourceSection, target));
-      copyLessons(sourceSection, targetSection, itemIds, lessons);
-      copyQuizzes(sourceSection, targetSection, itemIds);
-      copyLiveClassSlots(sourceSection, targetSection, itemIds);
-      copySectionItems(sourceSection, targetSection, itemIds);
+    for (CourseSection original : originals) {
+      CourseSection section = sectionRepository.save(copySection(original, target, blueprint));
+      copyLessons(original, section, itemIds, lessons);
+      copyQuizzes(original, section, itemIds);
+      copyLiveClassSlots(original, section, itemIds);
+      copySectionItems(original, section, itemIds);
+      if (draft) {
+        section.setStatus(com.gii.common.enums.PublishStatus.DRAFT);
+        section.setPublishedAt(null);
+        lessonRepository
+            .findBySectionIdOrderByPositionAsc(section.getId())
+            .forEach(l -> l.setStatus(com.gii.common.enums.PublishStatus.DRAFT));
+        quizRepository
+            .findBySectionIdOrderByPositionAsc(section.getId())
+            .forEach(q -> q.setStatus(com.gii.common.enums.PublishStatus.DRAFT));
+      }
     }
-
-    if (source.getTemplate().getPreviewLesson() != null) {
-      target.setPreviewLesson(lessons.get(source.getTemplate().getPreviewLesson().getId()));
-      target = templateRepository.save(target);
-    }
-
-    return courseRepository.save(
-        Course.builder()
-            .template(target)
-            .slug(slug)
-            .name(source.getTitle())
-            .createdBy(createdBy)
-            .build());
+    return preview == null ? null : lessons.get(preview.getId());
   }
 
-  private CourseTemplate copyTemplate(CourseTemplate source) {
-    return CourseTemplate.builder()
-        .title(source.getTitle())
-        .titleEn(source.getTitleEn())
-        .thumbnailObjectKey(source.getThumbnailObjectKey())
-        .youtubeVideoId(source.getYoutubeVideoId())
-        .shortDescription(source.getShortDescription())
-        .shortDescriptionEn(source.getShortDescriptionEn())
-        .description(source.getDescription())
-        .descriptionEn(source.getDescriptionEn())
-        .highlights(copyList(source.getHighlights()))
-        .highlightsEn(copyList(source.getHighlightsEn()))
-        .courseOutcomes(copyList(source.getCourseOutcomes()))
-        .courseOutcomesEn(copyList(source.getCourseOutcomesEn()))
-        .requirements(copyList(source.getRequirements()))
-        .requirementsEn(copyList(source.getRequirementsEn()))
-        .credits(source.getCredits())
-        .prerequisites(copyList(source.getPrerequisites()))
-        .prerequisitesEn(copyList(source.getPrerequisitesEn()))
-        .level(source.getLevel())
-        .language(source.getLanguage())
-        .liveSessionCount(source.getLiveSessionCount())
-        .quizCount(source.getQuizCount())
-        .recordedHoursCount(source.getRecordedHoursCount())
-        .estimatedDurationMinutes(source.getEstimatedDurationMinutes())
-        .targetAudience(source.getTargetAudience())
-        .targetAudienceEn(source.getTargetAudienceEn())
-        .build();
-  }
-
-  private void copyCategories(Course source, CourseTemplate target) {
+  private void copyCategories(Course source, Course target) {
     categoryRepository.saveAll(
         categoryRepository.findByCourseId(source.getId()).stream()
             .map(sourceCategory ->
                 CourseCategory.builder()
-                    .template(target)
+                    .course(target)
                     .category(sourceCategory.getCategory())
                     .build())
             .toList());
   }
 
-  private CourseSection copySection(CourseSection source, CourseTemplate target) {
+  private CourseSection copySection(CourseSection source, Course target, CourseTemplate blueprint) {
     return CourseSection.builder()
-        .template(target)
+        .course(target)
+        .template(blueprint)
         .title(source.getTitle())
         .titleEn(source.getTitleEn())
         .slug(source.getSlug())

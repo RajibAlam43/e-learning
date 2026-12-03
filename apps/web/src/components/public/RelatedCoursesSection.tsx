@@ -4,32 +4,22 @@ import { useRef, useEffect, useCallback } from 'react'
 import Link from 'next/link'
 import Image from 'next/image'
 import { useTranslations } from 'next-intl'
-import { Clock, MonitorPlay, Users, ChevronRight, ChevronLeft } from 'lucide-react'
+import { ChevronRight, ChevronLeft } from 'lucide-react'
+import type { CourseSummary } from '@/types'
+import { CourseContentCounts } from './CourseContentCounts'
 
 interface RelatedCoursesSectionProps {
-  courses?: {
-    id?: string
-    title?: string
-    slug?: string
-    thumbnailUrl?: string
-    shortDescription?: string
-    priceBdt?: number
-    level?: 'BEGINNER' | 'INTERMEDIATE' | 'ADVANCED'
-  }[]
+  courses?: CourseSummary[]
 }
 
 const CARD_WIDTH = 384
 const CARD_GAP = 16
 const AUTOPLAY_INTERVAL = 4000
 
-const BADGE_MAP: Record<string, string> = {
-  BEGINNER: 'BEGINNER',
-  INTERMEDIATE: 'INTERMEDIATE',
-  ADVANCED: 'ADVANCED',
-}
 
 export function RelatedCoursesSection({ courses }: RelatedCoursesSectionProps) {
   const t = useTranslations('courses.detail')
+  const levelLabel = useTranslations('courses.filters')
   const safeCourses = courses ?? []
   const scrollRef = useRef<HTMLDivElement>(null)
   const timerRef = useRef<ReturnType<typeof setInterval> | null>(null)
@@ -152,7 +142,7 @@ export function RelatedCoursesSection({ courses }: RelatedCoursesSectionProps) {
                   )}
                   {course.level && (
                     <span className="absolute left-4 top-4 rounded bg-[#b45309] px-2 py-1 font-sans text-xs font-medium leading-5 text-[#fffbeb]">
-                      {BADGE_MAP[course.level] ?? course.level}
+                      {levelLabel(course.level.toLowerCase())}
                     </span>
                   )}
                 </div>
@@ -164,20 +154,7 @@ export function RelatedCoursesSection({ courses }: RelatedCoursesSectionProps) {
                     </Link>
                   </h3>
 
-                  <div className="flex flex-wrap items-start gap-3 font-sans text-sm leading-[150%] text-[#777774]">
-                    <span className="flex items-center gap-1">
-                      <Clock className="h-4 w-4" />
-                      {t('relatedTitle.duration')}
-                    </span>
-                    <span className="flex items-center gap-1">
-                      <MonitorPlay className="h-4 w-4" />
-                      {t('relatedTitle.videos')}
-                    </span>
-                    <span className="flex items-center gap-1">
-                      <Users className="h-4 w-4" />
-                      {t('relatedTitle.liveClass')}
-                    </span>
-                  </div>
+                  <CourseContentCounts course={course} />
 
                   <div className="flex items-center justify-between">
                     <p className="font-sans text-lg leading-[18px] text-[#806600]">

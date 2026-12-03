@@ -54,6 +54,7 @@ public class PendingCartOrderService {
 
   private static final long ORDER_EXPIRY_SECONDS = Duration.ofMinutes(30).getSeconds();
 
+  private final CheckoutCourseSelectionService courseSelectionService;
   private final CurrentUserService currentUserService;
   private final CourseRepository courseRepository;
   private final CollectionRepository collectionRepository;
@@ -120,6 +121,14 @@ public class PendingCartOrderService {
       throw new ResponseStatusException(
           HttpStatus.CONFLICT, "A selected collection contains an unavailable course");
     }
+
+    courseSelectionService.validate(
+        java.util.stream.Stream.concat(
+                coursesById.values().stream(),
+                collectionCoursesForCart.stream()
+                    .filter(row -> !row.getCollection().isCreditBased())
+                    .map(CollectionCourse::getCourse))
+            .toList());
 
     Set<UUID> collectionCourseIdsInCart = new HashSet<>();
     for (CollectionCourse cc : collectionCoursesForCart) {
@@ -450,6 +459,9 @@ public class PendingCartOrderService {
           throw new ResponseStatusException(
               HttpStatus.BAD_REQUEST, "Duplicate collection found in cart");
         }
+      } else {
+        throw new ResponseStatusException(
+            HttpStatus.BAD_REQUEST, "Use semester enrollment checkout for a semester purchase");
       }
     }
   }

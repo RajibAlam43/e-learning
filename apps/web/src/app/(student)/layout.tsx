@@ -16,6 +16,7 @@ export default function StudentLayout({
 }) {
   const [sidebarOpen, setSidebarOpen] = useState(false)
   const t = useTranslations('privateNav')
+  const enrollment = useTranslations('enrollment')
   const studentNavItems = [
     { label: t('home'), href: '/student/dashboard', icon: Home },
     { label: t('courses'), href: '/student/courses', icon: BookOpen },
@@ -26,9 +27,9 @@ export default function StudentLayout({
     { href: '/student/dashboard', icon: '/images/dashboard-icon.png', label: t('dashboard') },
     { href: '/student/courses', icon: '/images/book-icon.png', label: t('myCourses') },
     { href: '/student/collections', icon: Library, label: t('myPrograms') },
-    { href: '/student/waivers', icon: Library, label: 'Credit Waivers' },
     { href: '/student/live-classes', icon: '/images/live-icon.png', label: t('liveClasses') },
     { href: '/student/assignments', icon: '/images/clipboard-icon.png', label: t('assignments') },
+    { href: '/student/enrollment', icon: Library, label: enrollment('title') },
     { href: '/student/certificates', icon: '/images/badge-icon.png', label: t('certificates') },
     { href: '/student/announcements', icon: Megaphone, label: t('announcements') },
     { href: '/student/messages', icon: '/images/envelope-icon.png', label: t('messages') },

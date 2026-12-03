@@ -65,7 +65,7 @@ public class AdminSectionManagementService {
                 () -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Course not found"));
     CourseSection section =
         CourseSection.builder()
-            .template(course.getTemplate())
+            .course(course)
             .title(request.title().trim())
             .titleEn(request.titleEn())
             .slug(request.slug().trim())
@@ -128,7 +128,7 @@ public class AdminSectionManagementService {
     CourseSection saved = sectionRepository.save(section);
     if (demotedFromMandatory) {
       sectionRepository.flush();
-      enrollmentCompletionService.refreshCoursesForTemplate(saved.getTemplate().getId());
+      enrollmentCompletionService.refreshCourse(saved.getCourse().getId());
     }
     return toResponse(saved);
   }
@@ -146,13 +146,13 @@ public class AdminSectionManagementService {
           "This section has meeting or quiz-attempt history. Unpublish it to hide it, "
               + "or remove unused items individually");
     }
-    final UUID templateId = section.getTemplate().getId();
+    final UUID courseId = section.getCourse().getId();
     // Versioned curriculum no longer has section foreign keys for lessons/quizzes.
     // Delete those explicitly; remaining child records use database cascades.
     lessonRepository.deleteCurriculumForSection(sectionId);
     quizRepository.deleteCurriculumForSection(sectionId);
     sectionRepository.deleteCurriculumById(sectionId);
-    enrollmentCompletionService.refreshCoursesForTemplate(templateId);
+    enrollmentCompletionService.refreshCourse(courseId);
   }
 
   public void publish(UUID sectionId) {
@@ -176,12 +176,11 @@ public class AdminSectionManagementService {
                 () -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Section not found"));
     section.setStatus(PublishStatus.DRAFT);
     sectionRepository.saveAndFlush(section);
-    enrollmentCompletionService.refreshCoursesForTemplate(section.getTemplate().getId());
+    enrollmentCompletionService.refreshCourse(section.getCourse().getId());
   }
 
   AdminCourseSectionResponse toResponse(CourseSection section) {
-    List<Course> courses = courseRepository.findByTemplateId(section.getTemplate().getId());
-    return toResponse(section, courses.size() == 1 ? courses.getFirst().getId() : null);
+    return toResponse(section, section.getCourse() == null ? null : section.getCourse().getId());
   }
 
   AdminCourseSectionResponse toResponse(CourseSection section, UUID courseId) {

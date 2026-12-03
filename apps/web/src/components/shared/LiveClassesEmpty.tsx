@@ -12,11 +12,11 @@ export default function LiveClassesEmpty({
   description = 'Once you enroll, your upcoming live sessions will appear here.',
 }: LiveClassesEmptyProps) {
   return (
-    <div className='flex-1 flex flex-col gap-4'>
+    <div className='min-w-0 flex-1 flex flex-col gap-4'>
       <h2 className='text-lg font-semibold font-switzer leading-6 text-[#1c3873]'>
         {heading}
       </h2>
-      <div className='w-full h-auto py-8 px-6 relative bg-white rounded-2xl shadow-[0px_2px_6px_0px_rgba(16,24,40,0.06)] overflow-hidden'>
+      <div className='w-full flex-1 flex flex-col justify-center py-8 px-6 relative bg-white rounded-2xl shadow-[0px_2px_6px_0px_rgba(16,24,40,0.06)] overflow-hidden'>
         {/* Icon */}
         <div className='flex items-center justify-center mx-auto'>
           <svg width='56' height='56' viewBox='0 0 56 56' fill='none' xmlns='http://www.w3.org/2000/svg'>

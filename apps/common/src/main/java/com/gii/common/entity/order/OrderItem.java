@@ -55,6 +55,14 @@ public class OrderItem {
   @JoinColumn(name = "collection_id")
   private Collection collection;
 
+  @JsonIgnore
+  @ManyToOne(fetch = FetchType.LAZY)
+  @JoinColumn(name = "semester_id", updatable = false)
+  private com.gii.common.entity.academic.Semester semester;
+
+  @Column(name = "semester_credit_limit", updatable = false, precision = 4, scale = 1)
+  private java.math.BigDecimal semesterCreditLimit;
+
   @Enumerated(EnumType.STRING)
   @Column(name = "item_type", nullable = false, length = 20)
   private OrderItemType itemType;

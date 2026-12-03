@@ -2,6 +2,7 @@
 
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { adminService } from '@/services/admin.service'
+import { instructorService } from '@/services/instructor.service'
 import { QUERY_KEYS } from '@/constants/queryKeys'
 import type {
   AdminUsersParams,
@@ -66,14 +67,15 @@ export function useCreateCourse() {
   })
 }
 
-export function useUpdateCourse() {
+export function useUpdateCourse(teacherMode = false) {
   const qc = useQueryClient()
   return useMutation({
     mutationFn: ({ id, data }: { id: string; data: UpdateCourseRequest }) =>
-      adminService.updateCourse(id, data),
+      teacherMode ? instructorService.updateCourse(id, data) : adminService.updateCourse(id, data),
     onSuccess: (_, { id }) => {
       qc.invalidateQueries({ queryKey: QUERY_KEYS.adminCourses() })
       qc.invalidateQueries({ queryKey: QUERY_KEYS.adminCourse(id) })
+      qc.invalidateQueries({ queryKey: ['courses'] })
     },
   })
 }
@@ -374,7 +376,19 @@ export function useUnfeatureCourse() { const qc=useQueryClient(); return useMuta
 export function useDeleteQuiz() { const qc=useQueryClient(); return useMutation({ mutationFn:(id:string)=>adminService.deleteQuiz(id), onSuccess:()=>qc.invalidateQueries({queryKey:QUERY_KEYS.adminCourses()}) }) }
 export function useDeleteInstructor() { const qc=useQueryClient(); return useMutation({ mutationFn:(id:string)=>adminService.deleteInstructor(id), onSuccess:()=>qc.invalidateQueries({queryKey:QUERY_KEYS.adminInstructors()}) }) }
 export function useAdminReviews(pending?:boolean) { return useQuery({ queryKey:QUERY_KEYS.adminReviews(pending), queryFn:()=>adminService.listReviews(pending) }) }
-export function useReviewAction() { const qc=useQueryClient(); return { publish:useMutation({mutationFn:adminService.publishReview,onSuccess:()=>qc.invalidateQueries({queryKey:['admin','reviews']})}), unpublish:useMutation({mutationFn:adminService.unpublishReview,onSuccess:()=>qc.invalidateQueries({queryKey:['admin','reviews']})}), remove:useMutation({mutationFn:adminService.deleteReview,onSuccess:()=>qc.invalidateQueries({queryKey:['admin','reviews']})}) } }
+export function useReviewAction() {
+  const qc = useQueryClient()
+  const refreshReviews = () => {
+    void qc.invalidateQueries({ queryKey: ['admin', 'reviews'] })
+    void qc.invalidateQueries({ queryKey: ['courses'] })
+    void qc.invalidateQueries({ queryKey: ['public', 'reviews'] })
+  }
+  return {
+    publish: useMutation({ mutationFn: adminService.publishReview, onSuccess: refreshReviews }),
+    unpublish: useMutation({ mutationFn: adminService.unpublishReview, onSuccess: refreshReviews }),
+    remove: useMutation({ mutationFn: adminService.deleteReview, onSuccess: refreshReviews }),
+  }
+}
 export function useAdminSupportTickets() { return useQuery({queryKey:QUERY_KEYS.adminSupportTickets(),queryFn:adminService.listSupportTickets}) }
 export function useUpdateSupportTicket() { const qc=useQueryClient(); return useMutation({mutationFn:({id,data}:{id:string;data:UpdateSupportTicketRequest})=>adminService.updateSupportTicket(id,data),onSuccess:()=>qc.invalidateQueries({queryKey:QUERY_KEYS.adminSupportTickets()})}) }
 export function useAdminSettings() { return useQuery({queryKey:QUERY_KEYS.adminSettings(),queryFn:adminService.listSettings}) }

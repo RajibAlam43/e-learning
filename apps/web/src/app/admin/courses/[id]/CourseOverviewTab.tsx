@@ -16,9 +16,10 @@ const EditCourseDialog = dynamic(
 
 interface CourseOverviewTabProps {
   course: AdminCourseDetail
+  teacherMode?: boolean
 }
 
-export function CourseOverviewTab({ course }: CourseOverviewTabProps) {
+export function CourseOverviewTab({ course, teacherMode = false }: CourseOverviewTabProps) {
   const [editOpen, setEditOpen] = useState(false)
 
   return (
@@ -39,6 +40,11 @@ export function CourseOverviewTab({ course }: CourseOverviewTabProps) {
           <InfoField label="Title" value={course.title} />
           <InfoField label="Title (English)" value={course.titleEn} />
           <InfoField label="Slug" value={course.slug} />
+          <InfoField label="Advertised lessons" value={String(course.lessonCount ?? 0)} />
+          <InfoField label="Advertised videos" value={String(course.videoCount ?? 0)} />
+          <InfoField label="Advertised quizzes" value={String(course.quizCount ?? 0)} />
+          <InfoField label="Advertised live classes" value={String(course.liveSessionCount ?? 0)} />
+          <InfoField label="Advertised recorded hours" value={String(course.recordedHoursCount ?? 0)} />
           <InfoField label="Level" value={course.level} />
           <InfoField
             label="Language"
@@ -85,10 +91,10 @@ export function CourseOverviewTab({ course }: CourseOverviewTabProps) {
       <ListBlock title="Highlights" items={course.highlights} />
       <ListBlock title="Highlights (English)" items={course.highlightsEn} />
 
-      {course.courseId && course.courseTemplateId && <CoursePrerequisiteEditor courseId={course.courseId} templateId={course.courseTemplateId} />}
+      {!teacherMode && course.courseId && course.courseTemplateId && <CoursePrerequisiteEditor courseId={course.courseId} templateId={course.courseTemplateId} />}
 
       {course.courseId && (
-        <EditCourseDialog
+        <EditCourseDialog teacherMode={teacherMode}
           course={course}
           open={editOpen}
           onOpenChange={setEditOpen}

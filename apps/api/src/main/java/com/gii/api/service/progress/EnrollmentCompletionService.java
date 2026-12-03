@@ -48,16 +48,4 @@ public class EnrollmentCompletionService {
         .filter(enrollment -> enrollment.getCompletedAt() == null)
         .forEach(enrollment -> refresh(enrollment.getUser().getId(), courseId));
   }
-
-  /**
-   * Re-checks completion for every active, not-yet-completed enrollment across every offering built
-   * on the given template. Call this after a curriculum mutation that can shrink the completion
-   * denominator (deleting/unpublishing a lesson, quiz, section, or live-class slot; demoting a
-   * mandatory item to optional) so learners who now satisfy the reduced requirements are marked
-   * complete immediately rather than on their next unrelated progress event.
-   */
-  @Transactional
-  public void refreshCoursesForTemplate(UUID templateId) {
-    courseRepository.findByTemplateId(templateId).forEach(course -> refreshCourse(course.getId()));
-  }
 }

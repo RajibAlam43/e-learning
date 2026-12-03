@@ -84,6 +84,7 @@ public class AdminCourseManagementService {
   private final AdminSectionManagementService sectionManagementService;
   private final AssetUrlService assetUrlService;
   private final CourseDuplicationService courseDuplicationService;
+  private final com.gii.common.repository.course.BlueprintCategoryRepository blueprintCategories;
   private final SemesterService semesterService;
 
   @Transactional(readOnly = true)
@@ -152,9 +153,13 @@ public class AdminCourseManagementService {
                 .estimatedDurationMinutes(request.estimatedDurationMinutes())
                 .targetAudience(request.targetAudience())
                 .targetAudienceEn(request.targetAudienceEn())
-                .liveSessionCount(0)
-                .quizCount(0)
-                .recordedHoursCount(0)
+                .lessonCount(request.lessonCount() == null ? 0 : request.lessonCount())
+                .videoCount(request.videoCount() == null ? 0 : request.videoCount())
+                .liveSessionCount(
+                    request.liveSessionCount() == null ? 0 : request.liveSessionCount())
+                .quizCount(request.quizCount() == null ? 0 : request.quizCount())
+                .recordedHoursCount(
+                    request.recordedHoursCount() == null ? 0 : request.recordedHoursCount())
                 .build());
     Course course =
         Course.builder()
@@ -178,6 +183,14 @@ public class AdminCourseManagementService {
     validateOfferingWindow(course);
     Course savedCourse = courseRepository.save(course);
     replaceCategories(savedCourse, request.categoryIds());
+    blueprintCategories.saveAll(
+        courseCategoryRepository.findByCourseId(savedCourse.getId()).stream()
+            .map(c ->
+                com.gii.common.entity.course.BlueprintCategory.builder()
+                    .template(savedCourse.getTemplate())
+                    .category(c.getCategory())
+                    .build())
+            .toList());
     return getResponse(savedCourse);
   }
 
@@ -213,10 +226,12 @@ public class AdminCourseManagementService {
   public AdminCourseDetailResponse createOffering(
       UUID sourceCourseId, RepeatCourseRequest request, Authentication authentication) {
     Course source = findCourse(sourceCourseId);
+    Course contentSource =
+        request.sourceOfferingId() == null ? source : findCourse(request.sourceOfferingId());
     Course course =
         Course.builder()
             .template(source.getTemplate())
-            .name(source.getTitle())
+            .name(contentSource.getTitle())
             .slug(request.slug().trim())
             .priceBdt(request.priceBdt())
             .studyMode(request.studyMode())
@@ -231,9 +246,48 @@ public class AdminCourseManagementService {
             .accessDurationDays(request.accessDurationDays())
             .createdBy(currentUserService.getCurrentUser(authentication))
             .build();
+    if (request.sourceOfferingId() != null) {
+      if (!contentSource.getTemplate().getId().equals(source.getTemplate().getId())) {
+        throw new ResponseStatusException(
+            HttpStatus.BAD_REQUEST, "Copy source must use the same blueprint");
+      }
+      courseDuplicationService.copyDetails(contentSource, course);
+    }
+    course.initializeFromBlueprint();
     semesterService.assignNewOffering(course, request.semesterId());
     validateOfferingWindow(course);
-    return getResponse(courseRepository.save(course));
+    course = courseRepository.save(course);
+    if (request.sourceOfferingId() == null) {
+      courseDuplicationService.copyBlueprint(course, !Boolean.FALSE.equals(request.copyContent()));
+    } else {
+      courseDuplicationService.copyContent(
+          contentSource, course, !Boolean.FALSE.equals(request.copyContent()), true);
+    }
+    return getResponse(course);
+  }
+
+  @Transactional(readOnly = true)
+  public com.gii.api.model.response.admin.CourseBlueprintResponse blueprint(UUID courseId) {
+    CourseTemplate t = findCourse(courseId).getTemplate();
+    return new com.gii.api.model.response.admin.CourseBlueprintResponse(
+        t.getId(),
+        t.getTitle(),
+        t.getTitleEn(),
+        t.getDescription(),
+        t.getCredits(),
+        t.getLessonCount(),
+        t.getVideoCount(),
+        t.getQuizCount(),
+        t.getLiveSessionCount(),
+        t.getRecordedHoursCount(),
+        sectionRepository.findByTemplateIdAndCourseIsNullOrderByPositionAsc(t.getId()).stream()
+            .map(sectionManagementService::toResponse)
+            .toList());
+  }
+
+  public com.gii.api.model.response.admin.CourseBlueprintResponse updateBlueprint(UUID courseId) {
+    courseDuplicationService.updateBlueprint(findCourse(courseId));
+    return blueprint(courseId);
   }
 
   @Transactional(readOnly = true)
@@ -253,6 +307,21 @@ public class AdminCourseManagementService {
             .orElseThrow(
                 () -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Course not found"));
     final StudyMode previousStudyMode = course.getStudyMode();
+    if (request.getLessonCount() != null) {
+      course.setLessonCount(request.getLessonCount());
+    }
+    if (request.getVideoCount() != null) {
+      course.setVideoCount(request.getVideoCount());
+    }
+    if (request.getQuizCount() != null) {
+      course.setQuizCount(request.getQuizCount());
+    }
+    if (request.getLiveSessionCount() != null) {
+      course.setLiveSessionCount(request.getLiveSessionCount());
+    }
+    if (request.getRecordedHoursCount() != null) {
+      course.setRecordedHoursCount(request.getRecordedHoursCount());
+    }
     if (request.getCredits() != null) {
       validateCreditsStep(request.getCredits());
       course.setCredits(request.getCredits());
@@ -471,7 +540,7 @@ public class AdminCourseManagementService {
                 .findById(secReq.sectionId())
                 .orElseThrow(
                     () -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Section not found"));
-        if (!sec.getTemplate().getId().equals(course.getTemplate().getId())) {
+        if (!sec.getCourse().getId().equals(course.getId())) {
           throw new ResponseStatusException(
               HttpStatus.BAD_REQUEST, "Section does not belong to course");
         }
@@ -632,6 +701,8 @@ public class AdminCourseManagementService {
         .featuredPosition(course.getFeaturedPosition())
         .featuredAt(course.getFeaturedAt())
         .isFree(course.getIsFree())
+        .lessonCount(course.getLessonCount())
+        .videoCount(course.getVideoCount())
         .liveSessionCount(course.getLiveSessionCount())
         .quizCount(course.getQuizCount())
         .recordedHoursCount(course.getRecordedHoursCount())
@@ -732,8 +803,7 @@ public class AdminCourseManagementService {
     }
     courseCategoryRepository.saveAll(
         categories.stream()
-            .map(category ->
-                CourseCategory.builder().template(course.getTemplate()).category(category).build())
+            .map(category -> CourseCategory.builder().course(course).category(category).build())
             .toList());
   }
 

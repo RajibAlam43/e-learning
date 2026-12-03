@@ -260,6 +260,24 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/admin/courses/{courseId}/blueprint": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Read the shared blueprint, without modifying any offering */
+        get: operations["get"];
+        /** Save an offering's details and curriculum as its blueprint for future offerings */
+        put: operations["saveFromOffering"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/admin/collections/{id}/curriculum": {
         parameters: {
             query?: never;
@@ -326,6 +344,40 @@ export interface paths {
         put?: never;
         /** upload */
         post: operations["upload"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/student/semesters/{semesterId}/registrations": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Select a course or replace its offering within the registration window */
+        post: operations["registerSemesterCourse"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/student/semesters/{semesterId}/orders": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Create or reuse a semester enrollment checkout order */
+        post: operations["semesterOrder"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1103,7 +1155,8 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get?: never;
+        /** Read announcements for an assigned offering */
+        get: operations["announcements"];
         put?: never;
         /**
          * Create course announcement
@@ -1164,6 +1217,23 @@ export interface paths {
         put?: never;
         /** Create a direct R2 thumbnail upload URL */
         post: operations["createThumbnailUpload"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/students/{userId}/semesters/{semesterId}/registrations": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Make an audited semester course change, including after registration closes */
+        post: operations["adminRegisterSemesterCourse"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1947,6 +2017,23 @@ export interface paths {
         patch: operations["update"];
         trace?: never;
     };
+    "/instructor/courses/{courseId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Edit the teaching details and advertised totals of an assigned offering */
+        patch: operations["update_1"];
+        trace?: never;
+    };
     "/admin/support/tickets/{ticketId}": {
         parameters: {
             query?: never;
@@ -2171,6 +2258,40 @@ export interface paths {
         };
         /** courses */
         get: operations["courses"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/student/semesters": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List your semester enrollments and saved course selections */
+        get: operations["mySemesters"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/student/semesters/{semesterId}/courses": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List eligible courses and personalized registration availability */
+        get: operations["mySemesterCourses"];
         put?: never;
         post?: never;
         delete?: never;
@@ -2610,6 +2731,40 @@ export interface paths {
         };
         /** List settings explicitly marked public */
         get: operations["getPublicSettings"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/public/semesters": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List semesters available for institution-wide enrollment */
+        get: operations["availableSemesters"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/public/semesters/{semesterId}/courses": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Preview published cohorts and self-paced courses covered by a semester */
+        get: operations["semesterCatalogue"];
         put?: never;
         post?: never;
         delete?: never;
@@ -3216,6 +3371,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/instructor/courses/{courseId}/students": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Read enrolled students and progress for an assigned offering */
+        get: operations["students"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/checkout/orders/{orderId}": {
         parameters: {
             query?: never;
@@ -3299,6 +3471,40 @@ export interface paths {
         };
         /** List support tickets */
         get: operations["listSupportTickets"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/students/{userId}/semesters": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Read a student's semester enrollments and registration history */
+        get: operations["studentSemesters"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/students/{userId}/semesters/{semesterId}/courses": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List courses for an administrator's semester registration change */
+        get: operations["adminSemesterCourses"];
         put?: never;
         post?: never;
         delete?: never;
@@ -3460,6 +3666,40 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/student/semesters/{semesterId}/registrations/{registrationId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Withdraw a semester course during registration */
+        delete: operations["withdrawSemesterCourse"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/students/{userId}/semesters/{semesterId}/registrations/{registrationId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Withdraw a student's semester course with an audit reason */
+        delete: operations["adminWithdrawSemesterCourse"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/admin/reviews/{reviewId}": {
         parameters: {
             query?: never;
@@ -3513,6 +3753,9 @@ export interface components {
             registrationStartsAt: string;
             /** Format: date-time */
             registrationEndsAt: string;
+            enrollmentEnabled?: boolean;
+            enrollmentPriceBdt?: number;
+            creditLimit?: number;
         };
         SemesterResponse: {
             /** Format: uuid */
@@ -3528,6 +3771,10 @@ export interface components {
             /** Format: date-time */
             registrationEndsAt?: string;
             status?: string;
+            enrollmentEnabled?: boolean;
+            enrollmentPriceBdt?: number;
+            creditLimit?: number;
+            registrationOpen?: boolean;
         };
         FacultyProfileDetailsRequest: {
             credentialsText?: string;
@@ -3657,6 +3904,128 @@ export interface components {
             expectedDurationMinutes?: number;
             isMandatory?: boolean;
             scheduled?: boolean;
+        };
+        AdminCourseSectionResponse: {
+            /** Format: uuid */
+            sectionId?: string;
+            title?: string;
+            titleEn?: string;
+            slug?: string;
+            /** Format: int32 */
+            position?: number;
+            description?: string;
+            descriptionEn?: string;
+            isMandatory?: boolean;
+            isFree?: boolean;
+            status?: string;
+            releaseType?: string;
+            /** Format: date-time */
+            releaseAt?: string;
+            /** Format: int32 */
+            unlockAfterDays?: number;
+            /** Format: date-time */
+            publishedAt?: string;
+            /** Format: date-time */
+            createdAt?: string;
+            /** Format: date-time */
+            updatedAt?: string;
+            items?: components["schemas"]["AdminSectionItemResponse"][];
+        };
+        AdminLessonResourceSummaryResponse: {
+            /** Format: uuid */
+            resourceId?: string;
+            title?: string;
+            titleEn?: string;
+            /** @enum {string} */
+            resourceType?: "PDF" | "IMAGE";
+            /** @enum {string} */
+            purpose?: "PRIMARY_CONTENT" | "SUPPLEMENTARY";
+            mimeType?: string;
+            /** Format: int32 */
+            position?: number;
+        };
+        AdminLessonSummaryResponse: {
+            /** Format: uuid */
+            lessonId?: string;
+            title?: string;
+            titleEn?: string;
+            slug?: string;
+            /** Format: int32 */
+            position?: number;
+            lessonType?: string;
+            status?: string;
+            isMandatory?: boolean;
+            isFree?: boolean;
+            /** Format: int32 */
+            durationSeconds?: number;
+            primaryResource?: components["schemas"]["AdminLessonResourceSummaryResponse"];
+            resources?: components["schemas"]["AdminLessonResourceSummaryResponse"][];
+            /** Format: date-time */
+            createdAt?: string;
+        };
+        AdminLiveClassSectionItemResponse: {
+            /** Format: uuid */
+            liveClassItemId?: string;
+            /** Format: uuid */
+            liveClassId?: string;
+            title?: string;
+            titleEn?: string;
+            /** Format: date-time */
+            startsAt?: string;
+            /** Format: date-time */
+            endsAt?: string;
+            /** @enum {string} */
+            provider?: "ZOOM" | "GOOGLE_MEET" | "TEAMS" | "OTHER";
+            /** @enum {string} */
+            status?: "SCHEDULED" | "LIVE" | "COMPLETED" | "CANCELLED" | "FAILED";
+            scheduled?: boolean;
+        };
+        AdminQuizSummaryResponse: {
+            /** Format: uuid */
+            quizId?: string;
+            /** Format: uuid */
+            sectionId?: string;
+            /** Format: int32 */
+            position?: number;
+            title?: string;
+            status?: string;
+            /** Format: int32 */
+            passingScorePct?: number;
+            /** Format: int32 */
+            maxAttempts?: number;
+            /** Format: int32 */
+            timeLimitSec?: number;
+            /** Format: date-time */
+            createdAt?: string;
+        };
+        AdminSectionItemResponse: {
+            /** Format: uuid */
+            itemId?: string;
+            itemType?: string;
+            /** Format: int32 */
+            position?: number;
+            lesson?: components["schemas"]["AdminLessonSummaryResponse"];
+            quiz?: components["schemas"]["AdminQuizSummaryResponse"];
+            liveClass?: components["schemas"]["AdminLiveClassSectionItemResponse"];
+        };
+        CourseBlueprintResponse: {
+            /** Format: uuid */
+            courseTemplateId?: string;
+            title?: string;
+            titleEn?: string;
+            description?: string;
+            credits?: number;
+            /** Format: int32 */
+            lessonCount?: number;
+            /** Format: int32 */
+            videoCount?: number;
+            /** Format: int32 */
+            quizCount?: number;
+            /** Format: int32 */
+            liveSessionCount?: number;
+            /** Format: int32 */
+            recordedHoursCount?: number;
+            sections?: components["schemas"]["AdminCourseSectionResponse"][];
         };
         Item: {
             /** Format: uuid */
@@ -3805,6 +4174,85 @@ export interface components {
             uploadUrl?: string;
             /** Format: date-time */
             expiresAt?: string;
+        };
+        RegisterSemesterCourseRequest: {
+            /** Format: uuid */
+            courseId: string;
+            reason?: string;
+        };
+        Registration: {
+            /** Format: uuid */
+            registrationId?: string;
+            /** Format: uuid */
+            courseTemplateId?: string;
+            /** Format: uuid */
+            courseId?: string;
+            title?: string;
+            slug?: string;
+            credits?: number;
+            status?: string;
+            /** Format: date-time */
+            registeredAt?: string;
+            /** Format: date-time */
+            accessExpiresAt?: string;
+            /** Format: date-time */
+            withdrawnAt?: string;
+            /** Format: uuid */
+            registeredBy?: string;
+            /** Format: uuid */
+            withdrawnBy?: string;
+            withdrawalReason?: string;
+        };
+        SemesterEnrollmentResponse: {
+            /** Format: uuid */
+            enrollmentId?: string;
+            semester?: components["schemas"]["SemesterResponse"];
+            /** @enum {string} */
+            status?: "ACTIVE" | "REFUNDED" | "REVOKED";
+            active?: boolean;
+            creditLimit?: number;
+            /** Format: int32 */
+            selectedCount?: number;
+            selectedCredits?: number;
+            remainingCredits?: number;
+            canChangeSelections?: boolean;
+            /** Format: date-time */
+            enrolledAt?: string;
+            registrations?: components["schemas"]["Registration"][];
+        };
+        CheckoutOrderItemResponse: {
+            /** @enum {string} */
+            itemType?: "COURSE" | "COLLECTION" | "SEMESTER";
+            /** Format: uuid */
+            courseId?: string;
+            /** Format: uuid */
+            collectionId?: string;
+            /** Format: uuid */
+            semesterId?: string;
+            courseName?: string;
+            courseSlug?: string;
+            courseThumbnailUrl?: string;
+            originalPrice?: number;
+            discountAmount?: number;
+            finalPrice?: number;
+            discountReason?: string;
+        };
+        CheckoutOrderResponse: {
+            /** Format: uuid */
+            orderId?: string;
+            subtotal?: number;
+            totalDiscount?: number;
+            totalAmount?: number;
+            currency?: string;
+            items?: components["schemas"]["CheckoutOrderItemResponse"][];
+            /** @enum {string} */
+            status?: "PENDING" | "PAID" | "FAILED" | "REFUNDED" | "CANCELLED";
+            /** Format: date-time */
+            expiresAt?: string;
+            isExpired?: boolean;
+            customerEmail?: string;
+            customerPhone?: string;
+            nextAction?: string;
         };
         CreateCourseReviewRequest: {
             /** Format: int32 */
@@ -4273,7 +4721,7 @@ export interface components {
         };
         CreateCheckoutOrderItemRequest: {
             /** @enum {string} */
-            itemType: "COURSE" | "COLLECTION";
+            itemType: "COURSE" | "COLLECTION" | "SEMESTER";
             /** Format: uuid */
             courseId?: string;
             /** Format: uuid */
@@ -4281,38 +4729,6 @@ export interface components {
         };
         CreateCheckoutOrderRequest: {
             items: components["schemas"]["CreateCheckoutOrderItemRequest"][];
-        };
-        CheckoutOrderItemResponse: {
-            /** @enum {string} */
-            itemType?: "COURSE" | "COLLECTION";
-            /** Format: uuid */
-            courseId?: string;
-            /** Format: uuid */
-            collectionId?: string;
-            courseName?: string;
-            courseSlug?: string;
-            courseThumbnailUrl?: string;
-            originalPrice?: number;
-            discountAmount?: number;
-            finalPrice?: number;
-            discountReason?: string;
-        };
-        CheckoutOrderResponse: {
-            /** Format: uuid */
-            orderId?: string;
-            subtotal?: number;
-            totalDiscount?: number;
-            totalAmount?: number;
-            currency?: string;
-            items?: components["schemas"]["CheckoutOrderItemResponse"][];
-            /** @enum {string} */
-            status?: "PENDING" | "PAID" | "FAILED" | "REFUNDED" | "CANCELLED";
-            /** Format: date-time */
-            expiresAt?: string;
-            isExpired?: boolean;
-            customerEmail?: string;
-            customerPhone?: string;
-            nextAction?: string;
         };
         ReviewWaiverRequest: {
             /** @enum {string} */
@@ -4773,6 +5189,16 @@ export interface components {
             credits?: number;
             /** Format: uuid */
             semesterId?: string;
+            /** Format: int32 */
+            lessonCount?: number;
+            /** Format: int32 */
+            videoCount?: number;
+            /** Format: int32 */
+            quizCount?: number;
+            /** Format: int32 */
+            liveSessionCount?: number;
+            /** Format: int32 */
+            recordedHoursCount?: number;
         };
         AdminCategoryResponse: {
             /** Format: uuid */
@@ -4821,6 +5247,10 @@ export interface components {
             featuredAt?: string;
             isFree?: boolean;
             /** Format: int32 */
+            lessonCount?: number;
+            /** Format: int32 */
+            videoCount?: number;
+            /** Format: int32 */
             liveSessionCount?: number;
             /** Format: int32 */
             quizCount?: number;
@@ -4860,32 +5290,6 @@ export interface components {
             credits?: number;
             semester?: components["schemas"]["SemesterResponse"];
         };
-        AdminCourseSectionResponse: {
-            /** Format: uuid */
-            sectionId?: string;
-            title?: string;
-            titleEn?: string;
-            slug?: string;
-            /** Format: int32 */
-            position?: number;
-            description?: string;
-            descriptionEn?: string;
-            isMandatory?: boolean;
-            isFree?: boolean;
-            status?: string;
-            releaseType?: string;
-            /** Format: date-time */
-            releaseAt?: string;
-            /** Format: int32 */
-            unlockAfterDays?: number;
-            /** Format: date-time */
-            publishedAt?: string;
-            /** Format: date-time */
-            createdAt?: string;
-            /** Format: date-time */
-            updatedAt?: string;
-            items?: components["schemas"]["AdminSectionItemResponse"][];
-        };
         AdminInstructorSummaryResponse: {
             /** Format: uuid */
             userId?: string;
@@ -4898,83 +5302,6 @@ export interface components {
             assignedCoursesCount?: number;
             /** Format: date-time */
             createdAt?: string;
-        };
-        AdminLessonResourceSummaryResponse: {
-            /** Format: uuid */
-            resourceId?: string;
-            title?: string;
-            titleEn?: string;
-            /** @enum {string} */
-            resourceType?: "PDF" | "IMAGE";
-            /** @enum {string} */
-            purpose?: "PRIMARY_CONTENT" | "SUPPLEMENTARY";
-            mimeType?: string;
-            /** Format: int32 */
-            position?: number;
-        };
-        AdminLessonSummaryResponse: {
-            /** Format: uuid */
-            lessonId?: string;
-            title?: string;
-            titleEn?: string;
-            slug?: string;
-            /** Format: int32 */
-            position?: number;
-            lessonType?: string;
-            status?: string;
-            isMandatory?: boolean;
-            isFree?: boolean;
-            /** Format: int32 */
-            durationSeconds?: number;
-            primaryResource?: components["schemas"]["AdminLessonResourceSummaryResponse"];
-            resources?: components["schemas"]["AdminLessonResourceSummaryResponse"][];
-            /** Format: date-time */
-            createdAt?: string;
-        };
-        AdminLiveClassSectionItemResponse: {
-            /** Format: uuid */
-            liveClassItemId?: string;
-            /** Format: uuid */
-            liveClassId?: string;
-            title?: string;
-            titleEn?: string;
-            /** Format: date-time */
-            startsAt?: string;
-            /** Format: date-time */
-            endsAt?: string;
-            /** @enum {string} */
-            provider?: "ZOOM" | "GOOGLE_MEET" | "TEAMS" | "OTHER";
-            /** @enum {string} */
-            status?: "SCHEDULED" | "LIVE" | "COMPLETED" | "CANCELLED" | "FAILED";
-            scheduled?: boolean;
-        };
-        AdminQuizSummaryResponse: {
-            /** Format: uuid */
-            quizId?: string;
-            /** Format: uuid */
-            sectionId?: string;
-            /** Format: int32 */
-            position?: number;
-            title?: string;
-            status?: string;
-            /** Format: int32 */
-            passingScorePct?: number;
-            /** Format: int32 */
-            maxAttempts?: number;
-            /** Format: int32 */
-            timeLimitSec?: number;
-            /** Format: date-time */
-            createdAt?: string;
-        };
-        AdminSectionItemResponse: {
-            /** Format: uuid */
-            itemId?: string;
-            itemType?: string;
-            /** Format: int32 */
-            position?: number;
-            lesson?: components["schemas"]["AdminLessonSummaryResponse"];
-            quiz?: components["schemas"]["AdminQuizSummaryResponse"];
-            liveClass?: components["schemas"]["AdminLiveClassSectionItemResponse"];
         };
         LessonVideoResponse: {
             /** @enum {string} */
@@ -5036,6 +5363,9 @@ export interface components {
             accessDurationDays?: number;
             /** Format: uuid */
             semesterId?: string;
+            copyContent?: boolean;
+            /** Format: uuid */
+            sourceOfferingId?: string;
         };
         ScheduleLiveClassRequest: {
             /** Format: date-time */
@@ -5245,6 +5575,42 @@ export interface components {
             /** @enum {string} */
             status?: "SCHEDULED" | "LIVE" | "COMPLETED" | "CANCELLED" | "FAILED";
         };
+        InstructorCourseUpdateRequest: {
+            title?: string;
+            titleEn?: string;
+            slug?: string;
+            thumbnailObjectKey?: string;
+            video?: components["schemas"]["CourseVideoRequest"];
+            shortDescription?: string;
+            shortDescriptionEn?: string;
+            description?: string;
+            descriptionEn?: string;
+            highlights?: string[];
+            highlightsEn?: string[];
+            courseOutcomes?: string[];
+            courseOutcomesEn?: string[];
+            requirements?: string[];
+            requirementsEn?: string[];
+            level?: string;
+            language?: string;
+            /** Format: int32 */
+            estimatedDurationMinutes?: number;
+            targetAudience?: string;
+            targetAudienceEn?: string;
+            prerequisites?: string;
+            prerequisitesEn?: string;
+            categoryIds?: string[];
+            /** Format: int32 */
+            lessonCount?: number;
+            /** Format: int32 */
+            videoCount?: number;
+            /** Format: int32 */
+            quizCount?: number;
+            /** Format: int32 */
+            liveSessionCount?: number;
+            /** Format: int32 */
+            recordedHoursCount?: number;
+        };
         UpdateSupportTicketRequest: {
             /** @enum {string} */
             status: "OPEN" | "CLOSED";
@@ -5350,7 +5716,7 @@ export interface components {
         };
         AdminOrderItemResponse: {
             /** @enum {string} */
-            itemType?: "COURSE" | "COLLECTION";
+            itemType?: "COURSE" | "COLLECTION" | "SEMESTER";
             /** Format: uuid */
             courseId?: string;
             /** Format: uuid */
@@ -5437,6 +5803,16 @@ export interface components {
         };
         UpdateCourseRequest: {
             credits?: number;
+            /** Format: int32 */
+            lessonCount?: number;
+            /** Format: int32 */
+            videoCount?: number;
+            /** Format: int32 */
+            quizCount?: number;
+            /** Format: int32 */
+            liveSessionCount?: number;
+            /** Format: int32 */
+            recordedHoursCount?: number;
             /** Format: uuid */
             semesterId?: string;
             title?: string;
@@ -5510,6 +5886,30 @@ export interface components {
             /** Format: date-time */
             expiresAt?: string;
         };
+        ClassTime: {
+            /** Format: date-time */
+            startsAt?: string;
+            /** Format: date-time */
+            endsAt?: string;
+        };
+        SemesterCourseResponse: {
+            /** Format: uuid */
+            courseId?: string;
+            /** Format: uuid */
+            courseTemplateId?: string;
+            title?: string;
+            slug?: string;
+            thumbnailUrl?: string;
+            /** @enum {string} */
+            studyMode?: "COHORT_BASED" | "SELF_PACED";
+            credits?: number;
+            timezone?: string;
+            instructorNames?: string[];
+            classTimes?: components["schemas"]["ClassTime"][];
+            selected?: boolean;
+            available?: boolean;
+            unavailableReason?: string;
+        };
         StudentLearningStreakResponse: {
             /** Format: int32 */
             currentStreak?: number;
@@ -5526,7 +5926,7 @@ export interface components {
         };
         OrderItemSummaryResponse: {
             /** @enum {string} */
-            itemType?: "COURSE" | "COLLECTION";
+            itemType?: "COURSE" | "COLLECTION" | "SEMESTER";
             /** Format: uuid */
             courseId?: string;
             /** Format: uuid */
@@ -6185,6 +6585,16 @@ export interface components {
             credits?: number;
             semester?: components["schemas"]["SemesterResponse"];
             programs?: components["schemas"]["CourseProgramRef"][];
+            /** Format: int32 */
+            lessonCount?: number;
+            /** Format: int32 */
+            videoCount?: number;
+            /** Format: int32 */
+            quizCount?: number;
+            /** Format: int32 */
+            liveSessionCount?: number;
+            /** Format: int32 */
+            recordedHoursCount?: number;
         };
         InstructorDetailsResponse: {
             /** Format: uuid */
@@ -6264,6 +6674,10 @@ export interface components {
             instructors?: components["schemas"]["InstructorSummaryResponse"][];
             /** Format: date-time */
             publishedAt?: string;
+            /** Format: int32 */
+            lessonCount?: number;
+            /** Format: int32 */
+            videoCount?: number;
             /** Format: int32 */
             liveSessionCount?: number;
             /** Format: int32 */
@@ -6391,6 +6805,20 @@ export interface components {
             termLabel?: string;
             prerequisiteTitles?: string[];
             prerequisiteCourses?: components["schemas"]["CourseProgramRef"][];
+            shortDescription?: string;
+            description?: string;
+            /** Format: int32 */
+            lessonCount?: number;
+            /** Format: int32 */
+            videoCount?: number;
+            /** Format: int32 */
+            quizCount?: number;
+            /** Format: int32 */
+            liveSessionCount?: number;
+            /** Format: int32 */
+            recordedHoursCount?: number;
+            sections?: components["schemas"]["CourseSectionResponse"][];
+            offerings?: components["schemas"]["CourseOfferingSummaryResponse"][];
         };
         CollectionDetailsResponse: {
             /** Format: uuid */
@@ -6414,6 +6842,24 @@ export interface components {
             instructors?: components["schemas"]["InstructorSummaryResponse"][];
             featuredInstructors?: components["schemas"]["InstructorSummaryResponse"][];
             courses?: components["schemas"]["CollectionCourseSummaryResponse"][];
+        };
+        CourseOfferingSummaryResponse: {
+            /** Format: uuid */
+            courseId?: string;
+            title?: string;
+            slug?: string;
+            priceBdt?: number;
+            /** @enum {string} */
+            studyMode?: "COHORT_BASED" | "SELF_PACED";
+            semesterName?: string;
+            /** Format: date-time */
+            startsAt?: string;
+            /** Format: date-time */
+            endsAt?: string;
+            timezone?: string;
+            enrollable?: boolean;
+            instructorNames?: string[];
+            classTimes?: components["schemas"]["ClassTime"][];
         };
         PublicCertificateVerificationResponse: {
             isValid?: boolean;
@@ -6665,6 +7111,50 @@ export interface components {
             startUrl?: string;
             detailsUrl?: string;
         };
+        CourseCompletion: {
+            /** Format: int32 */
+            totalLessons?: number;
+            /** Format: int32 */
+            completedLessons?: number;
+            /** Format: int32 */
+            totalQuizzes?: number;
+            /** Format: int32 */
+            completedQuizzes?: number;
+            /** Format: int32 */
+            totalLiveClasses?: number;
+            /** Format: int32 */
+            completedLiveClasses?: number;
+            /** Format: int32 */
+            totalItems?: number;
+            /** Format: int32 */
+            completedItems?: number;
+            /** Format: double */
+            completionPercentage?: number;
+            permanentlyCompleted?: boolean;
+        };
+        InstructorCourseStudentResponse: {
+            /** Format: uuid */
+            studentId?: string;
+            name?: string;
+            /** @enum {string} */
+            status?: "ACTIVE" | "REFUNDED" | "REVOKED";
+            /** Format: date-time */
+            enrolledAt?: string;
+            /** Format: date-time */
+            completedAt?: string;
+            progress?: components["schemas"]["CourseCompletion"];
+        };
+        PageResponseInstructorCourseStudentResponse: {
+            content?: components["schemas"]["InstructorCourseStudentResponse"][];
+            /** Format: int32 */
+            page?: number;
+            /** Format: int32 */
+            size?: number;
+            /** Format: int64 */
+            totalElements?: number;
+            /** Format: int32 */
+            totalPages?: number;
+        };
         PaymentStatusResponse: {
             /** Format: uuid */
             orderId?: string;
@@ -6798,12 +7288,12 @@ export interface components {
             empty?: boolean;
         };
         PageableObject: {
-            unpaged?: boolean;
             paged?: boolean;
             /** Format: int32 */
             pageNumber?: number;
             /** Format: int32 */
             pageSize?: number;
+            unpaged?: boolean;
             sort?: components["schemas"]["SortObject"];
             /** Format: int64 */
             offset?: number;
@@ -7545,6 +8035,50 @@ export interface operations {
             };
         };
     };
+    get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                courseId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["CourseBlueprintResponse"];
+                };
+            };
+        };
+    };
+    saveFromOffering: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                courseId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["CourseBlueprintResponse"];
+                };
+            };
+        };
+    };
     saveCurriculum: {
         parameters: {
             query?: never;
@@ -7675,6 +8209,54 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["Upload"];
+                };
+            };
+        };
+    };
+    registerSemesterCourse: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                semesterId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RegisterSemesterCourseRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["SemesterEnrollmentResponse"];
+                };
+            };
+        };
+    };
+    semesterOrder: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                semesterId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["CheckoutOrderResponse"];
                 };
             };
         };
@@ -9224,6 +9806,30 @@ export interface operations {
             };
         };
     };
+    announcements: {
+        parameters: {
+            query?: {
+                page?: number;
+            };
+            header?: never;
+            path: {
+                courseId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["PageResponseCourseAnnouncementResponse"];
+                };
+            };
+        };
+    };
     createCourseAnnouncement: {
         parameters: {
             query?: never;
@@ -9383,6 +9989,33 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["ThumbnailUploadResponse"];
+                };
+            };
+        };
+    };
+    adminRegisterSemesterCourse: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                userId: string;
+                semesterId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RegisterSemesterCourseRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["SemesterEnrollmentResponse"];
                 };
             };
         };
@@ -10745,6 +11378,32 @@ export interface operations {
             };
         };
     };
+    update_1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                courseId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["InstructorCourseUpdateRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["AdminCourseDetailResponse"];
+                };
+            };
+        };
+    };
     getSupportTicket: {
         parameters: {
             query?: never;
@@ -11378,6 +12037,48 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["CourseOption"][];
+                };
+            };
+        };
+    };
+    mySemesters: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["SemesterEnrollmentResponse"][];
+                };
+            };
+        };
+    };
+    mySemesterCourses: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                semesterId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["SemesterCourseResponse"][];
                 };
             };
         };
@@ -12049,6 +12750,48 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["PublicAppSettingResponse"][];
+                };
+            };
+        };
+    };
+    availableSemesters: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["SemesterResponse"][];
+                };
+            };
+        };
+    };
+    semesterCatalogue: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                semesterId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["SemesterCourseResponse"][];
                 };
             };
         };
@@ -13057,6 +13800,30 @@ export interface operations {
             };
         };
     };
+    students: {
+        parameters: {
+            query?: {
+                page?: number;
+            };
+            header?: never;
+            path: {
+                courseId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["PageResponseInstructorCourseStudentResponse"];
+                };
+            };
+        };
+    };
     getOrderStatus: {
         parameters: {
             query?: never;
@@ -13186,6 +13953,51 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["AdminSupportTicketResponse"][];
+                };
+            };
+        };
+    };
+    studentSemesters: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                userId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["SemesterEnrollmentResponse"][];
+                };
+            };
+        };
+    };
+    adminSemesterCourses: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                userId: string;
+                semesterId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["SemesterCourseResponse"][];
                 };
             };
         };
@@ -13400,6 +14212,57 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["FacultyGroupResponse"][];
+                };
+            };
+        };
+    };
+    withdrawSemesterCourse: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                semesterId: string;
+                registrationId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["SemesterEnrollmentResponse"];
+                };
+            };
+        };
+    };
+    adminWithdrawSemesterCourse: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                userId: string;
+                semesterId: string;
+                registrationId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["WithdrawProgramRegistrationRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["SemesterEnrollmentResponse"];
                 };
             };
         };

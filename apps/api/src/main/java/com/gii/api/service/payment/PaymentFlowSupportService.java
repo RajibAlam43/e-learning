@@ -31,6 +31,7 @@ import org.springframework.web.server.ResponseStatusException;
 @RequiredArgsConstructor
 @Transactional
 public class PaymentFlowSupportService {
+  private final com.gii.common.repository.academic.SemesterEnrollmentRepository semesterEnrollments;
 
   private final OrderRepository orderRepository;
   private final OrderItemRepository orderItemRepository;
@@ -195,6 +196,13 @@ public class PaymentFlowSupportService {
         (int)
             items.stream()
                 .filter(item -> {
+                  if (item.getItemType() == OrderItemType.SEMESTER) {
+                    return semesterEnrollments
+                        .findByUserIdAndSemesterId(
+                            order.getUser().getId(), item.getSemester().getId())
+                        .filter(e -> e.isActive())
+                        .isPresent();
+                  }
                   if (item.getItemType() == OrderItemType.COURSE) {
                     return enrollmentRepository.existsByUserIdAndCourseIdAndStatus(
                         order.getUser().getId(), item.getCourse().getId(), EnrollmentStatus.ACTIVE);
@@ -223,10 +231,18 @@ public class PaymentFlowSupportService {
         .coursesEnrolled(enrolledCount == itemCount && itemCount > 0)
         .enrolledCourseCount(enrolledCount)
         .nextAction(
-            order.getStatus() == OrderStatus.PAID ? "REDIRECT_TO_DASHBOARD" : "INITIATE_PAYMENT")
+            order.getStatus() == OrderStatus.PAID
+                ? (items.stream().anyMatch(i -> i.getItemType() == OrderItemType.SEMESTER)
+                    ? "SELECT_COURSES"
+                    : "REDIRECT_TO_DASHBOARD")
+                : "INITIATE_PAYMENT")
         .actionUrl(
             order.getStatus() == OrderStatus.PAID
-                ? "/student/courses"
+                ? items.stream()
+                    .filter(i -> i.getItemType() == OrderItemType.SEMESTER)
+                    .findFirst()
+                    .map(i -> "/student/enrollment?semesterId=" + i.getSemester().getId())
+                    .orElse("/student/courses")
                 : "/payments/" + order.getId() + "/initiate")
         .message(
             order.getStatus() == OrderStatus.PAID ? "Payment successful" : "Payment state updated")

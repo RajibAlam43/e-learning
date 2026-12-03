@@ -23,15 +23,18 @@ public final class CourseTestData {
             .quizCount(0)
             .recordedHoursCount(0)
             .build();
-    return Course.builder()
-        .template(template)
-        .name(title)
-        .slug(slug)
-        .priceBdt(BigDecimal.ZERO)
-        .studyMode(StudyMode.COHORT_BASED)
-        .status(PublishStatus.DRAFT)
-        .isFree(false)
-        .createdBy(creator)
-        .build();
+    Course offering =
+        Course.builder()
+            .template(template)
+            .name(title)
+            .slug(slug)
+            .priceBdt(BigDecimal.ZERO)
+            .studyMode(StudyMode.COHORT_BASED)
+            .status(PublishStatus.DRAFT)
+            .isFree(false)
+            .createdBy(creator)
+            .build();
+    offering.initializeFromBlueprint();
+    return offering;
   }
 }
