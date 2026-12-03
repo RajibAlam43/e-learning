@@ -1,6 +1,6 @@
 import Image from 'next/image'
 import Link from 'next/link'
-import { Briefcase, Clock, GraduationCap, Users, ChevronRight } from 'lucide-react'
+import { Briefcase, Clock, GraduationCap, BookOpen, Users, ChevronRight } from 'lucide-react'
 import { useTranslations } from 'next-intl'
 import type { FacultyMember } from '@/services/faculty.service'
 
@@ -18,6 +18,7 @@ export function FacultyPersonCard({ person }: { person: FacultyMember }) {
         {person.title && <div className="inline-flex items-center gap-1"><Briefcase className="h-4 w-4 text-[#af840b]" aria-hidden="true" /><span className="font-sans text-sm leading-[150%] text-[#1c3873]">{person.title}</span></div>}
         <h3 className="self-stretch break-words font-heading text-lg font-medium leading-7 text-[#1c3873] sm:text-xl sm:leading-8">{person.instructorId ? <Link href={`/instructors/${person.instructorId}`} aria-label={`${t('viewProfile')}: ${person.name}`} className="no-underline transition-colors duration-300 hover:text-[#3b82f6] focus-visible:outline-2 focus-visible:outline-offset-4">{person.name}</Link> : person.name}</h3>
         {person.institution && <div className="inline-flex items-center gap-1"><GraduationCap className="h-4 w-4 text-[#6b6b68]" aria-hidden="true" /><span className="font-sans text-sm leading-[150%] text-[#6b6b68]">{person.institution}</span></div>}
+        {person.credentialsText && <div className="inline-flex items-start gap-1"><BookOpen className="mt-0.5 h-4 w-4 shrink-0 text-[#6b6b68]" aria-hidden="true" /><span className="font-sans text-sm leading-[150%] text-[#6b6b68]">{person.credentialsText}</span></div>}
       </header>
       {(person.yearsExperience != null || person.studentsCount != null) && (
         <dl className="flex flex-wrap items-start content-start gap-x-3 gap-y-2 self-stretch">
@@ -26,13 +27,12 @@ export function FacultyPersonCard({ person }: { person: FacultyMember }) {
         </dl>
       )}
       {person.bio && <p className="whitespace-pre-line break-words font-sans text-sm leading-6 text-[#5e5f5c] line-clamp-3">{person.bio}</p>}
-      <div className="mt-auto flex w-full flex-wrap items-center justify-between gap-x-3 gap-y-2 self-stretch pt-1">
-        {person.specialties && person.specialties.length > 0
-          ? <div className="flex flex-wrap gap-1.5">{person.specialties.slice(0, 2).map(s => <span key={s} className="rounded-full bg-[#fffbeb] px-2.5 py-1 font-sans text-xs font-semibold text-[#876103]">{s}</span>)}</div>
-          : <span />}
-        {person.instructorId
-          ? <Link href={`/instructors/${person.instructorId}`} className="inline-flex h-10 shrink-0 items-center justify-center gap-2 rounded-[6px] bg-[linear-gradient(20deg,#4f67d8_0%,#3a4fc2_46.8%,#2e3fa8_78%)] px-4 py-2.5 font-sans text-sm font-semibold leading-6 text-white no-underline shadow-[inset_0_1px_0_rgba(255,255,255,0.12),inset_0_-1px_0_rgba(0,0,0,0.18)] transition-all duration-300 hover:brightness-110 hover:shadow-[0px_4px_12px_rgba(79,103,216,0.4)] sm:h-[46px] sm:text-base">{t('viewProfile')}<ChevronRight className="h-5 w-5 transition-transform duration-300 group-hover:translate-x-0.5 sm:h-6 sm:w-6" aria-hidden="true" /></Link>
-          : <span className="font-sans text-sm text-[#a3a3a3]">{t('noPublicProfile')}</span>}
+      <div className="mt-auto flex w-full flex-col gap-3 self-stretch pt-1">
+        <div className="flex w-full justify-end">
+          {person.instructorId
+            ? <Link href={`/instructors/${person.instructorId}`} className="inline-flex h-8 shrink-0 items-center justify-center gap-1 rounded-[6px] bg-[linear-gradient(20deg,#4f67d8_0%,#3a4fc2_46.8%,#2e3fa8_78%)] px-3 font-sans text-xs font-semibold leading-5 text-white no-underline shadow-[inset_0_1px_0_rgba(255,255,255,0.12),inset_0_-1px_0_rgba(0,0,0,0.18)] transition-all duration-300 hover:brightness-110 hover:shadow-[0px_4px_12px_rgba(79,103,216,0.4)]">{t('viewProfile')}<ChevronRight className="h-3.5 w-3.5 transition-transform duration-300 group-hover:translate-x-0.5" aria-hidden="true" /></Link>
+            : <span className="font-sans text-sm text-[#a3a3a3]">{t('noPublicProfile')}</span>}
+        </div>
       </div>
     </div>
   </article>

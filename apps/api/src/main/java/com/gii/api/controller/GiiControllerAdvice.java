@@ -83,11 +83,10 @@ public class GiiControllerAdvice {
     logException("ConstraintViolationException", ex, request);
     List<Map<String, String>> errors =
         ex.getConstraintViolations().stream()
-            .map(
-                violation ->
-                    Map.of(
-                        "field", violation.getPropertyPath().toString(),
-                        "message", violation.getMessage()))
+            .map(violation ->
+                Map.of(
+                    "field", violation.getPropertyPath().toString(),
+                    "message", violation.getMessage()))
             .toList();
 
     ProblemDetail problem =

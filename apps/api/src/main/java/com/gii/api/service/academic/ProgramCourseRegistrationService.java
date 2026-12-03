@@ -129,11 +129,11 @@ public class ProgramCourseRegistrationService {
           HttpStatus.CONFLICT, "You are already enrolled in another cohort of this course");
     }
     var budget = allowance.get(program, selections);
-    int admissionCredits =
+    java.math.BigDecimal admissionCredits =
         com.gii.common.service.payment.ProgramSnapshotService.courseCredits(program, course);
     if (!allowed.mandatory()
         && budget.remaining() != null
-        && admissionCredits > budget.remaining()) {
+        && admissionCredits.compareTo(budget.remaining()) > 0) {
       throw new ResponseStatusException(
           HttpStatus.CONFLICT, "This course exceeds your remaining elective credit allowance");
     }

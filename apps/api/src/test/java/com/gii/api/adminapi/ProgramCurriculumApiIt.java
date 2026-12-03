@@ -311,7 +311,10 @@ class ProgramCurriculumApiIt extends AbstractAdminApiIntegrationTest {
         waiver.id(),
         admin.getId(),
         new com.gii.api.model.request.admin.ReviewWaiverRequest(
-            com.gii.common.enums.WaiverStatus.APPROVED, "Equivalent curriculum verified", 3, null));
+            com.gii.common.enums.WaiverStatus.APPROVED,
+            "Equivalent curriculum verified",
+            BigDecimal.valueOf(3),
+            null));
     assertThat(one.getExpiresAt()).isEqualTo(Instant.parse("2030-01-31T12:00:00Z"));
     assertThat(progress.get(one).complete()).isTrue();
     assertThat(progress.get(two).complete()).isTrue();

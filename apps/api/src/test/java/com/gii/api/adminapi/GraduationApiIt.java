@@ -32,6 +32,7 @@ import com.gii.common.enums.WaiverStatus;
 import com.gii.common.repository.academic.AcademicAchievementRepository;
 import com.gii.common.repository.collection.CollectionEnrollmentRepository;
 import com.gii.common.service.payment.ProgramSnapshotService;
+import java.math.BigDecimal;
 import java.time.Instant;
 import java.util.List;
 import java.util.UUID;
@@ -108,7 +109,8 @@ class GraduationApiIt extends AbstractAdminApiIntegrationTest {
     waivers.review(
         w.id(),
         admin.getId(),
-        new ReviewWaiverRequest(WaiverStatus.APPROVED, "Evidence verified", 3, null));
+        new ReviewWaiverRequest(
+            WaiverStatus.APPROVED, "Evidence verified", BigDecimal.valueOf(3), null));
   }
 
   @Test
@@ -142,11 +144,11 @@ class GraduationApiIt extends AbstractAdminApiIntegrationTest {
     final var elective =
         course("Elective", "graduation-cap-elective", admin, PublishStatus.PUBLISHED);
     final var unrelated = course("Other", "graduation-unrelated", admin, PublishStatus.PUBLISHED);
-    elective.getTemplate().setCredits(2);
+    elective.getTemplate().setCredits(BigDecimal.valueOf(2));
     courseTemplateRepository.saveAndFlush(elective.getTemplate());
     final var p = program(admin, "graduation-cap-program", 5, 2, core, elective);
     join(learner, p);
-    elective.getTemplate().setCredits(3);
+    elective.getTemplate().setCredits(BigDecimal.valueOf(3));
     courseTemplateRepository.saveAndFlush(elective.getTemplate());
     award(learner, core);
     award(learner, elective);

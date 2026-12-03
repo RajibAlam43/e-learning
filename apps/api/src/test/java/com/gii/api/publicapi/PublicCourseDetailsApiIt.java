@@ -172,8 +172,7 @@ class PublicCourseDetailsApiIt extends AbstractPublicApiIntegrationTest {
         .andExpect(jsonPath("$.sections[0].items[2].liveClass.title").value("Live workshop"))
         .andExpect(jsonPath("$.sections[0].items[2].liveClass.scheduled").value(true))
         .andExpect(
-            jsonPath("$.sections[0].items[2].liveClass.startsAt")
-                .value(liveStartsAt.toString()))
+            jsonPath("$.sections[0].items[2].liveClass.startsAt").value(liveStartsAt.toString()))
         .andExpect(jsonPath("$.sections[0].items[2].liveClass.providerMeetingId").doesNotExist())
         .andExpect(jsonPath("$.sections[0].items[2].liveClass.hostStartUrl").doesNotExist())
         .andExpect(jsonPath("$.sections[0].items[2].liveClass.participantJoinUrl").doesNotExist())

@@ -41,19 +41,17 @@ public class OrderStatusService {
     int enrolledCount =
         (int)
             orderItemRepository.findByOrderId(order.getId()).stream()
-                .filter(
-                    item -> {
-                      if (item.getItemType() == OrderItemType.COURSE) {
-                        return enrollmentRepository.existsByUserIdAndCourseIdAndStatus(
-                            userId, item.getCourse().getId(), EnrollmentStatus.ACTIVE);
-                      }
-                      if (item.getItemType() == OrderItemType.COLLECTION) {
-                        return collectionEnrollmentRepository
-                            .existsByUserIdAndCollectionIdAndStatus(
-                                userId, item.getCollection().getId(), EnrollmentStatus.ACTIVE);
-                      }
-                      return false;
-                    })
+                .filter(item -> {
+                  if (item.getItemType() == OrderItemType.COURSE) {
+                    return enrollmentRepository.existsByUserIdAndCourseIdAndStatus(
+                        userId, item.getCourse().getId(), EnrollmentStatus.ACTIVE);
+                  }
+                  if (item.getItemType() == OrderItemType.COLLECTION) {
+                    return collectionEnrollmentRepository.existsByUserIdAndCollectionIdAndStatus(
+                        userId, item.getCollection().getId(), EnrollmentStatus.ACTIVE);
+                  }
+                  return false;
+                })
                 .count();
     return PaymentStatusResponse.builder()
         .orderId(order.getId())

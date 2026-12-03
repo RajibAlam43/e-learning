@@ -66,10 +66,9 @@ public class LessonAccessService {
     }
     return enrollments.stream()
         .findFirst()
-        .orElseThrow(
-            () ->
-                new ResponseStatusException(
-                    HttpStatus.FORBIDDEN, "You do not have access to this lesson"));
+        .orElseThrow(() ->
+            new ResponseStatusException(
+                HttpStatus.FORBIDDEN, "You do not have access to this lesson"));
   }
 
   public Enrollment requireActiveEnrollment(UUID userId, UUID courseId, Lesson lesson) {
@@ -77,10 +76,9 @@ public class LessonAccessService {
     Enrollment enrollment =
         enrollmentRepository
             .findByUserIdAndCourseIdAndStatus(userId, courseId, EnrollmentStatus.ACTIVE)
-            .orElseThrow(
-                () ->
-                    new ResponseStatusException(
-                        HttpStatus.FORBIDDEN, "You do not have access to this lesson"));
+            .orElseThrow(() ->
+                new ResponseStatusException(
+                    HttpStatus.FORBIDDEN, "You do not have access to this lesson"));
     curriculumAccessService.requireSectionAccess(
         lesson.getSection(), enrollment, Instant.now(), "Lesson");
     return enrollment;

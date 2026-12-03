@@ -206,14 +206,11 @@ public class BkashCheckoutService {
               .header("username", username)
               .header("password", password)
               .bodyValue(payload)
-              .exchangeToMono(
-                  clientResponse ->
-                      clientResponse
-                          .bodyToMono(String.class)
-                          .defaultIfEmpty("")
-                          .map(
-                              body ->
-                                  new RawHttpResponse(clientResponse.statusCode().value(), body)))
+              .exchangeToMono(clientResponse ->
+                  clientResponse
+                      .bodyToMono(String.class)
+                      .defaultIfEmpty("")
+                      .map(body -> new RawHttpResponse(clientResponse.statusCode().value(), body)))
               .block(Duration.ofMillis(timeoutMs));
       require(response != null, HttpStatus.BAD_REQUEST, "bKash token fetch failed");
       require(is2xx(response.statusCode()), HttpStatus.BAD_REQUEST, "bKash token fetch failed");
@@ -275,12 +272,11 @@ public class BkashCheckoutService {
         payload == null
             ? request
             : request.contentType(MediaType.APPLICATION_JSON).bodyValue(payload);
-    return spec.exchangeToMono(
-            clientResponse ->
-                clientResponse
-                    .bodyToMono(String.class)
-                    .defaultIfEmpty("")
-                    .map(body -> new RawHttpResponse(clientResponse.statusCode().value(), body)))
+    return spec.exchangeToMono(clientResponse ->
+            clientResponse
+                .bodyToMono(String.class)
+                .defaultIfEmpty("")
+                .map(body -> new RawHttpResponse(clientResponse.statusCode().value(), body)))
         .block(Duration.ofMillis(timeoutMs));
   }
 

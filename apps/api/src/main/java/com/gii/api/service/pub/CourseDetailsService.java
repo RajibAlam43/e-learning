@@ -14,6 +14,7 @@ import com.gii.api.model.response.academic.SemesterResponse;
 import com.gii.api.model.response.lesson.LessonResourceSummaryResponse;
 import com.gii.api.service.localization.LocalizedContentService;
 import com.gii.api.service.storage.AssetUrlService;
+import com.gii.common.entity.academic.CoursePrerequisite;
 import com.gii.common.entity.course.Category;
 import com.gii.common.entity.course.Course;
 import com.gii.common.entity.course.CourseSection;
@@ -30,6 +31,7 @@ import com.gii.common.enums.MediaProvider;
 import com.gii.common.enums.PublishStatus;
 import com.gii.common.enums.ReviewStatus;
 import com.gii.common.enums.SectionItemType;
+import com.gii.common.repository.academic.CoursePrerequisiteRepository;
 import com.gii.common.repository.collection.CollectionCourseRepository;
 import com.gii.common.repository.course.CourseCategoryRepository;
 import com.gii.common.repository.course.CourseInstructorRepository;
@@ -75,6 +77,8 @@ public class CourseDetailsService {
   private final LiveClassSlotRepository liveClassSlotRepository;
   private final LiveClassRepository liveClassRepository;
   private final CollectionCourseRepository collectionCourseRepository;
+  private final CoursePrerequisiteRepository coursePrerequisiteRepository;
+  private final com.gii.common.service.payment.CourseEnrollmentPolicyService enrollmentPolicy;
 
   public CourseDetailsResponse execute(String slug) {
     Course course =
@@ -198,6 +202,8 @@ public class CourseDetailsService {
             localizedContentService.list(course.getRequirements(), course.getRequirementsEn()))
         .prerequisites(
             localizedContentService.list(course.getPrerequisites(), course.getPrerequisitesEn()))
+        .prerequisiteCourses(getPrerequisiteCourses(course.getTemplate().getId()))
+        .enrollable(enrollmentPolicy.isEnrollable(course, java.time.Instant.now()))
         .studyMode(course.getStudyMode())
         .credits(course.getCredits())
         .semester(course.getSemester() == null ? null : SemesterResponse.from(course.getSemester()))
@@ -220,6 +226,28 @@ public class CourseDetailsService {
         .totalReviews(totalReviews)
         .sections(sectionResponses)
         .build();
+  }
+
+  private List<CourseProgramRef> getPrerequisiteCourses(UUID templateId) {
+    List<CoursePrerequisite> links =
+        coursePrerequisiteRepository.findByCourseTemplateId(templateId);
+    if (links.isEmpty()) {
+      return List.of();
+    }
+    return links.stream()
+        .map(link ->
+            courseRepository.findByTemplateId(link.getPrerequisiteTemplateId()).stream()
+                .filter(c -> c.getStatus() == PublishStatus.PUBLISHED)
+                .findFirst()
+                .map(c ->
+                    CourseProgramRef.builder()
+                        .id(c.getId())
+                        .title(localizedContentService.text(c.getTitle(), c.getTitleEn()))
+                        .slug(c.getSlug())
+                        .build())
+                .orElse(null))
+        .filter(java.util.Objects::nonNull)
+        .toList();
   }
 
   private List<CourseProgramRef> getPrograms(UUID courseId) {

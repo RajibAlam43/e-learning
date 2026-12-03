@@ -72,15 +72,14 @@ public class MuxWebhookService {
         .findByUploadId(uploadId)
         .filter(upload -> passthroughMatches(upload, data))
         .filter(upload -> upload.getAssetId() == null || assetId.equals(upload.getAssetId()))
-        .ifPresent(
-            upload -> {
-              upload.setAssetId(assetId);
-              if (upload.getStatus() == MuxUploadStatus.WAITING
-                  || upload.getStatus() == MuxUploadStatus.PROCESSING) {
-                upload.setStatus(MuxUploadStatus.PROCESSING);
-                upload.setErrorMessage(null);
-              }
-            });
+        .ifPresent(upload -> {
+          upload.setAssetId(assetId);
+          if (upload.getStatus() == MuxUploadStatus.WAITING
+              || upload.getStatus() == MuxUploadStatus.PROCESSING) {
+            upload.setStatus(MuxUploadStatus.PROCESSING);
+            upload.setErrorMessage(null);
+          }
+        });
   }
 
   private void handleAssetReady(JsonNode data) {
@@ -106,12 +105,11 @@ public class MuxWebhookService {
     MediaAsset mediaAsset =
         mediaAssetRepository
             .findByLessonId(upload.getLesson().getId())
-            .orElseGet(
-                () ->
-                    MediaAsset.builder()
-                        .lesson(upload.getLesson())
-                        .title(upload.getLesson().getTitle())
-                        .build());
+            .orElseGet(() ->
+                MediaAsset.builder()
+                    .lesson(upload.getLesson())
+                    .title(upload.getLesson().getTitle())
+                    .build());
     mediaAsset.setProvider(MediaProvider.MUX);
     mediaAsset.setAssetType(MediaAssetType.VIDEO);
     mediaAsset.setProviderAssetId(assetId);
@@ -143,18 +141,16 @@ public class MuxWebhookService {
   private void handleAssetFailed(JsonNode data) {
     findUploadForAssetEvent(data)
         .filter(upload -> passthroughMatches(upload, data))
-        .ifPresent(
-            upload -> {
-              markFailed(upload, data);
-              mediaAssetRepository
-                  .findByLessonId(upload.getLesson().getId())
-                  .filter(
-                      asset ->
-                          asset.getProvider() == MediaProvider.MUX
-                              && upload.getAssetId() != null
-                              && upload.getAssetId().equals(asset.getProviderAssetId()))
-                  .ifPresent(asset -> asset.setStatus(MediaStatus.FAILED));
-            });
+        .ifPresent(upload -> {
+          markFailed(upload, data);
+          mediaAssetRepository
+              .findByLessonId(upload.getLesson().getId())
+              .filter(asset ->
+                  asset.getProvider() == MediaProvider.MUX
+                      && upload.getAssetId() != null
+                      && upload.getAssetId().equals(asset.getProviderAssetId()))
+              .ifPresent(asset -> asset.setStatus(MediaStatus.FAILED));
+        });
   }
 
   private Optional<MuxVideoUpload> findUploadForAssetEvent(JsonNode data) {

@@ -50,5 +50,5 @@ public record CreateCourseRequest(
     Instant endsAt,
     @Positive Integer capacity,
     @Positive Integer accessDurationDays,
-    @Positive Integer credits,
+    @Positive BigDecimal credits,
     UUID semesterId) {}

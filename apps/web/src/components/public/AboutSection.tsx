@@ -12,7 +12,7 @@ export async function AboutSection() {
   const ctaText = t('cta')
   const ctaLink = '/about'
   const logoImage = '/images/gii-logo.png'
-  const videoThumbnail = '/images/about-video-placeholder.png'
+  const aboutImage = '/images/about-section-photo.png'
 
   return (
     <section className="content-auto-section bg-[var(--color-neutral-100)] py-20 max-md:py-12 max-sm:py-8">
@@ -30,24 +30,12 @@ export async function AboutSection() {
           </div>
           <div className="relative h-[329px] w-full overflow-hidden rounded-md shadow-[0px_25px_60px_-15px_rgba(16,24,40,0.2)]">
             <Image
-              src={videoThumbnail}
-              alt="Watch our video"
+              src={aboutImage}
+              alt="Global Islamic Institute instructor"
               fill
               className="object-cover"
               sizes="(max-width: 768px) 100vw, 50vw"
             />
-            <button
-              type="button"
-              aria-label="Play video"
-              className="absolute left-1/2 top-1/2 flex h-16 w-16 -translate-x-1/2 -translate-y-1/2 items-center justify-center cursor-pointer transition-all duration-200 hover:scale-110"
-            >
-              <svg xmlns="http://www.w3.org/2000/svg" width={64} height={64} viewBox="0 0 24 24">
-                <g fill="none" stroke="#fff" strokeWidth="1">
-                  <path fill="#fff" strokeLinecap="round" strokeLinejoin="round" d="m14 12l-3.5 2v-4z" />
-                  <path d="M2 12.708v-1.416c0-2.895 0-4.343.905-5.274c.906-.932 2.332-.972 5.183-1.053C9.438 4.927 10.818 4.9 12 4.9s2.561.027 3.912.065c2.851.081 4.277.121 5.182 1.053S22 8.398 22 11.292v1.415c0 2.896 0 4.343-.905 5.275c-.906.931-2.331.972-5.183 1.052c-1.35.039-2.73.066-3.912.066s-2.561-.027-3.912-.066c-2.851-.08-4.277-.12-5.183-1.052S2 15.602 2 12.708Z" />
-                </g>
-              </svg>
-            </button>
           </div>
         </div>
 

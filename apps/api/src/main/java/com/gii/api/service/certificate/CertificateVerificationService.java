@@ -45,12 +45,11 @@ public class CertificateVerificationService {
             courseInstructorRepository.findByCourseId(certificate.getCourse().getId()).stream()
                 .filter(ci -> ci.getRole() == InstructorRole.PRIMARY)
                 .findFirst()
-                .or(
-                    () ->
-                        courseInstructorRepository
-                            .findByCourseId(certificate.getCourse().getId())
-                            .stream()
-                            .findFirst())
+                .or(() ->
+                    courseInstructorRepository
+                        .findByCourseId(certificate.getCourse().getId())
+                        .stream()
+                        .findFirst())
                 .map(CourseInstructor::getInstructor)
                 .map(instructor -> instructor.getFullName())
                 .orElse("Instructor");

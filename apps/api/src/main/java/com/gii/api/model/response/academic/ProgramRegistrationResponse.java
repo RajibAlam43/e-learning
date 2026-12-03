@@ -1,6 +1,7 @@
 package com.gii.api.model.response.academic;
 
 import com.gii.common.enums.ProgramRegistrationStatus;
+import java.math.BigDecimal;
 import java.time.Instant;
 import java.util.UUID;
 
@@ -12,7 +13,7 @@ public record ProgramRegistrationResponse(
     UUID courseId,
     String courseTitle,
     String cohortName,
-    int credits,
+    BigDecimal credits,
     boolean mandatory,
     ProgramRegistrationStatus status,
     Instant registeredAt,

@@ -65,13 +65,12 @@ class CourseReviewSubmissionServiceTest {
         .thenReturn(Optional.of(enrollment));
     when(courseReviewRepository.existsByCourseIdAndUserId(courseId, userId)).thenReturn(false);
     when(courseReviewRepository.saveAndFlush(any(CourseReview.class)))
-        .thenAnswer(
-            invocation -> {
-              CourseReview review = invocation.getArgument(0);
-              review.setId(UUID.randomUUID());
-              review.setCreatedAt(Instant.now());
-              return review;
-            });
+        .thenAnswer(invocation -> {
+          CourseReview review = invocation.getArgument(0);
+          review.setId(UUID.randomUUID());
+          review.setCreatedAt(Instant.now());
+          return review;
+        });
 
     var response =
         service.execute(
@@ -101,10 +100,8 @@ class CourseReviewSubmissionServiceTest {
         .thenReturn(Optional.of(enrollment));
     when(courseReviewRepository.existsByCourseIdAndUserId(courseId, userId)).thenReturn(true);
 
-    assertThatThrownBy(
-            () ->
-                service.execute(
-                    courseId, new CreateCourseReviewRequest(4, "Helpful"), authentication))
+    assertThatThrownBy(() ->
+            service.execute(courseId, new CreateCourseReviewRequest(4, "Helpful"), authentication))
         .isInstanceOf(ResponseStatusException.class)
         .hasMessageContaining("409 CONFLICT");
   }

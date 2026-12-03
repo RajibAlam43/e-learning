@@ -39,6 +39,7 @@ public class SecurityConfig {
   @Bean
   SecurityFilterChain securityFilterChainLocal(HttpSecurity http) {
     http.csrf(AbstractHttpConfigurer::disable)
+        .cors(Customizer.withDefaults())
         .authorizeHttpRequests(auth -> auth.anyRequest().permitAll());
 
     return http.build();

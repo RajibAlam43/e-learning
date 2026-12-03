@@ -124,7 +124,8 @@ public class LessonContentService {
         .build();
   }
 
-  private LessonResourceResponse toResourceResponse(com.gii.common.entity.course.LessonResource resource) {
+  private LessonResourceResponse toResourceResponse(
+      com.gii.common.entity.course.LessonResource resource) {
     String title = localizedContentService.text(resource.getTitle(), resource.getTitleEn());
     String viewUrl =
         r2PresignedUrlService

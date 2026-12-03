@@ -3,6 +3,7 @@ package com.gii.api.model.response.academic;
 import com.gii.common.dto.academic.ProgramSnapshot;
 import com.gii.common.enums.CollectionType;
 import com.gii.common.enums.EnrollmentStatus;
+import java.math.BigDecimal;
 import java.time.Instant;
 import java.util.List;
 import java.util.UUID;
@@ -22,7 +23,7 @@ public record ProgramGraduationResponse(
     ProgramSnapshot requirements,
     ProgramCreditProgressResponse creditProgress,
     List<ProgramCreditCourseResponse> courses,
-    long creditsRemaining,
+    BigDecimal creditsRemaining,
     UUID certificateId,
     String certificateCode,
     boolean certificateRevoked) {

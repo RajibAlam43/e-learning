@@ -29,14 +29,13 @@ public class StudentLearningStreakService {
     return studentLearningStreakRepository
         .findById(userId)
         .map(streak -> toResponse(streak, today))
-        .orElseGet(
-            () ->
-                StudentLearningStreakResponse.builder()
-                    .currentStreak(0)
-                    .maxStreak(0)
-                    .lastActivityDate(null)
-                    .lastActivityAt(null)
-                    .build());
+        .orElseGet(() ->
+            StudentLearningStreakResponse.builder()
+                .currentStreak(0)
+                .maxStreak(0)
+                .lastActivityDate(null)
+                .lastActivityAt(null)
+                .build());
   }
 
   private StudentLearningStreakResponse toResponse(StudentLearningStreak streak, LocalDate today) {

@@ -13,37 +13,48 @@ import {
   Users,
   ChevronRight,
   ChevronLeft,
+  Award,
 } from 'lucide-react'
+import type { CourseSummary } from '@/types'
+import { stripProgramTypeSuffix } from '@/lib/utils'
 
 const AUTOPLAY_INTERVAL = 4000
 
 function CarouselCard({
   image,
-  badge,
+  studyMode,
   rating,
   reviewCount,
   title,
   duration,
   videos,
   liveClasses,
+  credits,
+  programs,
   price,
   buttonStyle,
   href,
   t,
+  tc,
 }: {
   image: string
-  badge: string
+  studyMode: CourseSummary['studyMode']
   rating: number
   reviewCount: number
   title: string
   duration: string
   videos: number
   liveClasses: number
+  credits?: number
+  programs?: CourseSummary['programs']
   price: string
   buttonStyle: 'blue' | 'gold'
   href: string
   t: ReturnType<typeof useTranslations>
+  tc: ReturnType<typeof useTranslations>
 }) {
+  const tBadge = useTranslations('courses.badge')
+  const isCohortBased = studyMode !== 'SELF_PACED'
   return (
     <article
       className="shrink-0 w-full snap-center overflow-hidden rounded-lg bg-white transition-all duration-300 hover:scale-[1.02] hover:shadow-lg md:w-[400px]"
@@ -56,11 +67,24 @@ function CarouselCard({
           className="object-cover"
           sizes="400px"
         />
-        <span className="absolute left-4 top-4 z-10 rounded bg-[#b45309] px-2 py-1 font-sans text-xs font-medium leading-5 text-[var(--color-gold-50)]">
-          {badge}
+        <span className={`absolute left-4 top-4 z-10 rounded px-2 py-1 font-sans text-xs font-medium leading-5 ${isCohortBased ? 'bg-[#b45309] text-[#fffbeb]' : 'bg-[#f4f9ff] text-[#3b82f6]'}`}>
+          {isCohortBased ? tBadge('cohortBased') : tBadge('selfPaced')}
         </span>
       </div>
       <div className="flex flex-col gap-4 p-6">
+        {programs && programs.length > 0 && (
+          <div className="flex min-w-0 flex-wrap gap-1.5">
+            {programs.map((program) => (
+              <Link
+                key={program.id}
+                href={`/programs/${program.slug}`}
+                className="rounded-full bg-[#fffbeb] px-2.5 py-1 font-sans text-xs font-semibold text-[#876103] no-underline transition-colors hover:bg-[#fef3c7]"
+              >
+                {stripProgramTypeSuffix(program.title ?? '')}
+              </Link>
+            ))}
+          </div>
+        )}
         <div className="flex flex-col gap-1">
           <div className="flex items-center gap-1">
             <Star className="h-4 w-4 fill-amber-500 text-amber-500" />
@@ -73,6 +97,12 @@ function CarouselCard({
           </h3>
         </div>
         <div className="flex flex-wrap gap-x-3 gap-y-2 font-sans text-sm leading-[150%] text-[#6b6b68]">
+          {credits != null && (
+            <span className="flex items-center gap-1">
+              <Award className="h-4 w-4" />
+              {tc('credits', { count: credits })}
+            </span>
+          )}
           <span className="flex items-center gap-1">
             <Clock className="h-4 w-4" />
             {duration}
@@ -109,6 +139,7 @@ function CarouselCard({
 
 export function CourseCarouselSection() {
   const t = useTranslations('courseCarousel')
+  const tc = useTranslations('courses.card')
   const { data: coursesData, isLoading, isError, refetch } = useFeaturedCourses(6)
   const sectionPresent = isLoading || isError || (coursesData?.length ?? 0) > 0
   const sectionRef = useRef<HTMLElement>(null)
@@ -286,17 +317,20 @@ export function CourseCarouselSection() {
                 <CarouselCard
                   key={course.id ?? idx}
                   image={course.thumbnailUrl ?? '/images/manuscript-7.png'}
-                  badge={course.level ?? 'POPULAR'}
+                  studyMode={course.studyMode}
                   rating={0}
                   reviewCount={0}
                   title={course.title ?? ''}
                   duration="—"
                   videos={0}
                   liveClasses={0}
+                  credits={course.credits ?? undefined}
+                  programs={course.programs}
                   price={isFree ? 'Free' : `${course.priceBdt?.toLocaleString() ?? 0} BDT`}
                   buttonStyle="gold"
                   href={`/courses/${course.slug ?? course.id}`}
                   t={t}
+                  tc={tc}
                 />
               )
             })}

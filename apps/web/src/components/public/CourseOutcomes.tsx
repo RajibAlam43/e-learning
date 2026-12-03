@@ -5,11 +5,13 @@ import Image from 'next/image'
 
 interface CourseOutcomesProps {
   outcomes?: string[]
+  /** Overrides the default "Course Outcomes" heading (e.g. for reuse on the program detail page). */
+  title?: string
 }
 
 const ICONS = ['/images/book.svg', '/images/speak.svg', '/images/checkmark.svg']
 
-export function CourseOutcomes({ outcomes }: CourseOutcomesProps) {
+export function CourseOutcomes({ outcomes, title }: CourseOutcomesProps) {
   const t = useTranslations('courses.detail')
   const safeOutcomes = outcomes ?? []
   if (safeOutcomes.length === 0) return null
@@ -24,7 +26,7 @@ export function CourseOutcomes({ outcomes }: CourseOutcomesProps) {
           id="course-outcomes-heading"
           className="mt-[-1px] text-[36px] font-normal leading-[44px] tracking-[0px] text-[#1c3873] font-heading whitespace-nowrap max-[450px]:text-[28px] max-[450px]:leading-[34px]"
         >
-          {t('outcomesTitle.title')}
+          {title ?? t('outcomesTitle.title')}
         </h2>
 
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">

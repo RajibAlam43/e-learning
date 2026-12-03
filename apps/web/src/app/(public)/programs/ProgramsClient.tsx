@@ -3,11 +3,12 @@
 import { useState, useEffect, useCallback } from 'react'
 import Image from 'next/image'
 import Link from 'next/link'
-import { ChevronDown, ChevronRight, Layers, Users, GraduationCap } from 'lucide-react'
+import { ChevronDown, ChevronRight, Layers, Users, GraduationCap, SlidersHorizontal, X } from 'lucide-react'
 import { useTranslations } from 'next-intl'
 import { usePublicCollections } from '@/hooks/useCourses'
 import { Pagination } from '@/components/shared/Pagination'
 import { ErrorState } from '@/components/shared/ErrorState'
+import { EmptyState } from '@/components/shared/EmptyState'
 import type { CollectionType } from '@/services/collection.service'
 import type { CollectionSummary } from '@/types'
 
@@ -21,12 +22,7 @@ const SORT_OPTIONS = [
 
 const PROGRAM_TYPES: readonly CollectionType[] = ['PACK', 'TRACK', 'DIPLOMA', 'DEGREE']
 
-interface TypeFilterProps {
-  value: CollectionType | ''
-  onChange: (val: CollectionType | '') => void
-}
-
-function TypeFilter({ value, onChange }: TypeFilterProps) {
+function TypeFilterContent({ value, onChange }: { value: CollectionType | ''; onChange: (val: CollectionType | '') => void }) {
   const t = useTranslations('courses')
   const [open, setOpen] = useState(true)
 
@@ -62,6 +58,60 @@ function TypeFilter({ value, onChange }: TypeFilterProps) {
         </div>
       )}
     </div>
+  )
+}
+
+interface TypeFilterProps {
+  value: CollectionType | ''
+  onChange: (val: CollectionType | '') => void
+  mobileOpen: boolean
+  onMobileClose: () => void
+}
+
+// Mirrors CourseFiltersSidebar's responsive pattern: an inline sidebar on
+// large screens, collapsing to a slide-in drawer + overlay below `lg` so the
+// filter never competes with the card grid for row width on narrow viewports.
+function TypeFilter({ value, onChange, mobileOpen, onMobileClose }: TypeFilterProps) {
+  const t = useTranslations('courses')
+
+  return (
+    <>
+      <aside className="hidden w-[220px] shrink-0 flex-col items-start gap-3 text-base text-[#262626] font-sans lg:flex">
+        <TypeFilterContent value={value} onChange={onChange} />
+        {value && (
+          <button type="button" onClick={() => onChange('')} className="self-stretch h-11 flex items-center justify-center gap-2 rounded-lg border border-solid border-[#e5e5e5] bg-white text-sm leading-5 font-medium text-[#667085] cursor-pointer transition-all duration-200 hover:bg-[#f5f5f5] hover:text-[#1c3873] font-sans">
+            <X className="h-4 w-4" />{t('filters.clear')}
+          </button>
+        )}
+      </aside>
+
+      {mobileOpen && (
+        <div className="fixed inset-0 z-50 bg-black/40 transition-opacity duration-300 lg:hidden" onClick={onMobileClose} />
+      )}
+
+      {mobileOpen && (
+        <div
+          id="mobile-program-filters"
+          role="dialog"
+          aria-modal="true"
+          aria-label={t('filters.title')}
+          className="fixed inset-y-0 left-0 z-50 flex w-[280px] flex-col gap-4 overflow-y-auto bg-white p-5 shadow-xl lg:hidden animate-slide-in-left"
+        >
+          <div className="flex items-center justify-between">
+            <span className="font-sans text-base font-semibold text-[#1b1c1a]">{t('filters.title')}</span>
+            <button type="button" onClick={onMobileClose} aria-label={`Close ${t('filters.title')}`} className="cursor-pointer transition-colors hover:text-[#1b1c1a] text-[#5e5f5c]">
+              <X className="h-5 w-5" />
+            </button>
+          </div>
+          <TypeFilterContent value={value} onChange={onChange} />
+          {value && (
+            <button type="button" onClick={() => { onChange(''); onMobileClose() }} className="flex w-full items-center justify-center gap-2 rounded-lg border border-[#e5e5e5] px-4 py-2.5 font-sans text-sm font-medium text-[#5e5f5c] transition-colors hover:bg-[#f5f5f5] cursor-pointer">
+              <X className="h-4 w-4" />{t('filters.clear')}
+            </button>
+          )}
+        </div>
+      )}
+    </>
   )
 }
 
@@ -175,6 +225,7 @@ export default function ProgramsClient() {
   const ITEMS_PER_PAGE = 9
 
   const [typeFilter, setTypeFilter] = useState<CollectionType | ''>('')
+  const [mobileFiltersOpen, setMobileFiltersOpen] = useState(false)
 
   // Filter changes reset pagination so users never land on an empty later page.
   // eslint-disable-next-line react-hooks/set-state-in-effect
@@ -217,18 +268,32 @@ export default function ProgramsClient() {
 
       <main className="w-full -mt-6 pb-12 sm:-mt-8 md:-mt-10 md:pb-20">
         <div className="mx-auto max-w-[1440px] flex flex-row gap-3 px-4 sm:px-5 lg:px-10">
-          <aside className="w-[220px] shrink-0 flex flex-col items-start gap-3 text-base text-[#262626] font-sans max-[750px]:w-full">
-            <TypeFilter value={typeFilter} onChange={setTypeFilter} />
-            {typeFilter && (
-              <button type="button" onClick={() => setTypeFilter('')} className="self-stretch h-11 flex items-center justify-center rounded-lg border border-solid border-[#e5e5e5] bg-white text-sm leading-5 font-medium text-[#667085] cursor-pointer transition-all duration-200 hover:bg-[#f5f5f5] hover:text-[#1c3873] font-sans">{t('filters.clear')}</button>
-            )}
-          </aside>
+          <TypeFilter
+            value={typeFilter}
+            onChange={setTypeFilter}
+            mobileOpen={mobileFiltersOpen}
+            onMobileClose={() => setMobileFiltersOpen(false)}
+          />
 
           <section className="flex min-w-0 flex-1 flex-col gap-3 md:gap-4">
-            <header className="self-stretch shadow-[0px_2px_6px_rgba(16,24,40,0.06)] rounded-lg bg-white flex items-center justify-between py-2 pl-6 pr-2 gap-5 sticky top-0 z-10 max-[700px]:flex-col max-[700px]:items-start max-[700px]:gap-2 max-[700px]:p-4">
-              <span className="text-base leading-6 font-medium text-[#71717a] font-sans">{t('showing', { count: totalElements })}</span>
-              <div className="flex items-center gap-3 text-sm font-sans">
-                <span className="leading-5 text-[#71717a]">{t('sort.label')}</span>
+            <header className="flex w-full items-center justify-between rounded-lg bg-white py-2 pl-4 pr-2 shadow-[0px_2px_6px_rgba(16,24,40,0.06)] sticky top-0 z-10 sm:pl-6">
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => setMobileFiltersOpen(true)}
+                  aria-expanded={mobileFiltersOpen}
+                  aria-controls="mobile-program-filters"
+                  className="flex h-9 items-center justify-center gap-1.5 rounded-lg border border-[#e5e5e5] bg-[#f5f5f5] px-3 font-sans text-sm font-medium text-[#1b1c1a] transition-colors hover:bg-[#e8ebf1] cursor-pointer lg:hidden"
+                >
+                  <SlidersHorizontal className="h-4 w-4" />
+                  <span>{t('filters.title')}</span>
+                </button>
+                <span className="hidden text-base font-medium leading-6 text-[#71717a] sm:inline">
+                  {t('showing', { count: totalElements })}
+                </span>
+              </div>
+              <div className="flex items-center gap-2 sm:gap-3 text-sm font-sans">
+                <span className="hidden leading-5 text-[#71717a] sm:inline">{t('sort.label')}</span>
                 <div className="relative">
                   <button type="button" onClick={(e) => { e.stopPropagation(); setSortOpen(!sortOpen) }} className="flex items-center gap-2 rounded-lg bg-[#f5f5f5] border border-[#e5e5e5] px-[11px] py-2 text-base text-[#1b1c1a] cursor-pointer transition-colors hover:bg-[#e8ebf1]">
                     {sortLabel}
@@ -255,9 +320,7 @@ export default function ProgramsClient() {
                   {isLoading ? Array.from({ length: 6 }).map((_, i) => <ProgramCardSkeleton key={i} />) : programs.map((program) => <ProgramCard key={program.id} program={program} />)}
                 </div>
                 {!isLoading && programs.length === 0 && (
-                  <div className="flex flex-col items-center justify-center gap-4 py-20">
-                    <p className="font-sans text-lg text-[#71717a]">{t('empty')}</p>
-                  </div>
+                  <EmptyState title={t('empty')} />
                 )}
                 {!isLoading && totalPages > 1 && (
                   <div className="flex justify-center pt-6 md:pt-8">

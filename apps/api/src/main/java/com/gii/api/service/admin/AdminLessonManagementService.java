@@ -150,17 +150,17 @@ public class AdminLessonManagementService {
     SectionItem sectionItem =
         sectionItemRepository
             .findByItemTypeAndItemId(SectionItemType.LESSON, saved.getId())
-            .orElseThrow(
-                () ->
-                    new ResponseStatusException(
-                        HttpStatus.INTERNAL_SERVER_ERROR, "Section item missing"));
+            .orElseThrow(() ->
+                new ResponseStatusException(
+                    HttpStatus.INTERNAL_SERVER_ERROR, "Section item missing"));
     if (request.position() != null) {
       sectionItem.setPosition(request.position());
     }
     sectionItemRepository.save(sectionItem);
     if (demotedFromMandatory) {
       lessonRepository.flush();
-      enrollmentCompletionService.refreshCoursesForTemplate(saved.getSection().getTemplate().getId());
+      enrollmentCompletionService.refreshCoursesForTemplate(
+          saved.getSection().getTemplate().getId());
     }
     return toDetail(saved);
   }
@@ -202,7 +202,8 @@ public class AdminLessonManagementService {
                 () -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Lesson not found"));
     lesson.setStatus(PublishStatus.DRAFT);
     lessonRepository.saveAndFlush(lesson);
-    enrollmentCompletionService.refreshCoursesForTemplate(lesson.getSection().getTemplate().getId());
+    enrollmentCompletionService.refreshCoursesForTemplate(
+        lesson.getSection().getTemplate().getId());
   }
 
   private void ensurePositionAvailable(
@@ -212,17 +213,16 @@ public class AdminLessonManagementService {
     }
     sectionItemRepository
         .findBySectionIdAndPosition(sectionId, requestedPosition)
-        .ifPresent(
-            item -> {
-              boolean sameLesson =
-                  item.getItemType() == SectionItemType.LESSON
-                      && currentLessonId != null
-                      && currentLessonId.equals(item.getItemId());
-              if (!sameLesson) {
-                throw new ResponseStatusException(
-                    HttpStatus.BAD_REQUEST, "Position is already used in this section");
-              }
-            });
+        .ifPresent(item -> {
+          boolean sameLesson =
+              item.getItemType() == SectionItemType.LESSON
+                  && currentLessonId != null
+                  && currentLessonId.equals(item.getItemId());
+          if (!sameLesson) {
+            throw new ResponseStatusException(
+                HttpStatus.BAD_REQUEST, "Position is already used in this section");
+          }
+        });
   }
 
   AdminLessonDetailResponse toDetail(Lesson lesson) {
@@ -262,22 +262,21 @@ public class AdminLessonManagementService {
 
     List<AdminLessonResourceResponse> allResources =
         resourceRepository.findByLessonIdOrderByPositionAsc(lesson.getId()).stream()
-            .map(
-                r ->
-                    AdminLessonResourceResponse.builder()
-                        .resourceId(r.getId())
-                        .lessonId(lesson.getId())
-                        .title(r.getTitle())
-                        .titleEn(r.getTitleEn())
-                        .resourceType(r.getResourceType())
-                        .purpose(r.getPurpose())
-                        .mimeType(r.getMimeType())
-                        .fileUrl(r.getFileUrl())
-                        .objectKey(r.getFileObjectKey())
-                        .position(r.getPosition())
-                        .createdAt(r.getCreatedAt())
-                        .updatedAt(r.getUpdatedAt())
-                        .build())
+            .map(r ->
+                AdminLessonResourceResponse.builder()
+                    .resourceId(r.getId())
+                    .lessonId(lesson.getId())
+                    .title(r.getTitle())
+                    .titleEn(r.getTitleEn())
+                    .resourceType(r.getResourceType())
+                    .purpose(r.getPurpose())
+                    .mimeType(r.getMimeType())
+                    .fileUrl(r.getFileUrl())
+                    .objectKey(r.getFileObjectKey())
+                    .position(r.getPosition())
+                    .createdAt(r.getCreatedAt())
+                    .updatedAt(r.getUpdatedAt())
+                    .build())
             .toList();
     AdminLessonResourceResponse primaryResource =
         allResources.stream()
@@ -333,9 +332,7 @@ public class AdminLessonManagementService {
     return sectionItemRepository
         .findByItemTypeAndItemId(SectionItemType.LESSON, lesson.getId())
         .map(SectionItem::getPosition)
-        .orElseThrow(
-            () ->
-                new ResponseStatusException(
-                    HttpStatus.INTERNAL_SERVER_ERROR, "Section item missing"));
+        .orElseThrow(() ->
+            new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR, "Section item missing"));
   }
 }

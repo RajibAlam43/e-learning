@@ -78,10 +78,9 @@ public class AdminAppSettingManagementService {
   private boolean containsSensitiveField(Object value) {
     if (value instanceof java.util.Map<?, ?> map) {
       return map.entrySet().stream()
-          .anyMatch(
-              entry ->
-                  isSensitiveKey(String.valueOf(entry.getKey()))
-                      || containsSensitiveField(entry.getValue()));
+          .anyMatch(entry ->
+              isSensitiveKey(String.valueOf(entry.getKey()))
+                  || containsSensitiveField(entry.getValue()));
     }
     if (value instanceof Iterable<?> values) {
       for (Object item : values) {

@@ -83,6 +83,38 @@ public class CourseEnrollmentPolicyService {
     }
   }
 
+  /**
+   * Non-throwing display check: whether a student could enroll in this course right now (published,
+   * inside its registration/enrollment window, and under capacity). Ignores per-user state (pending
+   * reservations, prerequisites) since it's for showing availability, not validating a specific
+   * checkout.
+   */
+  public boolean isEnrollable(Course course, Instant now) {
+    if (course.getStatus() != PublishStatus.PUBLISHED) {
+      return false;
+    }
+    if (course.getSemester() != null) {
+      if (now.isBefore(course.getSemester().getRegistrationStartsAt())) {
+        return false;
+      }
+      if (!now.isBefore(course.getSemester().getRegistrationEndsAt())) {
+        return false;
+      }
+    }
+    if (course.getEnrollmentStartsAt() != null && now.isBefore(course.getEnrollmentStartsAt())) {
+      return false;
+    }
+    if (course.getEnrollmentEndsAt() != null && !now.isBefore(course.getEnrollmentEndsAt())) {
+      return false;
+    }
+    if (course.getCapacity() == null) {
+      return true;
+    }
+    long occupied =
+        enrollmentRepository.countAvailableSeatsInUse(course.getId(), EnrollmentStatus.ACTIVE, now);
+    return occupied < course.getCapacity();
+  }
+
   public Instant calculateExpiry(Course course, Instant enrolledAt) {
     return course.getAccessDurationDays() == null
         ? null

@@ -87,10 +87,9 @@ public class EnrolledCourseDetailsService {
         enrollmentRepository
             .findByUserIdAndCourseId(userId, courseId)
             .filter(e -> e.getStatus() == EnrollmentStatus.ACTIVE)
-            .orElseThrow(
-                () ->
-                    new ResponseStatusException(
-                        HttpStatus.NOT_FOUND, "Course not found or not enrolled"));
+            .orElseThrow(() ->
+                new ResponseStatusException(
+                    HttpStatus.NOT_FOUND, "Course not found or not enrolled"));
 
     Course course = enrollment.getCourse();
     List<CourseSection> sections =
@@ -147,20 +146,19 @@ public class EnrolledCourseDetailsService {
 
     List<StudentSectionHomeResponse> sectionResponses =
         sections.stream()
-            .map(
-                section ->
-                    toSectionHome(
-                        section,
-                        lessonsBySectionId.getOrDefault(section.getId(), List.of()),
-                        quizzesBySectionId.getOrDefault(section.getId(), List.of()),
-                        itemsBySectionId.getOrDefault(section.getId(), List.of()),
-                        liveClassBySlotId,
-                        liveClassSlotById,
-                        progressByLessonId,
-                        passedQuizIds,
-                        attendedLiveClassIds,
-                        resourcesByLessonId,
-                        enrollment))
+            .map(section ->
+                toSectionHome(
+                    section,
+                    lessonsBySectionId.getOrDefault(section.getId(), List.of()),
+                    quizzesBySectionId.getOrDefault(section.getId(), List.of()),
+                    itemsBySectionId.getOrDefault(section.getId(), List.of()),
+                    liveClassBySlotId,
+                    liveClassSlotById,
+                    progressByLessonId,
+                    passedQuizIds,
+                    attendedLiveClassIds,
+                    resourcesByLessonId,
+                    enrollment))
             .toList();
 
     java.util.Optional<Certificate> cert =
@@ -245,17 +243,16 @@ public class EnrolledCourseDetailsService {
         sectionItems.stream()
             .filter(item -> item.getItemType() == SectionItemType.LIVE_CLASS)
             .map(SectionItem::getItemId)
-            .filter(
-                id -> {
-                  LiveClassSlot slot = liveClassSlotById.get(id);
-                  LiveClass scheduled = liveClassBySlotId.get(id);
-                  return slot != null
-                      && sectionMandatory
-                      && Boolean.TRUE.equals(slot.getIsMandatory())
-                      && (scheduled == null
-                          || (scheduled.getStatus() != LiveClassStatus.CANCELLED
-                              && scheduled.getStatus() != LiveClassStatus.FAILED));
-                })
+            .filter(id -> {
+              LiveClassSlot slot = liveClassSlotById.get(id);
+              LiveClass scheduled = liveClassBySlotId.get(id);
+              return slot != null
+                  && sectionMandatory
+                  && Boolean.TRUE.equals(slot.getIsMandatory())
+                  && (scheduled == null
+                      || (scheduled.getStatus() != LiveClassStatus.CANCELLED
+                          && scheduled.getStatus() != LiveClassStatus.FAILED));
+            })
             .collect(java.util.stream.Collectors.toUnmodifiableSet());
     int totalLiveClasses = completableLiveClassIds.size();
     int completedLiveClasses =
@@ -317,19 +314,18 @@ public class EnrolledCourseDetailsService {
 
     List<StudentQuizHomeResponse> quizResponses =
         quizzes.stream()
-            .map(
-                quiz ->
-                    StudentQuizHomeResponse.builder()
-                        .quizId(quiz.getId())
-                        .quizTitle(localizedContentService.text(quiz.getTitle(), quiz.getTitleEn()))
-                        .position(positionByItemId.get(quiz.getId()))
-                        .isAccessible(sectionAccessible)
-                        .accessReason(sectionAccessible ? "AVAILABLE" : "SECTION_LOCKED")
-                        .passingScorePct(quiz.getPassingScorePct())
-                        .maxAttempts(quiz.getMaxAttempts())
-                        .timeLimitSec(quiz.getTimeLimitSec())
-                        .completed(passedQuizIds.contains(quiz.getId()))
-                        .build())
+            .map(quiz ->
+                StudentQuizHomeResponse.builder()
+                    .quizId(quiz.getId())
+                    .quizTitle(localizedContentService.text(quiz.getTitle(), quiz.getTitleEn()))
+                    .position(positionByItemId.get(quiz.getId()))
+                    .isAccessible(sectionAccessible)
+                    .accessReason(sectionAccessible ? "AVAILABLE" : "SECTION_LOCKED")
+                    .passingScorePct(quiz.getPassingScorePct())
+                    .maxAttempts(quiz.getMaxAttempts())
+                    .timeLimitSec(quiz.getTimeLimitSec())
+                    .completed(passedQuizIds.contains(quiz.getId()))
+                    .build())
             .toList();
     Map<UUID, StudentLessonHomeResponse> lessonResponseById =
         lessonResponses.stream()
@@ -342,15 +338,14 @@ public class EnrolledCourseDetailsService {
                 java.util.stream.Collectors.toMap(StudentQuizHomeResponse::quizId, value -> value));
     List<StudentSectionItemResponse> itemResponses =
         sectionItems.stream()
-            .map(
-                item ->
-                    toSectionItemResponse(
-                        item,
-                        lessonResponseById,
-                        quizResponseById,
-                        liveClassBySlotId,
-                        liveClassSlotById,
-                        attendedLiveClassIds))
+            .map(item ->
+                toSectionItemResponse(
+                    item,
+                    lessonResponseById,
+                    quizResponseById,
+                    liveClassBySlotId,
+                    liveClassSlotById,
+                    attendedLiveClassIds))
             .filter(java.util.Objects::nonNull)
             .toList();
 

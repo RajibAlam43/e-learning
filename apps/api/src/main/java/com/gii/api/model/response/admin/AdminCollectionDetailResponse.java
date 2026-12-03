@@ -1,5 +1,6 @@
 package com.gii.api.model.response.admin;
 
+import com.gii.api.model.response.InstructorSummaryResponse;
 import com.gii.common.enums.CollectionType;
 import com.gii.common.enums.PublishStatus;
 import java.math.BigDecimal;
@@ -23,7 +24,12 @@ public record AdminCollectionDetailResponse(
     String shortDescriptionEn,
     String description,
     String descriptionEn,
+    List<String> outcomes,
+    List<String> outcomesEn,
+    List<String> requirements,
+    List<String> requirementsEn,
     BigDecimal priceBdt,
+    List<InstructorSummaryResponse> featuredInstructors,
     PublishStatus status,
     Instant publishedAt,
     Instant createdAt,

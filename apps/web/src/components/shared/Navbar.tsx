@@ -148,25 +148,12 @@ export function Navbar() {
             ))}
           </nav>
 
-          {/* Right: Language + Cart + Auth */}
-          <div className="hidden md:flex items-center justify-end gap-3 shrink-0">
-            <button
-              type="button"
-              onClick={() => {
-                const next = LOCALE_OPTIONS.find((l) => l.code !== locale) ?? { code: 'en', label: 'En' }
-                switchLocale(next.code)
-              }}
-              className="hidden md:flex items-center gap-[3px] rounded-sm bg-[var(--color-secondary-blue-50)] p-2 font-sans text-base leading-none text-[#1d4ed8] transition-colors duration-200 hover:bg-[var(--color-secondary-blue-50)]/70 hover:text-[var(--color-secondary-blue-600)] cursor-pointer"
-              aria-label="Change language"
-            >
-              <Globe className="h-5 w-5 text-[var(--color-secondary-blue-600)]" />
-              <span>{LOCALE_OPTIONS.find((l) => l.code !== locale)?.label ?? 'En'}</span>
-            </button>
-
+          {/* Right: Cart (always visible) + Language/Auth (desktop only) */}
+          <div className="flex items-center justify-end gap-1 shrink-0 md:gap-3">
             <Link
               href="/cart"
               aria-label={cartCount > 0 ? `Shopping cart, ${cartCount} items` : 'Shopping cart'}
-              className="relative flex h-11 w-11 items-center justify-center rounded-sm transition-colors duration-200 hover:bg-[var(--color-neutral-100)] cursor-pointer"
+              className="relative flex h-11 w-11 items-center justify-center rounded-sm transition-colors duration-200 hover:bg-[var(--color-neutral-100)] cursor-pointer shrink-0"
             >
               <ShoppingCart
                 className="h-5 w-5 text-[var(--color-secondary-blue-600)]"
@@ -179,87 +166,102 @@ export function Navbar() {
               )}
             </Link>
 
-            {!ready ? (
-              <div className="h-9 w-9 rounded-full bg-gray-200 animate-pulse" />
-            ) : isAuthenticated && user ? (
-              <div ref={profileRef} className="relative">
-                <button
-                  type="button"
-                  onClick={() => setProfileOpen(!profileOpen)}
-                  aria-label="Open account menu"
-                  aria-expanded={profileOpen}
-                  aria-controls="account-menu"
-                  className="flex h-9 w-9 items-center justify-center rounded-full bg-[var(--color-secondary-blue-600)] text-sm font-semibold text-white transition-opacity duration-200 hover:opacity-90 cursor-pointer"
-                >
-                  {initials}
-                </button>
+            <div className="hidden md:flex items-center justify-end gap-3 shrink-0">
+              <button
+                type="button"
+                onClick={() => {
+                  const next = LOCALE_OPTIONS.find((l) => l.code !== locale) ?? { code: 'en', label: 'En' }
+                  switchLocale(next.code)
+                }}
+                className="hidden md:flex items-center gap-[3px] rounded-sm bg-[var(--color-secondary-blue-50)] p-2 font-sans text-base leading-none text-[#1d4ed8] transition-colors duration-200 hover:bg-[var(--color-secondary-blue-50)]/70 hover:text-[var(--color-secondary-blue-600)] cursor-pointer"
+                aria-label="Change language"
+              >
+                <Globe className="h-5 w-5 text-[var(--color-secondary-blue-600)]" />
+                <span>{LOCALE_OPTIONS.find((l) => l.code !== locale)?.label ?? 'En'}</span>
+              </button>
 
-                {profileOpen && (
-                  <div id="account-menu" className="absolute right-0 top-full z-50 mt-2 w-64 overflow-hidden rounded-xl border border-[#e5e7eb] bg-white shadow-lg">
-                    {/* User info */}
-                    <div className="border-b border-[#e5e7eb] px-4 py-3">
-                      <p className="m-0 text-sm font-semibold text-[#1b1c1a] truncate">
-                        {user.fullName}
-                      </p>
-                      <p className="m-0 mt-0.5 text-xs text-[#71717a] truncate">
-                        {user.email || user.phone}
-                      </p>
-                    </div>
+              {!ready ? (
+                <div className="h-9 w-9 rounded-full bg-gray-200 animate-pulse" />
+              ) : isAuthenticated && user ? (
+                <div ref={profileRef} className="relative">
+                  <button
+                    type="button"
+                    onClick={() => setProfileOpen(!profileOpen)}
+                    aria-label="Open account menu"
+                    aria-expanded={profileOpen}
+                    aria-controls="account-menu"
+                    className="flex h-9 w-9 items-center justify-center rounded-full bg-[var(--color-secondary-blue-600)] text-sm font-semibold text-white transition-opacity duration-200 hover:opacity-90 cursor-pointer"
+                  >
+                    {initials}
+                  </button>
 
-                    {/* Actions */}
-                    <div className="p-1.5">
-                      <Link
-                        href={ROUTES.student.dashboard}
-                        onClick={() => setProfileOpen(false)}
-                        className="flex items-center gap-3 rounded-lg px-3 py-2 text-sm text-[#5e5f5c] transition-colors duration-150 hover:bg-[#f5f5f5] no-underline"
-                      >
-                        <LayoutDashboard className="h-4 w-4 text-[#71717a]" />
-                        {t('dashboard')}
-                      </Link>
-                      <button
-                        type="button"
-                        onClick={() => logoutMutation.mutate()}
-                        disabled={logoutMutation.isPending}
-                        className="flex w-full items-center gap-3 rounded-lg px-3 py-2 text-sm text-red-600 transition-colors duration-150 hover:bg-red-50 cursor-pointer disabled:opacity-50"
-                      >
-                        <LogOut className="h-4 w-4" />
-                        {t('logout')}
-                      </button>
+                  {profileOpen && (
+                    <div id="account-menu" className="absolute right-0 top-full z-50 mt-2 w-64 overflow-hidden rounded-xl border border-[#e5e7eb] bg-white shadow-lg">
+                      {/* User info */}
+                      <div className="border-b border-[#e5e7eb] px-4 py-3">
+                        <p className="m-0 text-sm font-semibold text-[#1b1c1a] truncate">
+                          {user.fullName}
+                        </p>
+                        <p className="m-0 mt-0.5 text-xs text-[#71717a] truncate">
+                          {user.email || user.phone}
+                        </p>
+                      </div>
+
+                      {/* Actions */}
+                      <div className="p-1.5">
+                        <Link
+                          href={ROUTES.student.dashboard}
+                          onClick={() => setProfileOpen(false)}
+                          className="flex items-center gap-3 rounded-lg px-3 py-2 text-sm text-[#5e5f5c] transition-colors duration-150 hover:bg-[#f5f5f5] no-underline"
+                        >
+                          <LayoutDashboard className="h-4 w-4 text-[#71717a]" />
+                          {t('dashboard')}
+                        </Link>
+                        <button
+                          type="button"
+                          onClick={() => logoutMutation.mutate()}
+                          disabled={logoutMutation.isPending}
+                          className="flex w-full items-center gap-3 rounded-lg px-3 py-2 text-sm text-red-600 transition-colors duration-150 hover:bg-red-50 cursor-pointer disabled:opacity-50"
+                        >
+                          <LogOut className="h-4 w-4" />
+                          {t('logout')}
+                        </button>
+                      </div>
                     </div>
-                  </div>
-                )}
-              </div>
-            ) : (
-              <>
-                <Link
-                  href={ROUTES.login}
-                  className="hidden h-11 items-center justify-center gap-3 rounded-lg px-4 transition-colors duration-200 hover:bg-[var(--color-secondary-blue-50)] md:flex lg:flex"
-                >
-                  <span className="font-sans text-base font-medium leading-6 text-[var(--color-secondary-blue-600)]">
-                    {t('login')}
-                  </span>
-                </Link>
-                <Link
-                  href={ROUTES.signup}
-                  className="btn-gold-gradient flex h-11 items-center justify-center gap-2 overflow-hidden rounded-md px-5 py-2.5 font-sans text-base font-semibold leading-6 text-white transition-all duration-200 hover:opacity-90 hover:scale-[1.02]"
-                >
-                  {t('getStarted')}
-                </Link>
-              </>
-            )}
+                  )}
+                </div>
+              ) : (
+                <>
+                  <Link
+                    href={ROUTES.login}
+                    className="hidden h-11 items-center justify-center gap-3 rounded-lg px-4 transition-colors duration-200 hover:bg-[var(--color-secondary-blue-50)] md:flex lg:flex"
+                  >
+                    <span className="font-sans text-base font-medium leading-6 text-[var(--color-secondary-blue-600)]">
+                      {t('login')}
+                    </span>
+                  </Link>
+                  <Link
+                    href={ROUTES.signup}
+                    className="btn-gold-gradient flex h-11 items-center justify-center gap-2 overflow-hidden rounded-md px-5 py-2.5 font-sans text-base font-semibold leading-6 text-white transition-all duration-200 hover:opacity-90 hover:scale-[1.02]"
+                  >
+                    {t('getStarted')}
+                  </Link>
+                </>
+              )}
+            </div>
+
+            {/* Mobile hamburger */}
+            <button
+              type="button"
+              onClick={() => setMobileOpen(true)}
+              aria-label="Open menu"
+              aria-expanded={mobileOpen}
+              aria-controls="mobile-navigation"
+              className="flex h-11 w-11 items-center justify-center rounded-sm transition-colors duration-200 hover:bg-[var(--color-neutral-100)] xl:hidden"
+            >
+              <Menu className="h-6 w-6 text-[var(--color-text-body-secondary)]" />
+            </button>
           </div>
-
-          {/* Mobile hamburger */}
-          <button
-            type="button"
-            onClick={() => setMobileOpen(true)}
-            aria-label="Open menu"
-            aria-expanded={mobileOpen}
-            aria-controls="mobile-navigation"
-            className="flex h-11 w-11 items-center justify-center rounded-sm transition-colors duration-200 hover:bg-[var(--color-neutral-100)] xl:hidden"
-          >
-            <Menu className="h-6 w-6 text-[var(--color-text-body-secondary)]" />
-          </button>
         </div>
       </header>
 

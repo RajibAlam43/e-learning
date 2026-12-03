@@ -162,7 +162,7 @@
     "courses": "কোর্স",
     "students": "শিক্ষার্থী",
     "scholars": " আলেম",
-    "diplomas": "ডিপ্লোমা"
+    "diplomas": "প্রোগ্রাম"
   },
   "about": {
     "eyebrow": "আমাদের লক্ষ্য",
@@ -190,8 +190,14 @@
     "courseCount": "{count}টি কোর্স",
     "electiveCredits": "সর্বোচ্চ {count} ঐচ্ছিক ক্রেডিট",
     "programFee": "প্রোগ্রাম ফি",
+    "semesterFee": "সেমিস্টার ফি",
     "viewCart": "কার্ট দেখুন",
     "addToCart": "কার্টে যোগ করুন",
+    "enroll": "ভর্তি হন",
+    "paymentMode": {
+      "full": "সম্পূর্ণ",
+      "semester": "সেমিস্টার"
+    },
     "about": "প্রোগ্রাম সম্পর্কে",
     "taughtBy": "শিক্ষক: {names}",
     "curriculum": "পাঠ্যক্রম কাঠামো",
@@ -201,7 +207,31 @@
     "credits": "{count} ক্রেডিট",
     "prerequisite": "পূর্বশর্ত",
     "noPrerequisite": "কোনো পূর্বশর্ত নেই — উন্মুক্ত ভর্তি",
-    "courseDetails": "কোর্সের বিস্তারিত"
+    "courseDetails": "কোর্সের বিস্তারিত",
+    "noCurriculumYet": "এই কোর্সের পাঠ্যক্রম এখনো প্রকাশিত হয়নি।",
+    "highlights": {
+      "degreeType": "ডিগ্রির ধরন",
+      "totalCredits": "মোট ক্রেডিট",
+      "degreeTitle": "ডিগ্রির শিরোনাম",
+      "duration": "{count} মাস",
+      "durationLabel": "মেয়াদ",
+      "paymentLabel": "পেমেন্ট",
+      "paymentFull": "শুধু সম্পূর্ণ",
+      "paymentTermWise": "সম্পূর্ণ / টার্ম অনুযায়ী"
+    },
+    "highlightsTitle": "প্রোগ্রামের বিশেষত্ব",
+    "outcomesTitle": "প্রোগ্রামের ফলাফল",
+    "requirementsTitle": "প্রয়োজনীয়তা",
+    "format": {
+      "title": "প্রোগ্রামের কাঠামো",
+      "item1": "সাপ্তাহিক লাইভ ক্লাস",
+      "item2": "পুনরালোচনার জন্য রেকর্ড করা পাঠ",
+      "item3": "মেন্টর সহায়তা",
+      "item4": "সম্পন্ন করার পর সার্টিফিকেট",
+      "item5": "বিষয়ভিত্তিক মূল্যায়ন ও কুইজ"
+    },
+    "instructorsTitle": "আমাদের অভিজ্ঞ প্রশিক্ষক",
+    "yearsExperience": "{count}+ বছরের অভিজ্ঞতা"
   },
   "programs": {
     "title": "প্রোগ্রামসমূহ",
@@ -461,8 +491,8 @@
       "priceHigh": "মূল্য: বেশি থেকে কম"
     },
     "badge": {
-      "popular": "জনপ্রিয়",
-      "shortCourse": "স্বল্প কোর্স"
+      "selfPaced": "স্ব-গতিতে",
+      "cohortBased": "কোহোর্ট-ভিত্তিক"
     },
     "card": {
       "seeDetails": "বিস্তারিত দেখুন",
@@ -499,6 +529,7 @@
       "backToCourses": "কোর্স",
       "secureYourSeat": "আপনার আসন নিশ্চিত করুন",
       "enrollShort": "ভর্তি হন",
+      "closed": "বন্ধ",
       "includes": {
         "dashboard": "১২ মাসের ড্যাশবোর্ড অ্যাক্সেস",
         "liveFeedback": "লাইভ ফিডব্যাক সেশন",
@@ -511,6 +542,18 @@
       "breadcrumbCourses": "কোর্সসমূহ",
       "requirementsTitle": {
         "title": "কোর্সের প্রয়োজনীয়তা"
+      },
+      "prerequisitesTitle": {
+        "title": "পূর্বশর্তসমূহ"
+      },
+      "studyMode": {
+        "selfPaced": "স্ব-গতিতে",
+        "cohortBased": "কোহোর্ট-ভিত্তিক"
+      },
+      "scheduleInfo": {
+        "semesterLabel": "সেমিস্টার",
+        "datesLabel": "কোর্সের তারিখ",
+        "scheduleLabel": "ক্লাসের সময়সূচি"
       },
       "outcomesTitle": {
         "title": "কোর্সের ফলাফল"
@@ -564,7 +607,7 @@
       },
       "types": {
         "PACK": "প্যাক",
-        "TRACK": "ট্র্যাক",
+        "TRACK": "সার্টিফিকেট",
         "DIPLOMA": "ডিপ্লোমা",
         "DEGREE": "ডিগ্রি"
       },
@@ -1079,7 +1122,7 @@
     "nextProfiles": "পরের প্রোফাইলগুলো",
     "title": "ফ্যাকাল্টি",
     "description": "আমাদের শিক্ষক, কর্মী এবং পরিচালনা ও উপদেষ্টা পর্ষদের সঙ্গে পরিচিত হোন।",
-    "viewProfile": "শিক্ষকের প্রোফাইল দেখুন",
+    "viewProfile": "প্রোফাইল দেখুন",
     "viewAll": "আমাদের ফ্যাকাল্টি দেখুন",
     "featuredTitle": "আমাদের আলেম ও নেতৃবৃন্দ",
     "groups": "ফ্যাকাল্টি বিভাগ",

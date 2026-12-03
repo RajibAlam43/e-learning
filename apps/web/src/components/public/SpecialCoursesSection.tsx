@@ -5,39 +5,49 @@ import Link from 'next/link'
 import { useTranslations } from 'next-intl'
 import { useCourses } from '@/hooks/useCourses'
 import { Skeleton } from '@/components/ui/skeleton'
-import { Star, Clock, MonitorPlay, Users, ChevronRight } from 'lucide-react'
+import { Star, Clock, MonitorPlay, Users, ChevronRight, Award } from 'lucide-react'
+import type { CourseSummary } from '@/types'
+import { stripProgramTypeSuffix } from '@/lib/utils'
 
 interface CourseCardProps {
   image: string
-  badge: string
+  studyMode: CourseSummary['studyMode']
   rating: number
   reviewCount: number
   title: string
   duration: string
   videos: number
   liveClasses: number
+  credits?: number
+  programs?: CourseSummary['programs']
   price: string
   viewDetailsLabel: string
   videosLabel: string
   liveClassLabel: string
+  creditsLabel: (count: number) => string
   href: string
 }
 
 function CourseCard({
   image,
-  badge,
+  studyMode,
   rating,
   reviewCount,
   title,
   duration,
   videos,
   liveClasses,
+  credits,
+  programs,
   price,
   viewDetailsLabel,
   videosLabel,
   liveClassLabel,
+  creditsLabel,
   href,
 }: CourseCardProps) {
+  const tBadge = useTranslations('courses.badge')
+  const isCohortBased = studyMode !== 'SELF_PACED'
   return (
     <article className="flex flex-1 flex-col overflow-hidden rounded-lg bg-white transition-all duration-300 hover:scale-[1.02] hover:shadow-lg">
       <div className="relative h-[274px] shrink-0 overflow-hidden">
@@ -48,11 +58,24 @@ function CourseCard({
           className="rounded-md object-cover"
           sizes="(max-width: 768px) 100vw, 33vw"
         />
-        <span className="absolute left-4 top-4 z-10 rounded bg-[#b45309] px-2 py-1 font-sans text-xs font-medium leading-5 text-[var(--color-gold-50)]">
-          {badge}
+        <span className={`absolute left-4 top-4 z-10 rounded px-2 py-1 font-sans text-xs font-medium leading-5 ${isCohortBased ? 'bg-[#b45309] text-[#fffbeb]' : 'bg-[#f4f9ff] text-[#3b82f6]'}`}>
+          {isCohortBased ? tBadge('cohortBased') : tBadge('selfPaced')}
         </span>
       </div>
       <div className="flex flex-col gap-4 p-6">
+        {programs && programs.length > 0 && (
+          <div className="flex min-w-0 flex-wrap gap-1.5">
+            {programs.map((program) => (
+              <Link
+                key={program.id}
+                href={`/programs/${program.slug}`}
+                className="rounded-full bg-[#fffbeb] px-2.5 py-1 font-sans text-xs font-semibold text-[#876103] no-underline transition-colors hover:bg-[#fef3c7]"
+              >
+                {stripProgramTypeSuffix(program.title ?? '')}
+              </Link>
+            ))}
+          </div>
+        )}
         <div className="flex flex-col gap-1">
           <div className="flex items-center gap-1">
             <Star className="h-4 w-4 fill-amber-500 text-amber-500" />
@@ -65,6 +88,12 @@ function CourseCard({
           </h3>
         </div>
         <div className="flex flex-wrap gap-x-3 gap-y-2 font-sans text-sm leading-[150%] text-[#6b6b68]">
+          {credits != null && (
+            <span className="flex items-center gap-1">
+              <Award className="h-4 w-4" />
+              {creditsLabel(credits)}
+            </span>
+          )}
           <span className="flex items-center gap-1">
             <Clock className="h-4 w-4" />
             {duration}
@@ -97,6 +126,7 @@ function CourseCard({
 
 export function SpecialCoursesSection() {
   const t = useTranslations('specialCourses')
+  const tc = useTranslations('courses.card')
   const { data, isLoading, isError, refetch } = useCourses({ page: 0, size: 3 })
   const apiCourses = data?.content ?? []
   if (!isLoading && !isError && apiCourses.length === 0) return null
@@ -138,17 +168,20 @@ export function SpecialCoursesSection() {
                 <CourseCard
                   key={course.id ?? idx}
                   image={course.thumbnailUrl ?? '/images/special-course-1.png'}
-                  badge={course.level ?? t('popular')}
+                  studyMode={course.studyMode}
                   rating={course.averageRating ?? 0}
                   reviewCount={Number(course.totalReviews ?? 0)}
                   duration="—"
                   videos={0}
                   liveClasses={0}
+                  credits={course.credits ?? undefined}
+                  programs={course.programs}
                   price={isFree ? 'Free' : `${course.priceBdt?.toLocaleString() ?? 0} BDT`}
                   title={course.title ?? ''}
                   viewDetailsLabel={t('viewDetails')}
                   videosLabel={t('videos')}
                   liveClassLabel={t('liveClass')}
+                  creditsLabel={(count) => tc('credits', { count })}
                   href={`/courses/${course.slug ?? course.id}`}
                 />
               )

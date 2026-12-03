@@ -28,6 +28,6 @@ public record CourseSummaryResponse(
     List<String> instructorNames,
     Double averageRating,
     Long totalReviews,
-    Integer credits,
+    BigDecimal credits,
     SemesterResponse semester,
     List<CourseProgramRef> programs) {}

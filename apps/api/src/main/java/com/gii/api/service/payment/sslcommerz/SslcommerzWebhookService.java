@@ -64,10 +64,9 @@ public class SslcommerzWebhookService {
             ? Optional.empty()
             : paymentAttemptRepository
                 .findOrderByProviderAndProviderTxnId(OrderProvider.SSLCOMMERZ, txnId)
-                .or(
-                    () ->
-                        orderRepository.findByProviderAndProviderTxnId(
-                            OrderProvider.SSLCOMMERZ, txnId));
+                .or(() ->
+                    orderRepository.findByProviderAndProviderTxnId(
+                        OrderProvider.SSLCOMMERZ, txnId));
 
     PaymentEventStatus status = PaymentEventStatus.RECEIVED;
     if (orderOpt.isPresent()) {

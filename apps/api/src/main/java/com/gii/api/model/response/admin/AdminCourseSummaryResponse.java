@@ -23,5 +23,5 @@ public record AdminCourseSummaryResponse(
     Instant publishedAt,
     Instant createdAt,
     UUID courseTemplateId,
-    Integer credits,
+    BigDecimal credits,
     UUID semesterId) {}

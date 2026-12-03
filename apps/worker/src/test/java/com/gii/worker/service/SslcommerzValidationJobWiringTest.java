@@ -31,12 +31,11 @@ class SslcommerzValidationJobWiringTest {
 
   @Test
   void contextShouldWireSslcommerzValidationJobServiceWithJacksonObjectMapper() {
-    contextRunner.run(
-        context -> {
-          assertThat(context).hasNotFailed();
-          assertThat(context).hasSingleBean(ObjectMapper.class);
-          assertThat(context).hasSingleBean(SslcommerzValidationJobService.class);
-        });
+    contextRunner.run(context -> {
+      assertThat(context).hasNotFailed();
+      assertThat(context).hasSingleBean(ObjectMapper.class);
+      assertThat(context).hasSingleBean(SslcommerzValidationJobService.class);
+    });
   }
 
   @Configuration

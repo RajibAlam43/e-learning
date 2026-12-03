@@ -37,22 +37,20 @@ public class StudentOrdersService {
     List<OrderItem> items = orderItemRepository.findByOrderId(order.getId());
     List<OrderItemSummaryResponse> itemResponses =
         items.stream()
-            .map(
-                item -> {
-                  BigDecimal finalAmount = item.getPriceBdt().subtract(item.getDiscountBdt());
-                  return OrderItemSummaryResponse.builder()
-                      .itemType(item.getItemType())
-                      .courseId(item.getCourse() != null ? item.getCourse().getId() : null)
-                      .collectionId(
-                          item.getCollection() != null ? item.getCollection().getId() : null)
-                      .courseName(
-                          localizedContentService.text(
-                              item.getTitleSnapshot(), item.getTitleSnapshotEn()))
-                      .priceBdt(item.getPriceBdt())
-                      .discountBdt(item.getDiscountBdt())
-                      .finalAmount(finalAmount)
-                      .build();
-                })
+            .map(item -> {
+              BigDecimal finalAmount = item.getPriceBdt().subtract(item.getDiscountBdt());
+              return OrderItemSummaryResponse.builder()
+                  .itemType(item.getItemType())
+                  .courseId(item.getCourse() != null ? item.getCourse().getId() : null)
+                  .collectionId(item.getCollection() != null ? item.getCollection().getId() : null)
+                  .courseName(
+                      localizedContentService.text(
+                          item.getTitleSnapshot(), item.getTitleSnapshotEn()))
+                  .priceBdt(item.getPriceBdt())
+                  .discountBdt(item.getDiscountBdt())
+                  .finalAmount(finalAmount)
+                  .build();
+            })
             .toList();
 
     return StudentOrderSummaryResponse.builder()

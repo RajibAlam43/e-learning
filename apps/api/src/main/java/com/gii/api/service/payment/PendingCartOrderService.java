@@ -150,7 +150,10 @@ public class PendingCartOrderService {
         if (program.isCreditBased()
             && row.getCourse().getTemplate().getId().equals(course.getTemplate().getId())
             && (!Boolean.FALSE.equals(row.getIsMandatory())
-                || course.getCredits() <= program.getElectiveCreditLimit())) {
+                || course
+                        .getCredits()
+                        .compareTo(BigDecimal.valueOf(program.getElectiveCreditLimit()))
+                    <= 0)) {
           throw new ResponseStatusException(
               HttpStatus.CONFLICT,
               "This course can be registered through the selected program; "
@@ -208,8 +211,9 @@ public class PendingCartOrderService {
               && (item.mandatory()
                   || budget.remaining() == null
                   || com.gii.common.service.payment.ProgramSnapshotService.courseCredits(
-                          entitlement, course)
-                      <= budget.remaining())) {
+                              entitlement, course)
+                          .compareTo(budget.remaining())
+                      <= 0)) {
             throw new ResponseStatusException(
                 HttpStatus.CONFLICT,
                 "Open My Programs to register for this course using your program access");

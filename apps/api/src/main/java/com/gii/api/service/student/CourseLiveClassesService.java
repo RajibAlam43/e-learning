@@ -59,9 +59,8 @@ public class CourseLiveClassesService {
             .collect(Collectors.toMap(r -> r.getLiveClass().getId(), r -> r));
 
     return liveClasses.stream()
-        .map(
-            liveClass ->
-                liveClassesMapper.toSummary(liveClass, registrantByClassId.get(liveClass.getId())))
+        .map(liveClass ->
+            liveClassesMapper.toSummary(liveClass, registrantByClassId.get(liveClass.getId())))
         .toList();
   }
 }

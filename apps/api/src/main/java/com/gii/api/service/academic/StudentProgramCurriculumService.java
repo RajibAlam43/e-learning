@@ -65,7 +65,7 @@ public class StudentProgramCurriculumService {
         courseEnrollments.findByUserIdAndStatus(userId, EnrollmentStatus.ACTIVE).stream()
             .filter(c -> c.getExpiresAt() == null || c.getExpiresAt().isAfter(now))
             .toList();
-    var awards = new HashMap<UUID, Integer>();
+    var awards = new HashMap<UUID, java.math.BigDecimal>();
     achievements
         .findByUserIdOrderByAchievedAtDesc(userId)
         .forEach(a -> awards.put(a.getCourseTemplateId(), a.getCredits()));
@@ -74,7 +74,7 @@ public class StudentProgramCurriculumService {
             .map(c -> {
               var representative = c.course();
               UUID template = representative.getTemplate().getId();
-              int admissionCredits =
+              java.math.BigDecimal admissionCredits =
                   com.gii.common.service.payment.ProgramSnapshotService.courseCredits(
                       e, representative);
               var chosen = selectedByTemplate.get(template);
@@ -109,7 +109,7 @@ public class StudentProgramCurriculumService {
                           blocked = "You are already enrolled in a cohort of this course";
                         } else if (!c.mandatory()
                             && budget.remaining() != null
-                            && admissionCredits > budget.remaining()) {
+                            && admissionCredits.compareTo(budget.remaining()) > 0) {
                           blocked = "Insufficient elective credit allowance";
                         } else if (owned == null) {
                           try {

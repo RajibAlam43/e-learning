@@ -51,10 +51,9 @@ public class MediaPlaybackService {
     MediaAsset mediaAsset =
         mediaAssetRepository
             .findByLessonId(lesson.getId())
-            .orElseThrow(
-                () ->
-                    new ResponseStatusException(
-                        HttpStatus.NOT_FOUND, "Media asset not found for lesson"));
+            .orElseThrow(() ->
+                new ResponseStatusException(
+                    HttpStatus.NOT_FOUND, "Media asset not found for lesson"));
 
     if (mediaAsset.getStatus() != MediaStatus.READY) {
       throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Media is not ready");

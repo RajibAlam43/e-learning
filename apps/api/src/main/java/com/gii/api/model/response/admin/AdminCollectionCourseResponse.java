@@ -1,5 +1,6 @@
 package com.gii.api.model.response.admin;
 
+import java.math.BigDecimal;
 import java.util.UUID;
 import lombok.Builder;
 
@@ -11,6 +12,6 @@ public record AdminCollectionCourseResponse(
     Integer position,
     Boolean isMandatory,
     UUID courseTemplateId,
-    Integer credits,
+    BigDecimal credits,
     String termLabel,
     com.gii.common.enums.PublishStatus status) {}

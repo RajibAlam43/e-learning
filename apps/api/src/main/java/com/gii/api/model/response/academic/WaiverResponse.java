@@ -1,6 +1,7 @@
 package com.gii.api.model.response.academic;
 
 import com.gii.common.enums.WaiverStatus;
+import java.math.BigDecimal;
 import java.time.Instant;
 import java.util.UUID;
 
@@ -11,8 +12,8 @@ public record WaiverResponse(
     String studentContact,
     UUID courseTemplateId,
     String courseTitle,
-    int requestedCredits,
-    int currentCredits,
+    BigDecimal requestedCredits,
+    BigDecimal currentCredits,
     String reason,
     boolean hasEvidence,
     WaiverStatus status,
@@ -21,4 +22,4 @@ public record WaiverResponse(
     Instant reviewedAt,
     Instant createdAt,
     UUID achievementId,
-    Integer awardedCredits) {}
+    BigDecimal awardedCredits) {}

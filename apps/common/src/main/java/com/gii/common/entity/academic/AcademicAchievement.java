@@ -8,6 +8,7 @@ import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;
 import jakarta.persistence.Table;
 import jakarta.persistence.UniqueConstraint;
+import java.math.BigDecimal;
 import java.time.Instant;
 import java.util.UUID;
 import lombok.AccessLevel;
@@ -45,8 +46,8 @@ public class AcademicAchievement extends BaseUuidEntity {
   @Column(name = "course_title", nullable = false, updatable = false)
   private String courseTitle;
 
-  @Column(nullable = false, updatable = false)
-  private Integer credits;
+  @Column(nullable = false, updatable = false, precision = 4, scale = 1)
+  private BigDecimal credits;
 
   @Enumerated(EnumType.STRING)
   @Column(nullable = false, updatable = false, length = 30)

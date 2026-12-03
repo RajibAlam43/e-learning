@@ -1,6 +1,7 @@
 package com.gii.common.dto.academic;
 
 import com.gii.common.enums.CollectionType;
+import java.math.BigDecimal;
 import java.util.List;
 import java.util.UUID;
 
@@ -24,7 +25,7 @@ public record ProgramSnapshot(
       UUID courseId,
       UUID courseTemplateId,
       String title,
-      int credits,
+      BigDecimal credits,
       boolean mandatory,
       int position) {}
 }

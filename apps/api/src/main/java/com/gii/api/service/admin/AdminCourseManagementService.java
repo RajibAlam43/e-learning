@@ -45,6 +45,7 @@ import com.gii.common.repository.course.SectionItemRepository;
 import com.gii.common.repository.enrollment.EnrollmentRepository;
 import com.gii.common.repository.live.LiveClassRepository;
 import com.gii.common.repository.quiz.QuizRepository;
+import java.math.BigDecimal;
 import java.time.Instant;
 import java.util.Comparator;
 import java.util.HashMap;
@@ -123,11 +124,12 @@ public class AdminCourseManagementService {
 
   public AdminCourseDetailResponse create(
       CreateCourseRequest request, Authentication authentication) {
+    validateCreditsStep(request.credits());
     User user = currentUserService.getCurrentUser(authentication);
     CourseTemplate template =
         courseTemplateRepository.save(
             CourseTemplate.builder()
-                .credits(request.credits() == null ? 3 : request.credits())
+                .credits(request.credits() == null ? BigDecimal.valueOf(3) : request.credits())
                 .title(request.title().trim())
                 .titleEn(request.titleEn())
                 .thumbnailObjectKey(
@@ -252,6 +254,7 @@ public class AdminCourseManagementService {
                 () -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Course not found"));
     final StudyMode previousStudyMode = course.getStudyMode();
     if (request.getCredits() != null) {
+      validateCreditsStep(request.getCredits());
       course.setCredits(request.getCredits());
     }
     if (request.getTitle() != null) {
@@ -669,6 +672,16 @@ public class AdminCourseManagementService {
 
   private String normalizeTimezone(String timezone) {
     return timezone == null || timezone.isBlank() ? null : timezone.trim();
+  }
+
+  private void validateCreditsStep(BigDecimal credits) {
+    if (credits == null) {
+      return;
+    }
+    if (credits.multiply(BigDecimal.valueOf(2)).stripTrailingZeros().scale() > 0) {
+      throw new ResponseStatusException(
+          HttpStatus.BAD_REQUEST, "Credits must be in increments of 0.5");
+    }
   }
 
   private void validateOfferingWindow(Course course) {

@@ -2,9 +2,10 @@
 
 import Image from 'next/image'
 import Link from 'next/link'
-import { Star, Award, Layers, MonitorPlay, Users, ChevronRight } from 'lucide-react'
+import { Star, Award, MonitorPlay, Users, ChevronRight } from 'lucide-react'
 import { useTranslations } from 'next-intl'
 import type { CourseSummary } from '@/types'
+import { stripProgramTypeSuffix } from '@/lib/utils'
 
 interface CourseCardProps {
   course: CourseSummary
@@ -13,8 +14,7 @@ interface CourseCardProps {
 export function CourseCard({ course }: CourseCardProps) {
   const t = useTranslations('courses')
 
-  const isFree = (course.priceBdt ?? -1) === 0
-  const badge = isFree ? 'popular' : 'shortCourse'
+  const badge = course.studyMode === 'SELF_PACED' ? 'selfPaced' : 'cohortBased'
 
   const priceParts = course.priceBdt === 0
     ? { amount: 'Free', unit: '' }
@@ -43,7 +43,7 @@ export function CourseCard({ course }: CourseCardProps) {
         {/* Single badge */}
         <span
           className={`absolute top-4 left-4 z-10 inline-flex items-center justify-center rounded-[4px] px-2 py-1 font-sans text-xs font-medium leading-5 transition-transform duration-300 group-hover:scale-105 ${
-            badge === 'popular'
+            badge === 'cohortBased'
               ? 'bg-[#b45309] text-[#fffbeb]'
               : 'bg-[#f4f9ff] text-[#3b82f6]'
           }`}
@@ -54,20 +54,20 @@ export function CourseCard({ course }: CourseCardProps) {
 
       {/* Card body */}
       <div className="flex w-full flex-col items-start gap-3 p-4 sm:p-5 md:gap-4 md:p-6 relative z-0">
-        {/* Program + rating */}
+        {/* Program tags + rating */}
         {(course.programs && course.programs.length > 0) || course.averageRating != null ? (
           <div className="flex w-full items-center justify-between gap-3">
             {course.programs && course.programs.length > 0 ? (
-              <div className="inline-flex min-w-0 items-center gap-1.5">
-                <Layers className="h-4 w-4 shrink-0 text-[#6b6b68]" />
-                <span className="truncate font-sans text-xs text-[#6b6b68]">
-                  {t('card.partOf')}: {course.programs.map((program, index) => (
-                    <span key={program.id}>
-                      {index > 0 && ', '}
-                      <Link href={`/programs/${program.slug}`} className="text-[#2563eb] hover:underline">{program.title}</Link>
-                    </span>
-                  ))}
-                </span>
+              <div className="flex min-w-0 flex-wrap gap-1.5">
+                {course.programs.map((program) => (
+                  <Link
+                    key={program.id}
+                    href={`/programs/${program.slug}`}
+                    className="rounded-full bg-[#fffbeb] px-2.5 py-1 font-sans text-xs font-semibold text-[#876103] no-underline transition-colors hover:bg-[#fef3c7]"
+                  >
+                    {stripProgramTypeSuffix(program.title ?? '')}
+                  </Link>
+                ))}
               </div>
             ) : <span />}
             {course.averageRating != null && (

@@ -25,6 +25,8 @@ public interface CourseRepository
 
   List<Course> findByTemplateId(UUID templateId);
 
+  List<Course> findByTemplateIdIn(List<UUID> templateIds);
+
   List<Course> findBySemesterId(UUID semesterId);
 
   @Lock(LockModeType.PESSIMISTIC_WRITE)

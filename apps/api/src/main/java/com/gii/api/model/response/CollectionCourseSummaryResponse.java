@@ -1,5 +1,6 @@
 package com.gii.api.model.response;
 
+import java.math.BigDecimal;
 import java.util.List;
 import java.util.UUID;
 import lombok.Builder;
@@ -13,7 +14,9 @@ public record CollectionCourseSummaryResponse(
     Integer position,
     Boolean isMandatory,
     UUID courseTemplateId,
-    Integer credits,
+    BigDecimal credits,
     Boolean available,
+    Boolean enrollable,
     String termLabel,
-    List<String> prerequisiteTitles) {}
+    List<String> prerequisiteTitles,
+    List<CourseProgramRef> prerequisiteCourses) {}

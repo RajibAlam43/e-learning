@@ -3589,12 +3589,12 @@ export interface components {
             specialties?: string[];
             /** Format: int32 */
             yearsExperience?: number;
+            /** Format: int32 */
+            studentsCount?: number;
             credentialsTextEn?: string;
             institutionEn?: string;
             expertiseAreaEn?: string;
             specialtiesEn?: string[];
-            /** Format: int32 */
-            studentsCount?: number;
         };
         SaveFacultyGroupRequest: {
             name: string;
@@ -3620,7 +3620,6 @@ export interface components {
             /** Format: uuid */
             courseTemplateId?: string;
             title?: string;
-            /** Format: int32 */
             credits?: number;
         };
         PrerequisiteResponse: {
@@ -3688,7 +3687,6 @@ export interface components {
             isMandatory?: boolean;
             /** Format: uuid */
             courseTemplateId?: string;
-            /** Format: int32 */
             credits?: number;
             termLabel?: string;
             /** @enum {string} */
@@ -3711,7 +3709,12 @@ export interface components {
             shortDescriptionEn?: string;
             description?: string;
             descriptionEn?: string;
+            outcomes?: string[];
+            outcomesEn?: string[];
+            requirements?: string[];
+            requirementsEn?: string[];
             priceBdt?: number;
+            featuredInstructors?: components["schemas"]["InstructorSummaryResponse"][];
             /** @enum {string} */
             status?: "DRAFT" | "PUBLISHED" | "ARCHIVED";
             /** Format: date-time */
@@ -3728,11 +3731,23 @@ export interface components {
             /** Format: uuid */
             courseTemplateId?: string;
             title?: string;
-            /** Format: int32 */
             credits?: number;
             mandatory?: boolean;
             /** Format: int32 */
             position?: number;
+        };
+        InstructorSummaryResponse: {
+            /** Format: uuid */
+            id?: string;
+            slug?: string;
+            fullName?: string;
+            avatarUrl?: string;
+            shortBio?: string;
+            credentials?: string;
+            /** Format: int32 */
+            yearsExperience?: number;
+            /** Format: int32 */
+            publishedCoursesCount?: number;
         };
         ProgramSnapshot: {
             /** @enum {string} */
@@ -3763,9 +3778,7 @@ export interface components {
             /** Format: uuid */
             courseTemplateId?: string;
             courseTitle?: string;
-            /** Format: int32 */
             requestedCredits?: number;
-            /** Format: int32 */
             currentCredits?: number;
             reason?: string;
             hasEvidence?: boolean;
@@ -3779,7 +3792,6 @@ export interface components {
             createdAt?: string;
             /** Format: uuid */
             achievementId?: string;
-            /** Format: int32 */
             awardedCredits?: number;
         };
         WaiverEvidenceUploadRequest: {
@@ -3843,11 +3855,8 @@ export interface components {
             courseTemplateId?: string;
             title?: string;
             mandatory?: boolean;
-            /** Format: int32 */
             expectedCredits?: number;
-            /** Format: int32 */
             awardedCredits?: number;
-            /** Format: int32 */
             countedCredits?: number;
             /** @enum {string} */
             source?: "COMPLETION" | "EXEMPTION";
@@ -3857,9 +3866,7 @@ export interface components {
         ProgramCreditProgressResponse: {
             /** Format: int32 */
             requiredCredits?: number;
-            /** Format: int64 */
             earnedCredits?: number;
-            /** Format: int64 */
             electiveCreditsCounted?: number;
             /** Format: int32 */
             electiveCreditLimit?: number;
@@ -3890,7 +3897,6 @@ export interface components {
             requirements?: components["schemas"]["ProgramSnapshot"];
             creditProgress?: components["schemas"]["ProgramCreditProgressResponse"];
             courses?: components["schemas"]["ProgramCreditCourseResponse"][];
-            /** Format: int64 */
             creditsRemaining?: number;
             /** Format: uuid */
             certificateId?: string;
@@ -3913,7 +3919,6 @@ export interface components {
             courseId?: string;
             courseTitle?: string;
             cohortName?: string;
-            /** Format: int32 */
             credits?: number;
             mandatory?: boolean;
             /** @enum {string} */
@@ -4313,7 +4318,6 @@ export interface components {
             /** @enum {string} */
             decision: "PENDING" | "APPROVED" | "REJECTED";
             reason: string;
-            /** Format: int32 */
             expectedCredits: number;
             /** Format: uuid */
             semesterId?: string;
@@ -4683,7 +4687,6 @@ export interface components {
             createdAt?: string;
             /** Format: uuid */
             courseTemplateId?: string;
-            /** Format: int32 */
             credits?: number;
             /** Format: uuid */
             semesterId?: string;
@@ -4767,7 +4770,6 @@ export interface components {
             capacity?: number;
             /** Format: int32 */
             accessDurationDays?: number;
-            /** Format: int32 */
             credits?: number;
             /** Format: uuid */
             semesterId?: string;
@@ -4855,7 +4857,6 @@ export interface components {
             instructors?: components["schemas"]["AdminInstructorSummaryResponse"][];
             /** Format: uuid */
             courseTemplateId?: string;
-            /** Format: int32 */
             credits?: number;
             semester?: components["schemas"]["SemesterResponse"];
         };
@@ -5435,7 +5436,6 @@ export interface components {
             yearsExperience?: number;
         };
         UpdateCourseRequest: {
-            /** Format: int32 */
             credits?: number;
             /** Format: uuid */
             semesterId?: string;
@@ -5491,7 +5491,12 @@ export interface components {
             shortDescriptionEn?: string;
             description?: string;
             descriptionEn?: string;
+            outcomes?: string[];
+            outcomesEn?: string[];
+            requirements?: string[];
+            requirementsEn?: string[];
             priceBdt?: number;
+            featuredInstructorIds?: string[];
         };
         UpdateCategoryRequest: {
             name?: string;
@@ -5876,7 +5881,6 @@ export interface components {
             /** Format: uuid */
             courseTemplateId?: string;
             title?: string;
-            /** Format: int32 */
             credits?: number;
         };
         StudentCollectionSummaryResponse: {
@@ -5915,13 +5919,11 @@ export interface components {
             courseTemplateId?: string;
             title?: string;
             slug?: string;
-            /** Format: int32 */
             credits?: number;
             /** @enum {string} */
             status?: "DRAFT" | "PUBLISHED" | "ARCHIVED";
             mandatoryForGraduation?: boolean;
             enrolled?: boolean;
-            /** Format: int32 */
             earnedCredits?: number;
             registration?: components["schemas"]["ProgramRegistrationResponse"];
             offerings?: components["schemas"]["ProgramOfferingResponse"][];
@@ -5929,9 +5931,7 @@ export interface components {
         ProgramAllowanceResponse: {
             /** Format: int32 */
             limit?: number;
-            /** Format: int64 */
             used?: number;
-            /** Format: int64 */
             remaining?: number;
         };
         ProgramOfferingResponse: {
@@ -5947,7 +5947,6 @@ export interface components {
             /** Format: date-time */
             endsAt?: string;
             timezone?: string;
-            /** Format: int32 */
             credits?: number;
             /** Format: date-time */
             accessExpiresAt?: string;
@@ -6081,7 +6080,6 @@ export interface components {
         AcademicRecordResponse: {
             /** Format: uuid */
             userId?: string;
-            /** Format: int64 */
             totalCredits?: number;
             achievements?: components["schemas"]["Achievement"][];
         };
@@ -6095,7 +6093,6 @@ export interface components {
             /** Format: uuid */
             semesterId?: string;
             courseTitle?: string;
-            /** Format: int32 */
             credits?: number;
             /** @enum {string} */
             source?: "COMPLETION" | "EXEMPTION";
@@ -6153,18 +6150,11 @@ export interface components {
             /** Format: int32 */
             totalPages?: number;
         };
-        InstructorSummaryResponse: {
+        CourseProgramRef: {
             /** Format: uuid */
             id?: string;
+            title?: string;
             slug?: string;
-            fullName?: string;
-            avatarUrl?: string;
-            shortBio?: string;
-            credentials?: string;
-            /** Format: int32 */
-            yearsExperience?: number;
-            /** Format: int32 */
-            publishedCoursesCount?: number;
         };
         CourseSummaryResponse: {
             /** Format: uuid */
@@ -6192,16 +6182,9 @@ export interface components {
             averageRating?: number;
             /** Format: int64 */
             totalReviews?: number;
-            /** Format: int32 */
             credits?: number;
             semester?: components["schemas"]["SemesterResponse"];
             programs?: components["schemas"]["CourseProgramRef"][];
-        };
-        CourseProgramRef: {
-            /** Format: uuid */
-            id?: string;
-            title?: string;
-            slug?: string;
         };
         InstructorDetailsResponse: {
             /** Format: uuid */
@@ -6255,6 +6238,8 @@ export interface components {
             courseOutcomes?: string[];
             requirements?: string[];
             prerequisites?: string[];
+            prerequisiteCourses?: components["schemas"]["CourseProgramRef"][];
+            enrollable?: boolean;
             /** @enum {string} */
             level?: "BEGINNER" | "INTERMEDIATE" | "ADVANCED";
             /** @enum {string} */
@@ -6290,7 +6275,6 @@ export interface components {
             averageRating?: number;
             /** Format: int64 */
             totalReviews?: number;
-            /** Format: int32 */
             credits?: number;
             semester?: components["schemas"]["SemesterResponse"];
             programs?: components["schemas"]["CourseProgramRef"][];
@@ -6401,11 +6385,12 @@ export interface components {
             isMandatory?: boolean;
             /** Format: uuid */
             courseTemplateId?: string;
-            /** Format: int32 */
             credits?: number;
             available?: boolean;
+            enrollable?: boolean;
             termLabel?: string;
             prerequisiteTitles?: string[];
+            prerequisiteCourses?: components["schemas"]["CourseProgramRef"][];
         };
         CollectionDetailsResponse: {
             /** Format: uuid */
@@ -6418,12 +6403,16 @@ export interface components {
             thumbnailUrl?: string;
             shortDescription?: string;
             description?: string;
+            outcomes?: string[];
+            requirements?: string[];
             priceBdt?: number;
             /** Format: date-time */
             publishedAt?: string;
             /** Format: int32 */
             courseCount?: number;
             instructorNames?: string[];
+            instructors?: components["schemas"]["InstructorSummaryResponse"][];
+            featuredInstructors?: components["schemas"]["InstructorSummaryResponse"][];
             courses?: components["schemas"]["CollectionCourseSummaryResponse"][];
         };
         PublicCertificateVerificationResponse: {
@@ -6809,19 +6798,19 @@ export interface components {
             empty?: boolean;
         };
         PageableObject: {
-            sort?: components["schemas"]["SortObject"];
+            unpaged?: boolean;
             paged?: boolean;
             /** Format: int32 */
             pageNumber?: number;
             /** Format: int32 */
             pageSize?: number;
-            unpaged?: boolean;
+            sort?: components["schemas"]["SortObject"];
             /** Format: int64 */
             offset?: number;
         };
         SortObject: {
-            sorted?: boolean;
             unsorted?: boolean;
+            sorted?: boolean;
             empty?: boolean;
         };
         AdminCollectionSummaryResponse: {

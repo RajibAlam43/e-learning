@@ -11,9 +11,11 @@ import { ChevronRight, Play, PlayCircle } from 'lucide-react'
 import { Dialog, DialogContent, DialogTitle } from '@/components/ui/dialog'
 import { ErrorState } from '@/components/shared/ErrorState'
 import { CourseOverviewRequirements } from '@/components/public/CourseOverviewRequirements'
+import { RequirementsBand } from '@/components/public/RequirementsBand'
 import { CourseOutcomes } from '@/components/public/CourseOutcomes'
 import { CourseContents } from '@/components/public/CourseContents'
 import { CurriculumStructure } from '@/components/public/CurriculumStructure'
+import { deriveClassSchedule, formatCourseDate } from '@/lib/course-schedule'
 import { ExpertInstructor } from '@/components/public/ExpertInstructor'
 import { RelatedCoursesSection } from '@/components/public/RelatedCoursesSection'
 import { TestimonialsSection } from '@/components/public/TestimonialsSection'
@@ -99,6 +101,12 @@ export default function CourseDetailClient({ slug, initialData }: CourseDetailCl
 
   const isFree = (course.priceBdt ?? -1) === 0
   const introVideoUrl = getLessonEmbedUrl(course.video)
+  const isCohortBased = course.studyMode === 'COHORT_BASED'
+  const timeZone = course.timezone || 'UTC'
+  const classSchedule = isCohortBased ? deriveClassSchedule(course) : null
+  const courseDateRange = course.startsAt && course.endsAt
+    ? `${formatCourseDate(course.startsAt, timeZone)} – ${formatCourseDate(course.endsAt, timeZone)}`
+    : null
   const priceDisplay = isFree
     ? t('courses.detail.relatedTitle.free')
     : course.priceBdt != null
@@ -132,11 +140,42 @@ export default function CourseDetailClient({ slug, initialData }: CourseDetailCl
             </div>
 
             <div className="flex w-full flex-col items-start gap-4">
-              {course.level && (
-                <span className="inline-flex items-center justify-center rounded-[4px] bg-[#d97706] px-2 py-1 font-sans text-xs leading-5 font-medium text-[#fffbeb]">
-                  {course.level}
-                </span>
-              )}
+              <div className="flex flex-wrap items-center gap-2">
+                {course.level && (
+                  <span className="inline-flex items-center justify-center rounded-[4px] bg-[#b45309] px-2 py-1 font-sans text-xs leading-5 font-medium text-[#fffbeb]">
+                    {course.level}
+                  </span>
+                )}
+                {isCohortBased ? (
+                  <>
+                    <span className="inline-flex items-center justify-center rounded-[4px] bg-[#b45309] px-2 py-1 font-sans text-xs leading-5 font-medium text-[#fffbeb]">
+                      {t('courses.detail.studyMode.cohortBased')}
+                    </span>
+                    {course.semester?.name && (
+                      <div className="flex flex-col gap-0.5 rounded-lg border border-white/20 bg-white/10 px-3 py-1.5 backdrop-blur-sm">
+                        <span className="font-sans text-[11px] font-medium uppercase tracking-wide text-white/70">{t('courses.detail.scheduleInfo.semesterLabel')}</span>
+                        <span className="font-sans text-xs font-semibold text-white">{course.semester.name}</span>
+                      </div>
+                    )}
+                    {courseDateRange && (
+                      <div className="flex flex-col gap-0.5 rounded-lg border border-white/20 bg-white/10 px-3 py-1.5 backdrop-blur-sm">
+                        <span className="font-sans text-[11px] font-medium uppercase tracking-wide text-white/70">{t('courses.detail.scheduleInfo.datesLabel')}</span>
+                        <span className="font-sans text-xs font-semibold text-white">{courseDateRange}</span>
+                      </div>
+                    )}
+                    {classSchedule && (
+                      <div className="flex flex-col gap-0.5 rounded-lg border border-white/20 bg-white/10 px-3 py-1.5 backdrop-blur-sm">
+                        <span className="font-sans text-[11px] font-medium uppercase tracking-wide text-white/70">{t('courses.detail.scheduleInfo.scheduleLabel')}</span>
+                        <span className="font-sans text-xs font-semibold text-white">{classSchedule.days} · {classSchedule.time}</span>
+                      </div>
+                    )}
+                  </>
+                ) : (
+                  <span className="inline-flex items-center justify-center rounded-[4px] bg-[#f4f9ff] px-2 py-1 font-sans text-xs leading-5 font-medium text-[#3b82f6]">
+                    {t('courses.detail.studyMode.selfPaced')}
+                  </span>
+                )}
+              </div>
               <h1 className="m-0 w-full text-[52px] font-medium leading-[56px] tracking-[-1px] text-white font-heading max-[750px]:text-[42px] max-[750px]:leading-[45px] max-[450px]:text-[31px] max-[450px]:leading-[34px]">
                 {course.title}
               </h1>
@@ -204,24 +243,33 @@ export default function CourseDetailClient({ slug, initialData }: CourseDetailCl
                   {priceDisplay}
                 </h2>
               </div>
-              <Link
-                href={isEnrolled ? `/student/courses/${course?.id ?? slug}` : `/courses/${slug}/checkout`}
-                className="flex h-11 w-full items-center justify-center gap-2 rounded-[6px] px-5 py-2.5 text-base font-semibold text-white no-underline transition-all duration-200 hover:opacity-90 hover:shadow-lg hover:scale-[1.02] cursor-pointer max-lg:w-auto max-lg:shrink-0 max-lg:px-4 max-lg:text-sm"
-                style={{ background: 'linear-gradient(19.99deg, #4f67d8, #3a4fc2 60%, #2e3fa8)', boxShadow: '0 -1px 0 0 rgba(0,0,0,0.18) inset, 0 1px 0 0 rgba(255,255,255,0.12) inset' }}
-              >
-                {isEnrolled ? (
-                  <>
-                    <PlayCircle className="h-5 w-5" />
-                    {t('courses.detail.continueLearning')}
-                  </>
-                ) : (
-                  <>
-                    <span className="max-lg:hidden">{t('courses.detail.enroll')}</span>
-                    <span className="lg:hidden">{t('courses.detail.enrollShort')}</span>
-                    <ChevronRight className="h-6 w-6" />
-                  </>
-                )}
-              </Link>
+              {!isEnrolled && course.enrollable === false ? (
+                <span
+                  aria-disabled="true"
+                  className="flex h-11 w-full cursor-not-allowed items-center justify-center gap-2 rounded-[6px] border border-[#e5e5e5] bg-[#e8e8e6] px-5 py-2.5 text-base font-semibold text-[#8a8a86] max-lg:w-auto max-lg:shrink-0 max-lg:px-4 max-lg:text-sm"
+                >
+                  {t('courses.detail.closed')}
+                </span>
+              ) : (
+                <Link
+                  href={isEnrolled ? `/student/courses/${course?.id ?? slug}` : `/courses/${slug}/checkout`}
+                  className="flex h-11 w-full items-center justify-center gap-2 rounded-[6px] px-5 py-2.5 text-base font-semibold text-white no-underline transition-all duration-200 hover:opacity-90 hover:shadow-lg hover:scale-[1.02] cursor-pointer max-lg:w-auto max-lg:shrink-0 max-lg:px-4 max-lg:text-sm"
+                  style={{ background: 'linear-gradient(19.99deg, #4f67d8, #3a4fc2 60%, #2e3fa8)', boxShadow: '0 -1px 0 0 rgba(0,0,0,0.18) inset, 0 1px 0 0 rgba(255,255,255,0.12) inset' }}
+                >
+                  {isEnrolled ? (
+                    <>
+                      <PlayCircle className="h-5 w-5" />
+                      {t('courses.detail.continueLearning')}
+                    </>
+                  ) : (
+                    <>
+                      <span className="max-lg:hidden">{t('courses.detail.enroll')}</span>
+                      <span className="lg:hidden">{t('courses.detail.enrollShort')}</span>
+                      <ChevronRight className="h-6 w-6" />
+                    </>
+                  )}
+                </Link>
+              )}
             </div>
           </section>
         </div>
@@ -244,11 +292,17 @@ export default function CourseDetailClient({ slug, initialData }: CourseDetailCl
           </DialogContent>
         </Dialog>
       )}
-      {course.id && <CourseEligibilityNotice courseId={course.id} enrolled={isEnrolled} />}
-      <CourseOverviewRequirements description={course.description ?? undefined} requirements={course.requirements ?? undefined} />
-      <CourseOutcomes outcomes={course.courseOutcomes ?? undefined} />
-      <CourseContents recordedHoursCount={course.recordedHoursCount ?? undefined} liveSessionCount={course.liveSessionCount ?? undefined} />
-      <CurriculumStructure sections={course.sections ?? undefined} />
+      {/* This offset clears the hero's overlapping "secure your seat" box (see its
+          negative margin above). It lives here, not on the first child, because
+          any of the sections below can render null depending on course content. */}
+      <div className="pt-10 mt-10 lg:mt-35">
+        {course.id && <CourseEligibilityNotice courseId={course.id} enrolled={isEnrolled} />}
+        <CourseOverviewRequirements description={course.description ?? undefined} prerequisiteCourses={course.prerequisiteCourses ?? undefined} />
+        <CourseOutcomes outcomes={course.courseOutcomes ?? undefined} />
+        <CourseContents recordedHoursCount={course.recordedHoursCount ?? undefined} liveSessionCount={course.liveSessionCount ?? undefined} />
+        <RequirementsBand title={t('courses.detail.requirementsTitle.title')} requirements={course.requirements ?? undefined} accent="gold" />
+        <CurriculumStructure sections={course.sections ?? undefined} />
+      </div>
       <ExpertInstructor instructors={course.instructors ?? undefined} />
       <section className="container mx-auto px-5 py-12">
         <div className="w-full">

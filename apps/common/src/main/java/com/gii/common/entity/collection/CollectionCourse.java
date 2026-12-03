@@ -47,7 +47,9 @@ public class CollectionCourse {
   @Builder.Default
   private Boolean isMandatory = true;
 
-  /** Free-text curriculum grouping shown on the program details page (e.g. "Term 1: Foundations"). */
+  /**
+   * Free-text curriculum grouping shown on the program details page (e.g. "Term 1: Foundations").
+   */
   @Column(name = "term_label")
   private String termLabel;
 }

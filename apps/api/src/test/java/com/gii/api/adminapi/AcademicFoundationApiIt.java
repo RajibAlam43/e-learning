@@ -23,6 +23,7 @@ import com.gii.common.enums.PublishStatus;
 import com.gii.common.repository.academic.AcademicAchievementRepository;
 import com.gii.common.repository.academic.SemesterRepository;
 import com.gii.common.repository.enrollment.LessonProgressRepository;
+import java.math.BigDecimal;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.Instant;
@@ -178,7 +179,7 @@ class AcademicFoundationApiIt extends AbstractAdminApiIntegrationTest {
     final User student = user("Student", "credit-student@example.com");
     Course first = course("Credit course", "credit-course-a", creator, PublishStatus.PUBLISHED);
     first.setSemester(semester("CREDITS-2027"));
-    first.setCredits(4);
+    first.setCredits(BigDecimal.valueOf(4));
     first.setTitleEn(" ");
     courseRepository.saveAndFlush(first);
     var section = section(first, 1);
@@ -205,7 +206,7 @@ class AcademicFoundationApiIt extends AbstractAdminApiIntegrationTest {
     assertThat(earned.getFirst().getCredits()).isEqualTo(4);
     assertThat(earned.getFirst().getCourseTitle()).isEqualTo("Credit course");
     assertThat(earned.getFirst().getSemesterId()).isEqualTo(first.getSemester().getId());
-    first.setCredits(7);
+    first.setCredits(BigDecimal.valueOf(7));
     courseRepository.saveAndFlush(first);
     Course repeat =
         courseRepository.saveAndFlush(

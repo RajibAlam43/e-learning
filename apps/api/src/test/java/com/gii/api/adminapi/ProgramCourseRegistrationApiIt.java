@@ -81,7 +81,7 @@ class ProgramCourseRegistrationApiIt extends AbstractAdminApiIntegrationTest {
     final var elective = cohort(admin, "registration-credit-elective");
     final var p = program(admin, "registration-credit-program", core, elective);
     purchase(learner, p);
-    elective.getTemplate().setCredits(5);
+    elective.getTemplate().setCredits(BigDecimal.valueOf(5));
     courseTemplateRepository.saveAndFlush(elective.getTemplate());
     final var item =
         view.get(learner.getId(), p.getId()).availableCourses().stream()
@@ -276,7 +276,7 @@ class ProgramCourseRegistrationApiIt extends AbstractAdminApiIntegrationTest {
         w.id(),
         admin.getId(),
         new com.gii.api.model.request.admin.ReviewWaiverRequest(
-            com.gii.common.enums.WaiverStatus.APPROVED, "Verified", 3, null));
+            com.gii.common.enums.WaiverStatus.APPROVED, "Verified", BigDecimal.valueOf(3), null));
     assertThat(registration.register(learner.getId(), p.getId(), core.getId()).courseId())
         .isEqualTo(core.getId());
   }

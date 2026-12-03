@@ -2,6 +2,7 @@ package com.gii.common.service.payment;
 
 import com.gii.common.entity.course.Course;
 import com.gii.common.entity.order.Order;
+import java.math.BigDecimal;
 import java.util.List;
 import java.util.UUID;
 import lombok.RequiredArgsConstructor;
@@ -14,7 +15,7 @@ import org.springframework.transaction.annotation.Transactional;
 public class CoursePrerequisiteEligibilityService {
   private final JdbcTemplate jdbc;
 
-  public record Requirement(UUID courseTemplateId, String title, int credits) {}
+  public record Requirement(UUID courseTemplateId, String title, BigDecimal credits) {}
 
   public List<Requirement> missing(UUID userId, UUID templateId) {
     return jdbc.query(
@@ -30,7 +31,7 @@ public class CoursePrerequisiteEligibilityService {
         """,
         (r, n) ->
             new Requirement(
-                r.getObject("id", UUID.class), r.getString("title"), r.getInt("credits")),
+                r.getObject("id", UUID.class), r.getString("title"), r.getBigDecimal("credits")),
         templateId,
         userId,
         userId);

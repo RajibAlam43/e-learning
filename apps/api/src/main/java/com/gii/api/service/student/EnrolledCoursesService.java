@@ -53,13 +53,12 @@ public class EnrolledCoursesService {
         getActiveCertificatesByCourseId(userId, courseIds);
 
     return enrollments.stream()
-        .map(
-            enrollment ->
-                toCourseSummary(
-                    enrollment,
-                    instructorNameByCourseId,
-                    completionByCourseId,
-                    activeCertificateByCourseId))
+        .map(enrollment ->
+            toCourseSummary(
+                enrollment,
+                instructorNameByCourseId,
+                completionByCourseId,
+                activeCertificateByCourseId))
         .toList();
   }
 

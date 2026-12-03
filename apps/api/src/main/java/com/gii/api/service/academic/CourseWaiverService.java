@@ -108,11 +108,13 @@ public class CourseWaiverService {
         "SELECT id FROM course_templates WHERE id=? FOR NO KEY UPDATE", w.getCourseTemplateId());
     var t = templates.findById(w.getCourseTemplateId()).orElseThrow();
     // Refresh to observe credit edits committed while the reviewer had the screen open.
-    int credits =
+    java.math.BigDecimal credits =
         jdbc.queryForObject(
-            "SELECT credits FROM course_templates WHERE id=?", Integer.class, t.getId());
+            "SELECT credits FROM course_templates WHERE id=?",
+            java.math.BigDecimal.class,
+            t.getId());
     if (review.decision() == WaiverStatus.APPROVED) {
-      if (credits != review.expectedCredits()) {
+      if (credits.compareTo(review.expectedCredits()) != 0) {
         throw new ResponseStatusException(
             HttpStatus.CONFLICT, "Course credits changed; refresh before approving");
       }

@@ -2,7 +2,8 @@ import { z } from 'zod'
 import { getYouTubeVideoId } from '@/lib/video-embed'
 
 export const courseSchema = z.object({
-  credits: z.number().int().positive('Credits must be a positive whole number').optional(),
+  credits: z.number().positive('Credits must be a positive number')
+    .multipleOf(0.5, 'Credits must be in increments of 0.5').optional(),
   semesterId: z.string().optional(),
   title: z.string().min(1, 'Bangla title is required'),
   titleEn: z.string().optional(),
