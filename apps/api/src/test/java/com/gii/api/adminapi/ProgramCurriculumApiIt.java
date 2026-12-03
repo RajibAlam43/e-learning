@@ -278,12 +278,12 @@ class ProgramCurriculumApiIt extends AbstractAdminApiIntegrationTest {
     award(learner, e2);
     award(learner, unrelated);
     var partial = progress.get(enrollment);
-    assertThat(partial.earnedCredits()).isEqualTo(3);
-    assertThat(partial.electiveCreditsCounted()).isEqualTo(3);
+    assertThat(partial.earnedCredits()).isEqualByComparingTo("3");
+    assertThat(partial.electiveCreditsCounted()).isEqualByComparingTo("3");
     assertThat(partial.complete()).isFalse();
     award(learner, core);
     assertThat(progress.get(enrollment).complete()).isTrue();
-    assertThat(progress.get(enrollment).earnedCredits()).isEqualTo(6);
+    assertThat(progress.get(enrollment).earnedCredits()).isEqualByComparingTo("6");
   }
 
   @Test

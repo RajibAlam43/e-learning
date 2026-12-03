@@ -88,10 +88,10 @@ class ProgramCourseRegistrationApiIt extends AbstractAdminApiIntegrationTest {
             .filter(c -> c.courseTemplateId().equals(elective.getTemplate().getId()))
             .findFirst()
             .orElseThrow();
-    assertThat(item.credits()).isEqualTo(3);
+    assertThat(item.credits()).isEqualByComparingTo("3");
     assertThat(item.offerings())
         .allSatisfy(o -> {
-          assertThat(o.credits()).isEqualTo(3);
+          assertThat(o.credits()).isEqualByComparingTo("3");
           assertThat(o.canRegister()).isTrue();
         });
     assertThatThrownBy(() ->
@@ -103,7 +103,7 @@ class ProgramCourseRegistrationApiIt extends AbstractAdminApiIntegrationTest {
                 student(learner)))
         .hasMessageContaining("Open My Programs");
     assertThat(registration.register(learner.getId(), p.getId(), elective.getId()).credits())
-        .isEqualTo(3);
+        .isEqualByComparingTo("3");
   }
 
   Authentication student(User u) {
@@ -349,7 +349,8 @@ class ProgramCourseRegistrationApiIt extends AbstractAdminApiIntegrationTest {
                 .content("{\"reason\":\"Approved elective change\"}"))
         .andExpect(status().isOk())
         .andExpect(jsonPath("$.withdrawnByName").value("Admin"));
-    assertThat(view.get(learner.getId(), p.getId()).electiveAllowance().remaining()).isEqualTo(3);
+    assertThat(view.get(learner.getId(), p.getId()).electiveAllowance().remaining())
+        .isEqualByComparingTo("3");
     assertThat(
             enrollmentRepository
                 .findByUserIdAndCourseId(learner.getId(), first.getId())
@@ -376,7 +377,8 @@ class ProgramCourseRegistrationApiIt extends AbstractAdminApiIntegrationTest {
     e.setCompletedAt(Instant.now());
     enrollmentRepository.saveAndFlush(e);
     achievements.awardCompletion(e.getId());
-    assertThat(view.get(learner.getId(), p.getId()).electiveAllowance().used()).isEqualTo(3);
+    assertThat(view.get(learner.getId(), p.getId()).electiveAllowance().used())
+        .isEqualByComparingTo("3");
     assertThatThrownBy(() ->
             registration.withdraw(learner.getId(), choice.id(), admin.getId(), "Release credits"))
         .hasMessageContaining("cannot be withdrawn");

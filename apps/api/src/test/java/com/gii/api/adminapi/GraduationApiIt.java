@@ -154,9 +154,9 @@ class GraduationApiIt extends AbstractAdminApiIntegrationTest {
     award(learner, elective);
     award(learner, unrelated);
     final var r = progress.get(learner.getId());
-    assertThat(r.academicRecord().totalCredits()).isEqualTo(9);
+    assertThat(r.academicRecord().totalCredits()).isEqualByComparingTo("9");
     final var report = r.programs().getFirst();
-    assertThat(report.creditProgress().earnedCredits()).isEqualTo(5);
+    assertThat(report.creditProgress().earnedCredits()).isEqualByComparingTo("5");
     assertThat(report.courses()).hasSize(2);
     assertThat(
             report.courses().stream()
@@ -164,7 +164,7 @@ class GraduationApiIt extends AbstractAdminApiIntegrationTest {
                 .findFirst()
                 .orElseThrow()
                 .countedCredits())
-        .isEqualTo(2);
+        .isEqualByComparingTo("2");
     assertThat(report.canRequestCertificate()).isTrue();
   }
 
@@ -187,7 +187,7 @@ class GraduationApiIt extends AbstractAdminApiIntegrationTest {
                 .build());
     award(learner, cohort);
     final var r = progress.get(learner.getId());
-    assertThat(r.academicRecord().totalCredits()).isEqualTo(3);
+    assertThat(r.academicRecord().totalCredits()).isEqualByComparingTo("3");
     assertThat(r.programs()).allSatisfy(p -> assertThat(p.requirementsMet()).isTrue());
   }
 
@@ -289,7 +289,8 @@ class GraduationApiIt extends AbstractAdminApiIntegrationTest {
     final var r = progress.getProgram(learner.getId(), p.getId());
     assertThat(r.requirementsMet()).isTrue();
     assertThat(r.canRequestCertificate()).isFalse();
-    assertThat(progress.get(learner.getId()).academicRecord().totalCredits()).isEqualTo(3);
+    assertThat(progress.get(learner.getId()).academicRecord().totalCredits())
+        .isEqualByComparingTo("3");
     e.setCompletedAt(Instant.now().minusSeconds(60));
     enrollments.saveAndFlush(e);
     // Exercise the backfill method against this test's transaction-visible fixture.

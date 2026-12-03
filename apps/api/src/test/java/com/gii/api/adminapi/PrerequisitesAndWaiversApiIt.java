@@ -155,7 +155,7 @@ class PrerequisitesAndWaiversApiIt extends AbstractAdminApiIntegrationTest {
             WaiverStatus.APPROVED, "Equivalent curriculum verified", BigDecimal.valueOf(3), null);
     var approved = waivers.review(w.id(), admin.getId(), decision);
     waivers.review(w.id(), admin.getId(), decision);
-    assertThat(approved.awardedCredits()).isEqualTo(3);
+    assertThat(approved.awardedCredits()).isEqualByComparingTo("3");
     assertThat(awards.findByUserIdOrderByAchievedAtDesc(learner.getId()))
         .hasSize(1)
         .allSatisfy(a -> assertThat(a.getSource()).isEqualTo(AcademicAchievementSource.EXEMPTION));
@@ -278,7 +278,7 @@ class PrerequisitesAndWaiversApiIt extends AbstractAdminApiIntegrationTest {
             admin.getId(),
             new ReviewWaiverRequest(
                 WaiverStatus.APPROVED, "Verified", BigDecimal.valueOf(3), null));
-    assertThat(result.awardedCredits()).isEqualTo(3);
+    assertThat(result.awardedCredits()).isEqualByComparingTo("3");
     assertThat(awards.findByUserIdOrderByAchievedAtDesc(learner.getId()))
         .hasSize(1)
         .allSatisfy(a -> assertThat(a.getSource()).isEqualTo(AcademicAchievementSource.COMPLETION));

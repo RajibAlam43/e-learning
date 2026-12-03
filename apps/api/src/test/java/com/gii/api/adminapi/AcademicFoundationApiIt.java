@@ -203,7 +203,7 @@ class AcademicFoundationApiIt extends AbstractAdminApiIntegrationTest {
     completion.refresh(student.getId(), first.getId());
     var earned = achievements.findByUserIdOrderByAchievedAtDesc(student.getId());
     assertThat(earned).hasSize(1);
-    assertThat(earned.getFirst().getCredits()).isEqualTo(4);
+    assertThat(earned.getFirst().getCredits()).isEqualByComparingTo("4");
     assertThat(earned.getFirst().getCourseTitle()).isEqualTo("Credit course");
     assertThat(earned.getFirst().getSemesterId()).isEqualTo(first.getSemester().getId());
     first.setCredits(BigDecimal.valueOf(7));
@@ -279,7 +279,8 @@ class AcademicFoundationApiIt extends AbstractAdminApiIntegrationTest {
         assertThat(one.get(10, TimeUnit.SECONDS)).isTrue();
         assertThat(two.get(10, TimeUnit.SECONDS)).isTrue();
       }
-      assertThat(achievementService.get(a.getUser().getId()).totalCredits()).isEqualTo(3);
+      assertThat(achievementService.get(a.getUser().getId()).totalCredits())
+          .isEqualByComparingTo("3");
       assertThat(achievementService.get(a.getUser().getId()).achievements()).hasSize(1);
     } finally {
       achievements.deleteAll();
