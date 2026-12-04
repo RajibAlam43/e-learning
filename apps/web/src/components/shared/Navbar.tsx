@@ -5,13 +5,14 @@ import Link from 'next/link'
 import Image from 'next/image'
 import { usePathname, useRouter } from 'next/navigation'
 import { useTranslations, useLocale } from 'next-intl'
-import { Search, Globe, ShoppingCart, Menu, X, LayoutDashboard, LogOut } from 'lucide-react'
+import { Search, Globe, ShoppingCart, Menu, X, LayoutDashboard, LogOut, ChevronDown } from 'lucide-react'
 import { useAuthStore } from '@/store/auth.store'
 import { useCartStore } from '@/store/cart.store'
 import { useLogout } from '@/hooks/useAuth'
 import { ROUTES } from '@/constants/routes'
 import { setLocaleCookie } from '@/lib/locale-cookie'
 import { useDialogFocus } from '@/hooks/useDialogFocus'
+import { DropdownMenu, DropdownMenuTrigger, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator } from '@/components/ui/dropdown-menu'
 
 const LOCALE_OPTIONS = [
   { code: 'en', label: 'En' },
@@ -33,6 +34,23 @@ export function Navbar() {
   const ready = isSessionReady
   const profileRef = useRef<HTMLDivElement>(null)
   const navigationRef = useRef<HTMLDivElement>(null)
+  const headerRowRef = useRef<HTMLDivElement>(null)
+  const leftRef = useRef<HTMLDivElement>(null)
+  const logoRef = useRef<HTMLAnchorElement>(null)
+  const actionsRef = useRef<HTMLDivElement>(null)
+  const linkMeasureRef = useRef<HTMLDivElement>(null)
+  const moreMeasureRef = useRef<HTMLSpanElement>(null)
+  const placeholderMeasureRef = useRef<HTMLSpanElement>(null)
+  const searchFormRef = useRef<HTMLFormElement>(null)
+  const searchButtonRef = useRef<HTMLButtonElement>(null)
+  const searchInputRef = useRef<HTMLInputElement>(null)
+  const [overflowLevel, setOverflowLevel] = useState<0 | 2 | 3 | 4>(0)
+  const [searchMinWidth, setSearchMinWidth] = useState(120)
+  const [searchIconMinWidth, setSearchIconMinWidth] = useState(64)
+  const [desktopNav, setDesktopNav] = useState(false)
+  const [compactSearch, setCompactSearch] = useState(false)
+  const [searchExpanded, setSearchExpanded] = useState(false)
+  const [moreOpen, setMoreOpen] = useState(false)
   useDialogFocus(mobileOpen, navigationRef, () => setMobileOpen(false))
 
   // Close profile dropdown on outside click
@@ -61,7 +79,35 @@ export function Navbar() {
     const query = search.trim()
     router.push(query ? `/courses?search=${encodeURIComponent(query)}` : '/courses')
     setMobileOpen(false)
+    setSearchExpanded(false)
   }
+
+  const expandCompactSearch = () => {
+    const input = searchInputRef.current
+    const placeholder = placeholderMeasureRef.current
+    if (!desktopNav && input && placeholder && (compactSearch || input.getBoundingClientRect().width < placeholder.getBoundingClientRect().width + 4)) {
+      setSearchExpanded(true)
+      return true
+    }
+    return false
+  }
+
+  useEffect(() => {
+    if (searchExpanded) searchInputRef.current?.focus()
+  }, [searchExpanded])
+
+  useEffect(() => {
+    if (!searchExpanded) return
+    const closeOutside = (event: PointerEvent | FocusEvent) => {
+      if (event.target instanceof Node && !searchFormRef.current?.contains(event.target)) setSearchExpanded(false)
+    }
+    document.addEventListener('pointerdown', closeOutside)
+    document.addEventListener('focusin', closeOutside)
+    return () => {
+      document.removeEventListener('pointerdown', closeOutside)
+      document.removeEventListener('focusin', closeOutside)
+    }
+  }, [searchExpanded])
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 10)
@@ -77,14 +123,76 @@ export function Navbar() {
   }, [mobileOpen])
 
   const navLinks = [
-    { label: t('home'), href: ROUTES.home },
-    { label: t('courses'), href: ROUTES.courses },
-    { label: t('programs'), href: ROUTES.programs },
-    { label: t('faculty'), href: '/faculty' },
-    { label: t('blog'), href: '/blogs' },
-    { label: t('aboutUs'), href: '/about' },
-    { label: t('contact'), href: ROUTES.contact },
+    { key: 'home', label: t('home'), href: ROUTES.home },
+    { key: 'programs', label: t('programs'), href: ROUTES.programs },
+    { key: 'courses', label: t('courses'), href: ROUTES.courses },
+    { key: 'aboutUs', label: t('aboutUs'), href: '/about' },
+    { key: 'faculty', label: t('faculty'), href: '/faculty' },
+    { key: 'blog', label: t('blog'), href: '/blogs' },
+    { key: 'contact', label: t('contact'), href: ROUTES.contact },
   ]
+  const overflowLinks = navLinks.filter(link => overflowLevel > 0 && (
+    link.key === 'faculty' || link.key === 'contact' || (overflowLevel >= 3 && link.key === 'blog') || (overflowLevel === 4 && link.key === 'aboutUs')
+  ))
+
+  useEffect(() => {
+    const row = headerRowRef.current
+    const left = leftRef.current
+    const logo = logoRef.current
+    const actions = actionsRef.current
+    const links = linkMeasureRef.current
+    const more = moreMeasureRef.current
+    const placeholder = placeholderMeasureRef.current
+    const searchForm = searchFormRef.current
+    const searchButton = searchButtonRef.current
+    if (!row || !left || !logo || !actions || !links || !more || !placeholder || !searchForm || !searchButton) return
+
+    let active = true
+    const measure = () => {
+      if (!active) return
+      const rowStyle = getComputedStyle(row)
+      const innerWidth = row.getBoundingClientRect().width - parseFloat(rowStyle.paddingLeft) - parseFloat(rowStyle.paddingRight)
+      const gap = parseFloat(rowStyle.columnGap)
+      const leftGap = parseFloat(getComputedStyle(left).columnGap)
+      const searchStyle = getComputedStyle(searchForm)
+      const searchChrome = searchButton.getBoundingClientRect().width + parseFloat(searchStyle.columnGap)
+        + parseFloat(searchStyle.paddingLeft) + parseFloat(searchStyle.paddingRight)
+        + parseFloat(searchStyle.borderLeftWidth) + parseFloat(searchStyle.borderRightWidth)
+      const minimum = Math.ceil(placeholder.getBoundingClientRect().width + searchChrome + 4)
+      const logoWidth = logo.getBoundingClientRect().width || Number(logo.querySelector('img')?.getAttribute('width') ?? 83)
+      const minimumLeft = logoWidth + leftGap + minimum
+      const available = innerWidth - actions.getBoundingClientRect().width - minimumLeft - gap * 2
+      const widths = Array.from(links.children).map(item => item.getBoundingClientRect().width)
+      const linkGap = parseFloat(getComputedStyle(links).columnGap)
+      const required = (hidden: number[]) => {
+        const shown = widths.filter((_, index) => !hidden.includes(index))
+        if (hidden.length) shown.push(more.getBoundingClientRect().width)
+        return shown.reduce((sum, width) => sum + width, 0) + (shown.length - 1) * linkGap
+      }
+      // Keep the compact primary links until even they cannot fit beside search.
+      const desktop = required([3, 4, 5, 6]) <= available - 2
+      const level = required([]) <= available - 2 ? 0
+        : required([4, 6]) <= available - 2 ? 2
+          : required([4, 5, 6]) <= available - 2 ? 3 : 4
+      setSearchMinWidth(minimum)
+      setSearchIconMinWidth(Math.ceil(searchChrome + 4))
+      setOverflowLevel(level)
+      setDesktopNav(desktop)
+      setCompactSearch(!desktop && searchForm.getBoundingClientRect().width < minimum)
+      if (desktop) { setMobileOpen(false); setSearchExpanded(false) }
+      if (!desktop || level === 0) setMoreOpen(false)
+    }
+    const observer = new ResizeObserver(measure)
+    for (const element of [row, actions, links, more, placeholder, searchForm]) observer.observe(element)
+    window.addEventListener('resize', measure)
+    void document.fonts.ready.then(measure)
+    measure()
+    return () => {
+      active = false
+      observer.disconnect()
+      window.removeEventListener('resize', measure)
+    }
+  }, [locale])
 
   return (
     <>
@@ -93,10 +201,11 @@ export function Navbar() {
           scrolled ? 'shadow-[0px_1px_3px_0px_rgba(0,0,0,0.08)]' : ''
         }`}
       >
-        <div className="container mx-auto flex items-center justify-between px-5 py-2">
+        <div ref={headerRowRef} className="container mx-auto flex items-center justify-between gap-4 px-5 py-2">
           {/* Left: Logo + Search */}
-          <div className="flex items-center gap-4 min-w-0 md:gap-6">
+          <div ref={leftRef} className="flex flex-1 items-center gap-4 min-w-0 md:gap-6">
             <Link
+              ref={logoRef}
               href="/"
               onClick={(event) => {
                 if (pathname !== '/' || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button !== 0) return
@@ -105,7 +214,7 @@ export function Navbar() {
                 setProfileOpen(false)
                 window.scrollTo({ top: 0, left: 0, behavior: 'instant' })
               }}
-              className="flex items-center gap-2 shrink-0 transition-opacity duration-200 hover:opacity-80"
+              className={`${searchExpanded ? 'hidden' : 'flex'} items-center gap-2 shrink-0 transition-opacity duration-200 hover:opacity-80`}
             >
               <Image
                 src="/images/logo.svg"
@@ -119,34 +228,44 @@ export function Navbar() {
             </Link>
 
             <form
+              ref={searchFormRef}
               role="search"
               action="/courses"
               method="get"
               onSubmit={submitSearch}
+              style={{ minWidth: desktopNav ? searchMinWidth : searchIconMinWidth }}
               className="flex items-center gap-2 rounded-xl border border-solid border-[var(--color-brand-primary-50)] p-2 transition-all duration-200 focus-within:border-[var(--color-secondary-blue-400)] focus-within:shadow-[0_0_0_3px_rgba(59,130,246,0.15)] w-[180px] sm:w-[200px] md:w-[200px] lg:w-[295px] max-md:flex-1"
             >
               <label htmlFor="course-search" className="sr-only">
                 {t('searchCourses')}
               </label>
-              <Search
-                className="h-6 w-6 shrink-0 text-[var(--color-brand-primary-200)]"
-                strokeWidth={1.5}
-              />
+              <button ref={searchButtonRef} type="submit" onClick={event => { if (!searchExpanded && expandCompactSearch()) event.preventDefault() }} aria-label={t('searchCourses')} className="flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-md text-[var(--color-brand-primary-200)] hover:bg-[var(--color-secondary-blue-50)] hover:text-[#1d4ed8] focus-visible:outline-2 focus-visible:outline-[#2563eb]">
+                <Search className="h-6 w-6" strokeWidth={1.5} aria-hidden />
+              </button>
               <input
+                ref={searchInputRef}
                 id="course-search"
                 name="search"
                 type="search"
                 value={search}
+                onFocus={expandCompactSearch}
+                onKeyDown={event => {
+                  if (event.key === 'Escape' && searchExpanded) {
+                    setSearchExpanded(false)
+                    searchButtonRef.current?.focus()
+                  }
+                }}
                 onChange={(event) => setSearch(event.target.value)}
-                placeholder={t('courses')}
-                className="w-full bg-transparent font-sans text-sm leading-[150%] text-[var(--color-text-body-secondary)] placeholder:text-[var(--color-brand-primary-200)] outline-none"
+                placeholder={compactSearch && !searchExpanded ? '' : t('courses')}
+                className="min-w-0 w-full bg-transparent font-sans text-sm leading-[150%] text-[var(--color-text-body-secondary)] placeholder:text-[var(--color-brand-primary-200)] outline-none [&::-webkit-search-cancel-button]:appearance-none"
               />
+              {searchExpanded && <button type="button" aria-label={t('closeSearch')} onClick={() => { setSearchExpanded(false); searchButtonRef.current?.focus() }} className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md text-[var(--color-text-body-secondary)] hover:bg-[var(--color-secondary-blue-50)] focus-visible:outline-2 focus-visible:outline-[#2563eb]"><X className="h-4 w-4" aria-hidden /></button>}
             </form>
           </div>
 
           {/* Middle: Nav links */}
-          <nav aria-label="Primary" className="hidden items-center gap-6 xl:flex flex-row justify-center">
-            {navLinks.map((link) => (
+          <nav aria-label="Primary" className={`${desktopNav ? 'flex' : 'hidden'} shrink-0 items-center gap-6 flex-row justify-center`}>
+            {navLinks.filter(link => !overflowLinks.includes(link)).map((link) => (
               <Link
                 key={link.label}
                 href={link.href}
@@ -155,10 +274,27 @@ export function Navbar() {
                 {link.label}
               </Link>
             ))}
+            {overflowLinks.length > 0 && <DropdownMenu open={moreOpen} onOpenChange={setMoreOpen}>
+              <DropdownMenuTrigger className="inline-flex h-11 items-center gap-1 whitespace-nowrap font-sans text-sm leading-5 font-normal text-[var(--color-text-body-secondary)] transition-colors hover:text-[#1d4ed8] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2563eb]">
+                {t('more')}<ChevronDown className="h-4 w-4" aria-hidden />
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="end" className="min-w-40 bg-white text-[var(--color-text-body-secondary)]">
+                {overflowLinks.map(link => <DropdownMenuItem key={link.key} render={<Link href={link.href} />} className="min-h-11 px-3 font-sans text-sm" onClick={() => setMoreOpen(false)}>{link.label}</DropdownMenuItem>)}
+                <DropdownMenuSeparator className="md:hidden" />
+                <DropdownMenuItem className="min-h-11 px-3 md:hidden" onClick={() => { switchLocale(locale === 'bn' ? 'en' : 'bn'); setMoreOpen(false) }}><Globe className="h-4 w-4" aria-hidden />{locale === 'bn' ? 'English' : 'বাংলা'}</DropdownMenuItem>
+                {ready && (isAuthenticated ? <>
+                  <DropdownMenuItem render={<Link href={ROUTES.student.dashboard} />} className="min-h-11 px-3 md:hidden" onClick={() => setMoreOpen(false)}>{t('dashboard')}</DropdownMenuItem>
+                  <DropdownMenuItem disabled={logoutMutation.isPending} className="min-h-11 px-3 md:hidden" onClick={() => { setMoreOpen(false); logoutMutation.mutate() }}>{t('logout')}</DropdownMenuItem>
+                </> : <>
+                  <DropdownMenuItem render={<Link href={ROUTES.login} />} className="min-h-11 px-3 md:hidden" onClick={() => setMoreOpen(false)}>{t('login')}</DropdownMenuItem>
+                  <DropdownMenuItem render={<Link href={ROUTES.signup} />} className="min-h-11 px-3 md:hidden" onClick={() => setMoreOpen(false)}>{t('signup')}</DropdownMenuItem>
+                </>)}
+              </DropdownMenuContent>
+            </DropdownMenu>}
           </nav>
 
           {/* Right: Cart (always visible) + Language/Auth (desktop only) */}
-          <div className="flex items-center justify-end gap-1 shrink-0 md:gap-3">
+          <div ref={actionsRef} className={`${searchExpanded ? 'hidden' : 'flex'} items-center justify-end gap-1 shrink-0 md:gap-3`}>
             <Link
               href="/cart"
               aria-label={cartCount > 0 ? `Shopping cart, ${cartCount} items` : 'Shopping cart'}
@@ -266,17 +402,24 @@ export function Navbar() {
               aria-label="Open menu"
               aria-expanded={mobileOpen}
               aria-controls="mobile-navigation"
-              className="flex h-11 w-11 items-center justify-center rounded-sm transition-colors duration-200 hover:bg-[var(--color-neutral-100)] xl:hidden"
+              className={`${desktopNav ? 'hidden' : 'flex'} h-11 w-11 items-center justify-center rounded-sm transition-colors duration-200 hover:bg-[var(--color-neutral-100)]`}
             >
               <Menu className="h-6 w-6 text-[var(--color-text-body-secondary)]" />
             </button>
           </div>
         </div>
+        <div aria-hidden="true" className="pointer-events-none invisible fixed inset-0 overflow-hidden">
+          <div ref={linkMeasureRef} className="flex w-max gap-6 font-sans text-sm leading-5 font-normal">
+            {navLinks.map(link => <span key={link.key} className="shrink-0 whitespace-nowrap">{link.label}</span>)}
+          </div>
+          <span ref={moreMeasureRef} className="inline-flex items-center gap-1 whitespace-nowrap font-sans text-sm leading-5 font-normal">{t('more')}<ChevronDown className="h-4 w-4" /></span>
+          <span ref={placeholderMeasureRef} className="inline-block whitespace-nowrap font-sans text-sm leading-[150%]">{t('courses')}</span>
+        </div>
       </header>
 
       {/* Backdrop */}
       <div
-        className={`fixed inset-0 z-50 bg-black/40 transition-opacity duration-300 xl:hidden ${
+        className={`fixed inset-0 z-50 bg-black/40 transition-opacity duration-300 ${desktopNav ? 'hidden' : ''} ${
           mobileOpen ? 'opacity-100' : 'pointer-events-none opacity-0'
         }`}
         onClick={() => setMobileOpen(false)}
@@ -293,7 +436,7 @@ export function Navbar() {
         aria-label="Navigation menu"
         aria-hidden={!mobileOpen}
         inert={!mobileOpen}
-        className={`fixed inset-y-0 left-0 z-50 w-[280px] bg-white shadow-2xl transition-transform duration-300 ease-in-out xl:hidden ${
+        className={`fixed inset-y-0 left-0 z-50 w-[280px] bg-white shadow-2xl transition-transform duration-300 ease-in-out ${desktopNav ? 'hidden' : ''} ${
           mobileOpen ? 'translate-x-0' : '-translate-x-full'
         }`}
       >

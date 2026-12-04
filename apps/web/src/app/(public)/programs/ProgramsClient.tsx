@@ -259,8 +259,8 @@ export default function ProgramsClient() {
 
   return (
     <div className="w-full relative min-h-screen bg-[#f5f5f5]">
-      <div className="w-full h-[200px] bg-cover bg-center bg-no-repeat sm:h-[240px] md:h-[282px]" style={{ backgroundImage: "url('/images/programs-header-bg.png')" }}>
-        <div className="mx-auto max-w-[1440px] flex flex-col gap-2 px-4 pt-14 sm:gap-3 sm:px-5 sm:pt-16 md:pt-20 lg:px-10">
+      <div className="w-full h-[168px] bg-cover bg-center bg-no-repeat sm:h-[208px] md:h-[242px]" style={{ backgroundImage: "url('/images/programs-header-bg.png')" }}>
+        <div className="mx-auto max-w-[1440px] flex flex-col gap-2 px-4 pt-6 sm:gap-3 sm:px-5 sm:pt-8 md:pt-10 lg:px-10">
           <h1 className="text-[28px] font-medium leading-[34px] tracking-[-1px] text-white font-heading sm:text-[36px] sm:leading-[42px] md:text-[48px] md:leading-[56px]">{t('programs.title')}</h1>
           <p className="text-sm leading-5 text-white/80 font-sans sm:text-base sm:leading-6">{t('programs.subtitle')}</p>
         </div>

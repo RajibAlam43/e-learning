@@ -121,11 +121,11 @@ export default function CourseDetailClient({ slug, initialData }: CourseDetailCl
   return (
     <main className="min-h-screen bg-white">
       <section
-        className="pt-[48px] pb-16 bg-cover bg-center"
+        className="pt-6 sm:pt-8 pb-16 bg-cover bg-center"
         style={{ backgroundImage: "url('/images/course-detail-page-hero.png')" }}
       >
         <div className="container mx-auto px-5 flex flex-col items-start gap-20">
-          <section className="flex w-full flex-col items-start gap-12">
+          <section className="flex w-full flex-col items-start gap-6">
             <div className="flex items-center gap-2">
               <Link href="/courses" className="group flex items-center gap-2 no-underline hover:opacity-80 transition-all duration-200 flex gap-2 items-center">
                 <Image src="/Back-Icon.svg" alt="" width={24} height={24} className="h-6 w-6 cursor-pointer transition-transform duration-200 group-hover:-translate-x-1" />

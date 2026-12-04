@@ -44,7 +44,9 @@
     "contact": "যোগাযোগ",
     "getStarted": "শুরু করুন",
     "searchCourses": "কোর্স অনুসন্ধান করুন",
-    "menu": "মেনু"
+    "menu": "মেনু",
+    "more": "আরও",
+    "closeSearch": "অনুসন্ধান বন্ধ করুন"
   },
   "auth": {
     "login": {
@@ -489,7 +491,7 @@
     },
     "badge": {
       "selfPaced": "স্ব-গতিতে",
-      "cohortBased": "কোহোর্ট-ভিত্তিক"
+      "cohortBased": "ব্যাচ-ভিত্তিক"
     },
     "card": {
       "seeDetails": "বিস্তারিত দেখুন",
@@ -547,7 +549,7 @@
       },
       "studyMode": {
         "selfPaced": "স্ব-গতিতে",
-        "cohortBased": "কোহোর্ট-ভিত্তিক"
+        "cohortBased": "ব্যাচ-ভিত্তিক"
       },
       "scheduleInfo": {
         "semesterLabel": "সেমিস্টার",

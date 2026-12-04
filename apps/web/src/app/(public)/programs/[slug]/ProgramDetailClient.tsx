@@ -140,8 +140,8 @@ export default function ProgramDetailClient({ slug, initialData }: ProgramDetail
 
   return (
     <main className="min-h-screen bg-white">
-      <section className="relative pt-[48px] pb-16 bg-cover bg-center" style={{ backgroundImage: "url('/images/programs-header-bg.png')" }}>
-        <div className="container relative z-10 mx-auto flex flex-col items-start gap-10 px-5">
+      <section className="relative pt-6 sm:pt-8 pb-16 bg-cover bg-center" style={{ backgroundImage: "url('/images/programs-header-bg.png')" }}>
+        <div className="container relative z-10 mx-auto flex flex-col items-start gap-6 px-5">
           <Link href="/programs" className="group flex items-center gap-2 no-underline hover:opacity-80 transition-all duration-200">
             <ChevronLeft className="h-6 w-6 text-white transition-transform duration-200 group-hover:-translate-x-1" />
             <span className="underline leading-6 font-medium text-white font-sans">{t('allPrograms')}</span>
