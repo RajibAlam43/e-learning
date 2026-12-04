@@ -24,6 +24,7 @@ import { Star } from 'lucide-react'
 import { useCreateCourseReview } from '@/hooks/useStudentDashboard'
 import { useState } from 'react'
 import { EnrollmentButton } from '@/components/public/EnrollmentButton'
+import { StickyEnrollment } from '@/components/public/StickyEnrollment'
 import { CourseEligibilityNotice } from '@/components/academic/CourseEligibilityNotice'
 import { useTranslations } from 'next-intl'
 import {
@@ -181,7 +182,15 @@ export default function CourseDetailClient({ slug, initialData }: CourseDetailCl
             </div>
           </section>
 
-          <section className="flex w-full h-[220px] items-start flex-wrap overflow-hidden rounded-xl border-2 border-white gap-y-5 max-lg:h-[84px] max-lg:flex-nowrap max-lg:items-stretch mb-[-105px] lg:mb-[-170px]">
+          <StickyEnrollment className="w-full mb-[-105px] lg:mb-[-170px]" compact={<div className="flex h-20 items-stretch">
+            <div className="relative w-14 shrink-0 min-[390px]:w-[81px]">{course.thumbnailUrl && <Image src={course.thumbnailUrl} alt={course.title ?? ''} fill className="object-cover" sizes="81px" />}</div>
+            <div className="flex min-w-0 flex-1 items-center justify-between gap-2 px-3 py-2 sm:px-5">
+              <p className="m-0 whitespace-nowrap font-sans text-lg font-semibold leading-6 tracking-[-1px] text-[#1b1c1a] min-[390px]:text-2xl">{priceDisplay}</p>
+              {!isEnrolled && course.enrollable === false ? <span aria-disabled="true" className="flex h-11 shrink-0 items-center rounded-md bg-[#e8e8e6] px-4 text-sm font-semibold text-[#8a8a86]">{t('courses.detail.closed')}</span>
+                : <EnrollmentButton compact href={isEnrolled ? `/student/courses/${course.id ?? slug}` : `/courses/${slug}/checkout`}>{isEnrolled ? <><PlayCircle className="h-4 w-4" /><span className="sr-only sm:not-sr-only">{t('courses.detail.continueLearning')}</span></> : <>{t('courses.detail.enrollShort')}<ChevronRight className="h-4 w-4" /></>}</EnrollmentButton>}
+            </div>
+          </div>}>
+          <section className="flex w-full h-[220px] items-start flex-wrap overflow-hidden rounded-xl border-2 border-white gap-y-5 max-lg:h-[84px] max-lg:flex-nowrap max-lg:items-stretch">
             <div className="relative h-[220px] w-[220px] shrink-0 bg-[#e8ebf1] max-lg:h-[84px] max-lg:w-[118px]">
               {course.thumbnailUrl && (
                 <Image src={course.thumbnailUrl} alt={course.title ?? ui('course')} fill className="object-cover" />
@@ -262,6 +271,7 @@ export default function CourseDetailClient({ slug, initialData }: CourseDetailCl
               )}
             </div>
           </section>
+          </StickyEnrollment>
         </div>
       </section>
 
