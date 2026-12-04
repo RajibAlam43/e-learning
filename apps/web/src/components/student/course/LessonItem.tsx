@@ -1,6 +1,7 @@
 'use client'
 
 import { useTranslations } from 'next-intl'
+import { useStudentPreview } from './StudentPreviewContext'
 
 import Link from 'next/link'
 import { CalendarDays, CheckCircle2, FileQuestion, Lock, Play, Video } from 'lucide-react'
@@ -10,17 +11,19 @@ interface LessonItemProps {
   item: StudentCourseItem
   isActive: boolean
   courseId: string
+  sectionAccessible?: boolean
 }
 
-const LessonItem = ({ item, isActive, courseId }: LessonItemProps) => {
+const LessonItem = ({ item, isActive, courseId, sectionAccessible = true }: LessonItemProps) => {
   const ui = useTranslations('privateUi')
+  const preview = useStudentPreview()
 
   const title = item.itemType === 'QUIZ'
     ? item.quiz.quizTitle
     : item.itemType === 'LIVE_CLASS'
       ? item.liveClass.title
       : item.lesson.lessonTitle
-  const isLocked = item.itemType === 'QUIZ' ? item.quiz.isAccessible === false : false
+  const isLocked = !sectionAccessible || (item.itemType === 'QUIZ' ? item.quiz.isAccessible === false : item.itemType === 'LESSON' ? item.lesson.isAccessible === false : false)
   const isCompleted = item.itemType === 'QUIZ'
     ? item.quiz.completed
     : item.itemType === 'LIVE_CLASS'
@@ -44,7 +47,7 @@ const LessonItem = ({ item, isActive, courseId }: LessonItemProps) => {
     : item.itemType === 'LIVE_CLASS'
       ? item.liveClass.status === 'LIVE' ? Video : CalendarDays
       : Play
-  const href = `/student/courses/${courseId}?lessonId=${item.itemId}`
+  const href = `${preview?.route ?? `/student/courses/${courseId}`}?lessonId=${item.itemId}`
 
   // Locked item
   if (isLocked) {

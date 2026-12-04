@@ -1,6 +1,7 @@
 'use client'
 
 import { useTranslations } from 'next-intl'
+import { useStudentPreview } from './StudentPreviewContext'
 
 import { useState, useId } from 'react'
 import { ChevronLeft, ChevronRight } from 'lucide-react'
@@ -28,6 +29,7 @@ interface QuizSectionProps {
 
 export default function QuizSection({ questions, quizTitle, courseName, moduleName, categoryName, onComplete, isSubmitting = false, answers, onAnswersChange, locked = false }: QuizSectionProps) {
   const ui = useTranslations('privateUi')
+  const preview = useStudentPreview()
 
   const [currentIndex, setCurrentIndex] = useState(0)
   const [selectionError, setSelectionError] = useState(false)
@@ -46,14 +48,14 @@ export default function QuizSection({ questions, quizTitle, courseName, moduleNa
   }
 
   const goNext = () => {
-    if (!selectedAnswer) {
+    if (!preview && !selectedAnswer) {
       setSelectionError(true)
       return
     }
     if (currentIndex < total - 1) {
       setCurrentIndex((i) => i + 1)
     } else {
-      onComplete(answers)
+      if (!preview) onComplete(answers)
     }
   }
 
@@ -67,7 +69,7 @@ export default function QuizSection({ questions, quizTitle, courseName, moduleNa
     <div className='flex flex-col gap-6'>
       {/* Breadcrumb */}
       <Breadcrumb items={[
-        { label: ui('myCourses'), href: '/student/courses' },
+        { label: ui('myCourses'), href: preview ? undefined : '/student/courses' },
         { label: courseName },
         { label: moduleName },
       ]} />
@@ -116,7 +118,7 @@ export default function QuizSection({ questions, quizTitle, courseName, moduleNa
 
         {/* Answer options */}
         <form className='w-full'>
-          <fieldset disabled={locked || isSubmitting} className='grid gap-4'>
+          <fieldset disabled={!!preview || locked || isSubmitting} className='grid gap-4'>
             <legend className='sr-only'>{ui('selectOneAnswer')}</legend>
             {current.options.map((option) => (
               <label
@@ -166,7 +168,7 @@ export default function QuizSection({ questions, quizTitle, courseName, moduleNa
         <button
           type='button'
           onClick={goNext}
-          disabled={isSubmitting || locked}
+          disabled={isSubmitting || locked || (!!preview && currentIndex === total - 1)}
           className='inline-flex h-10 md:h-11 items-center justify-center gap-1.5 md:gap-2 px-3 md:px-5 py-2.5 rounded-md shadow-[inset_0px_1px_0px_#ffffff1f,inset_0px_-1px_0px_#0000002e] bg-[linear-gradient(20deg,rgba(79,103,216,1)_0%,rgba(58,79,194,1)_60%,rgba(46,63,168,1)_100%)] cursor-pointer disabled:cursor-wait disabled:opacity-60'
         >
           <span className='text-xs md:text-sm font-medium text-white'>

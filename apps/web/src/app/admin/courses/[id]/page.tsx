@@ -5,6 +5,7 @@ import { CourseOfferings } from '@/components/admin/course/CourseOfferings'
 import { CourseBlueprintPanel } from '@/components/admin/course/CourseBlueprintPanel'
 
 import { use } from 'react'
+import { useTranslations } from 'next-intl'
 import { useState } from 'react'
 import { toast } from 'sonner'
 import { ArrowLeft, BookOpen } from 'lucide-react'
@@ -30,6 +31,7 @@ export default function CourseDetailPage({
 }: {
   params: Promise<{ id: string }>
 }) {
+  const t = useTranslations('courseManagement')
   const { id } = use(params)
   const { data: course, isLoading, isError } = useAdminCourse(id)
   const publishCourse = usePublishCourse()
@@ -93,6 +95,8 @@ export default function CourseDetailPage({
             <StatusBadge status={course.status ?? 'DRAFT'} />
           </div>
         </div>
+        <div className="flex flex-wrap items-center gap-3">
+        <Link href={`/admin/courses/${id}/preview`} className="inline-flex min-h-11 items-center justify-center rounded-md border border-blue-200 bg-white px-4 text-sm font-medium text-[#1c3873] hover:bg-blue-50">{t('studentPreview')}</Link>
         <Button
           onClick={handleTogglePublish}
           disabled={publishCourse.isPending || unpublishCourse.isPending}
@@ -107,6 +111,7 @@ export default function CourseDetailPage({
                 ? 'Unpublish'
                 : 'Publish'}
         </Button>
+        </div>
       </div>
 
       {/* Tabs */}

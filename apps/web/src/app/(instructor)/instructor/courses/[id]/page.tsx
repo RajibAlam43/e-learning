@@ -26,7 +26,7 @@ export default function TeacherCoursePage({ params }: { params: Promise<{ id: st
     {course.isLoading ? <p role="status">{t('loading')}</p> : course.isError || !course.data ? <div role="alert" className="grid gap-3"><p>{t('loadError')}</p><button type="button" className={button + ' w-fit'} onClick={() => course.refetch()}>{t('retry')}</button></div> : <>
       <header className="flex min-w-0 flex-wrap items-start justify-between gap-4">
         <div className="min-w-0"><h1 className="break-words font-heading text-2xl font-semibold text-[#1c3873] sm:text-3xl">{course.data.titleEn || course.data.title}</h1><div className="mt-2 flex flex-wrap items-center gap-3 text-sm text-slate-600"><StatusBadge status={course.data.status ?? 'DRAFT'} />{course.data.semester?.name && <span>{course.data.semester.name}</span>}</div></div>
-        {course.data.status === 'PUBLISHED' && <Link href={`/courses/${course.data.slug}`} className={button}>{t('preview')}<ExternalLink aria-hidden className="h-4 w-4" /></Link>}
+        <Link href={`/instructor/courses/${id}/preview`} className={button}>{t('studentPreview')}<ExternalLink aria-hidden className="h-4 w-4" /></Link>
       </header>
       <Tabs defaultValue="overview" className="min-w-0">
         <div className="max-w-full overflow-x-auto"><TabsList variant="line" aria-label={course.data.title}><TabsTrigger value="overview">{t('overview')}</TabsTrigger><TabsTrigger value="curriculum">{t('curriculum')}</TabsTrigger><TabsTrigger value="students">{t('students')}</TabsTrigger><TabsTrigger value="announcements">{t('announcements')}</TabsTrigger></TabsList></div>

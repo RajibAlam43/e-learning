@@ -148,6 +148,24 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/editor/blogs/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Read an editable article */
+        get: operations["editorBlog"];
+        /** Save a draft and unpublish any existing article */
+        put: operations["saveBlog"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/admin/settings/{key}": {
         parameters: {
             query?: never;
@@ -1163,6 +1181,58 @@ export interface paths {
          * @description Publish an announcement immediately. Instructors must be assigned to the course; administrators may publish to any course.
          */
         post: operations["createCourseAnnouncement"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/editor/blogs": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List own articles, or all articles for admins */
+        get: operations["editorBlogs"];
+        put?: never;
+        /** Create an article draft */
+        post: operations["createBlog"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/editor/blogs/{id}/{action}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Submit, independently review or unpublish an article */
+        post: operations["reviewBlog"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/editor/blogs/cover-upload": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Upload an article cover image */
+        post: operations["blogCover"];
         delete?: never;
         options?: never;
         head?: never;
@@ -2863,15 +2933,15 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/public/faculty": {
+    "/public/faculty/teachers": {
         parameters: {
             query?: never;
             header?: never;
             path?: never;
             cookie?: never;
         };
-        /** List visible faculty grouped in display order */
-        get: operations["publicFaculty"];
+        /** List actual public teacher profiles for the faculty page */
+        get: operations["teachers"];
         put?: never;
         post?: never;
         delete?: never;
@@ -3043,6 +3113,74 @@ export interface paths {
          * @description Get all categories localized using lang or Accept-Language.
          */
         get: operations["getAllCategories"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/public/blogs": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Browse published articles */
+        get: operations["publicBlogs"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/public/blogs/{slug}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Read a published article */
+        get: operations["publicBlog"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/public/about/people": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List About Us directors, advisors and other profiles in display order */
+        get: operations["publicFaculty"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/public/faculty": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List About Us directors, advisors and other profiles in display order */
+        get: operations["publicFaculty_1"];
         put?: never;
         post?: never;
         delete?: never;
@@ -3388,6 +3526,74 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/instructor/courses/{courseId}/student-preview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Preview an assigned offering as a newly enrolled student without enrollment */
+        get: operations["course"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/instructor/courses/{courseId}/student-preview/quizzes/{quizId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Preview quiz questions without starting an attempt or revealing answers */
+        get: operations["quiz"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/instructor/courses/{courseId}/student-preview/lessons/{lessonId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Preview a published, released lesson without student progress */
+        get: operations["lesson"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/instructor/courses/{courseId}/student-preview/lessons/{lessonId}/playback": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Preview lesson media without recording playback progress */
+        get: operations["playback_1"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/checkout/orders/{orderId}": {
         parameters: {
             query?: never;
@@ -3721,6 +3927,59 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        SaveBlogRequest: {
+            title: string;
+            titleEn?: string;
+            slug: string;
+            authorName?: string;
+            topicTag?: string;
+            excerpt?: string;
+            excerptEn?: string;
+            coverObjectKey?: string;
+            body: {
+                [key: string]: unknown;
+            };
+            bodyEn?: {
+                [key: string]: unknown;
+            };
+            /** Format: int64 */
+            revision?: number;
+        };
+        BlogPostResponse: {
+            /** Format: uuid */
+            id?: string;
+            title?: string;
+            titleEn?: string;
+            slug?: string;
+            excerpt?: string;
+            excerptEn?: string;
+            coverObjectKey?: string;
+            coverUrl?: string;
+            body?: {
+                [key: string]: unknown;
+            };
+            bodyEn?: {
+                [key: string]: unknown;
+            };
+            status?: string;
+            /** Format: uuid */
+            authorId?: string;
+            authorName?: string;
+            topicTag?: string;
+            /** Format: uuid */
+            lastEditorId?: string;
+            /** Format: uuid */
+            submitterId?: string;
+            /** Format: uuid */
+            reviewerId?: string;
+            reviewNote?: string;
+            /** Format: date-time */
+            publishedAt?: string;
+            /** Format: date-time */
+            updatedAt?: string;
+            /** Format: int64 */
+            revision?: number;
+        };
         UpsertAppSettingRequest: {
             value: {
                 [key: string]: unknown;
@@ -4719,6 +4978,30 @@ export interface components {
             /** Format: date-time */
             createdAt?: string;
         };
+        BlogReviewRequest: {
+            /** Format: int64 */
+            revision: number;
+            note?: string;
+        };
+        CreateThumbnailUploadRequest: {
+            /** @enum {string} */
+            ownerType: "COURSE" | "COLLECTION" | "MEDIA_ASSET" | "FACULTY" | "ARTICLE";
+            filename: string;
+            contentType: string;
+            /** Format: int64 */
+            sizeBytes?: number;
+        };
+        ThumbnailUploadResponse: {
+            objectKey?: string;
+            publicUrl?: string;
+            uploadUrl?: string;
+            method?: string;
+            contentType?: string;
+            /** Format: int64 */
+            sizeBytes?: number;
+            /** Format: date-time */
+            expiresAt?: string;
+        };
         CreateCheckoutOrderItemRequest: {
             /** @enum {string} */
             itemType: "COURSE" | "COLLECTION" | "SEMESTER";
@@ -4737,24 +5020,6 @@ export interface components {
             expectedCredits: number;
             /** Format: uuid */
             semesterId?: string;
-        };
-        CreateThumbnailUploadRequest: {
-            /** @enum {string} */
-            ownerType: "COURSE" | "COLLECTION" | "MEDIA_ASSET" | "FACULTY";
-            filename: string;
-            contentType: string;
-            /** Format: int64 */
-            sizeBytes?: number;
-        };
-        ThumbnailUploadResponse: {
-            objectKey?: string;
-            uploadUrl?: string;
-            method?: string;
-            contentType?: string;
-            /** Format: int64 */
-            sizeBytes?: number;
-            /** Format: date-time */
-            expiresAt?: string;
         };
         WithdrawProgramRegistrationRequest: {
             reason: string;
@@ -6886,6 +7151,13 @@ export interface components {
             /** Format: double */
             completionPercentage?: number;
         };
+        BlogPageResponse: {
+            content?: components["schemas"]["BlogPostResponse"][];
+            /** Format: int32 */
+            totalPages?: number;
+            /** Format: int64 */
+            totalElements?: number;
+        };
         ResourceDownloadUrlResponse: {
             downloadUrl?: string;
             /** Format: date-time */
@@ -7288,13 +7560,13 @@ export interface components {
             empty?: boolean;
         };
         PageableObject: {
+            sort?: components["schemas"]["SortObject"];
             paged?: boolean;
             /** Format: int32 */
             pageNumber?: number;
             /** Format: int32 */
             pageSize?: number;
             unpaged?: boolean;
-            sort?: components["schemas"]["SortObject"];
             /** Format: int64 */
             offset?: number;
         };
@@ -7727,6 +7999,54 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+        };
+    };
+    editorBlog: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["BlogPostResponse"];
+                };
+            };
+        };
+    };
+    saveBlog: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SaveBlogRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["BlogPostResponse"];
+                };
             };
         };
     };
@@ -9879,6 +10199,105 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["CourseAnnouncementResponse"];
+                };
+            };
+        };
+    };
+    editorBlogs: {
+        parameters: {
+            query?: {
+                page?: number;
+                size?: number;
+                section?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["BlogPageResponse"];
+                };
+            };
+        };
+    };
+    createBlog: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SaveBlogRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["BlogPostResponse"];
+                };
+            };
+        };
+    };
+    reviewBlog: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                action: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["BlogReviewRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["BlogPostResponse"];
+                };
+            };
+        };
+    };
+    blogCover: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateThumbnailUploadRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ThumbnailUploadResponse"];
                 };
             };
         };
@@ -12916,7 +13335,7 @@ export interface operations {
             };
         };
     };
-    publicFaculty: {
+    teachers: {
         parameters: {
             query?: never;
             header?: never;
@@ -12931,7 +13350,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "*/*": components["schemas"]["FacultyGroupResponse"][];
+                    "*/*": components["schemas"]["FacultyMemberResponse"][];
                 };
             };
         };
@@ -13175,6 +13594,91 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["CategoryResponse"][];
+                };
+            };
+        };
+    };
+    publicBlogs: {
+        parameters: {
+            query?: {
+                page?: number;
+                size?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["BlogPageResponse"];
+                };
+            };
+        };
+    };
+    publicBlog: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["BlogPostResponse"];
+                };
+            };
+        };
+    };
+    publicFaculty: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["FacultyGroupResponse"][];
+                };
+            };
+        };
+    };
+    publicFaculty_1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["FacultyGroupResponse"][];
                 };
             };
         };
@@ -13820,6 +14324,97 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["PageResponseInstructorCourseStudentResponse"];
+                };
+            };
+        };
+    };
+    course: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                courseId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["StudentCourseHomeResponse"];
+                };
+            };
+        };
+    };
+    quiz: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                courseId: string;
+                quizId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["QuizQuestionsResponse"];
+                };
+            };
+        };
+    };
+    lesson: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                courseId: string;
+                lessonId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["LessonContentResponse"];
+                };
+            };
+        };
+    };
+    playback_1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                courseId: string;
+                lessonId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["MediaPlaybackResponse"];
                 };
             };
         };

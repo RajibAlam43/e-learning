@@ -47,6 +47,10 @@ public class MediaPlaybackService {
     return getPlayback(lesson, enrollment);
   }
 
+  public MediaPlaybackResponse preview(Lesson lesson, Enrollment enrollment) {
+    return getPlayback(lesson, enrollment);
+  }
+
   private MediaPlaybackResponse getPlayback(Lesson lesson, Enrollment enrollment) {
     MediaAsset mediaAsset =
         mediaAssetRepository

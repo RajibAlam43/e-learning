@@ -1,6 +1,7 @@
 'use client'
 
 import { useTranslations } from 'next-intl'
+import { useStudentPreview } from './StudentPreviewContext'
 
 import type { components } from '@/types/api'
 
@@ -30,6 +31,7 @@ export default function LessonInfoCard({
   instructorBio,
 }: LessonInfoCardProps) {
   const ui = useTranslations('privateUi')
+  const preview = useStudentPreview()
 
   if (isLoading) {
     return (
@@ -87,7 +89,7 @@ export default function LessonInfoCard({
           aria-pressed={isCompleted}
           aria-label={isCompleted ? ui('lessonMarkedAsComplete') : ui('markLessonAsComplete')}
           onClick={onMarkComplete}
-          disabled={isMarkingComplete}
+          disabled={!!preview || isMarkingComplete}
           className="inline-flex w-full md:w-auto h-11 items-center justify-center gap-2 px-3 md:px-5 py-2.5 rounded-md shadow-[inset_0px_1px_0px_#ffffff1f,inset_0px_-1px_0px_#0000002e] bg-[linear-gradient(20deg,rgba(79,103,216,1)_0%,rgba(58,79,194,1)_60%,rgba(46,63,168,1)_100%)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#3b82f6] disabled:opacity-50 cursor-pointer"
         >
           <DoneRoundedIcon />

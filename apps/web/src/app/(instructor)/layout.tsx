@@ -26,6 +26,7 @@ export default function InstructorLayout({
     { href: '/instructor/dashboard', icon: '/images/dashboard-icon.png', label: t('dashboard') },
     { href: '/instructor/courses', icon: '/images/book-icon.png', label: t('myCourses') },
     { href: '/instructor/live-classes', icon: '/images/live-icon.png', label: t('liveClasses') },
+    { href: '/instructor/blogs', icon: BookOpen, label: t('blog') },
     { href: '/instructor/messages', icon: '/images/envelope-icon.png', label: t('messages') },
     { href: '/instructor/settings', icon: '/images/gear-icon.png', label: t('settings') },
   ]

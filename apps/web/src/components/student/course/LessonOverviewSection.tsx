@@ -1,6 +1,7 @@
 'use client'
 
 import { useTranslations } from 'next-intl'
+import { useStudentPreview } from './StudentPreviewContext'
 
 import { FileText, Image as ImageIcon, Download } from 'lucide-react'
 import VideoPlayer from './VideoPlayer'
@@ -40,6 +41,7 @@ const LessonOverviewSection = ({
   level,
 }: LessonOverviewSectionProps) => {
   const ui = useTranslations('privateUi')
+  const preview = useStudentPreview()
 
   const isCompleted = lesson?.userProgress?.completed ?? false
 
@@ -52,7 +54,7 @@ const LessonOverviewSection = ({
     <div className='flex flex-col gap-6'>
       {/* Breadcrumb */}
       <Breadcrumb items={[
-        { label: ui('myCourses'), href: '/student/courses' },
+        { label: ui('myCourses'), href: preview ? undefined : '/student/courses' },
         { label: course.courseName ?? '' },
         ...(lesson?.sectionId ? [{ label: ui('currentLesson') }] : []),
       ]} />
@@ -67,10 +69,10 @@ const LessonOverviewSection = ({
       )}
 
       {/* Video Player */}
-      <VideoPlayer
+      {lesson?.primaryResource?.viewUrl && lesson.lessonType !== 'VIDEO' ? <a href={lesson.primaryResource.viewUrl} target='_blank' rel='noopener noreferrer' className='flex min-h-32 items-center gap-4 rounded-2xl border border-blue-100 bg-white p-6 text-[#1c3873] hover:bg-blue-50'><FileText className='h-8 w-8 shrink-0' aria-hidden /><span><span className='block font-medium'>{lesson.primaryResource.title || lesson.title}</span><span className='mt-2 block text-sm'>{ui('openLessonContent')}</span></span></a> : <VideoPlayer
         key={lesson?.lessonId}
-        courseId={course.courseId}
-        lessonId={lesson?.lessonId}
+        courseId={preview ? undefined : course.courseId}
+        lessonId={preview ? undefined : lesson?.lessonId}
         initialPosition={lesson?.userProgress?.lastPositionSec}
         playback={playback}
         courseLabel={moduleName ? `${course.courseName} : ${moduleName}` : course.courseName}
@@ -78,7 +80,7 @@ const LessonOverviewSection = ({
         isLoading={isLoading}
         isExpanded={isExpanded}
         onToggleExpand={onToggleExpand}
-      />
+      />}
 
       {/* Lesson Info Card */}
       <LessonInfoCard
@@ -106,7 +108,7 @@ const LessonOverviewSection = ({
                 return (
                   <li key={r.resourceId}>
                     <a
-                      href={r.downloadUrl || '#'}
+                      href={r.viewUrl || r.downloadUrl || '#'}
                       target='_blank'
                       rel='noopener noreferrer'
                       className='flex items-center gap-3 p-3 bg-white rounded-xl border border-blue-100 hover:border-blue-200 hover:bg-blue-50/50 transition-colors'

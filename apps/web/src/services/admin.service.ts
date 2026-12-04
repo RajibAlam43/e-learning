@@ -265,7 +265,7 @@ export const adminService = {
   // uploads the file bytes directly to R2, then we attach the returned objectKey
   // to the entity (course / collection / media asset).
   requestThumbnailUpload: async (data: ThumbnailUploadRequest) => {
-    const res = await apiClient.post<ThumbnailUploadResponse>('/admin/thumbnails/upload-url', data)
+    const res = await apiClient.post<ThumbnailUploadResponse>(data.ownerType === 'ARTICLE' ? '/editor/blogs/cover-upload' : '/admin/thumbnails/upload-url', data)
     return res.data
   },
 

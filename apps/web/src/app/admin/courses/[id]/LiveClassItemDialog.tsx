@@ -7,14 +7,14 @@ import { X } from 'lucide-react'
 import type { AdminCourseSection, CreateLiveClassItemRequest } from '@/types'
 import { useCreateLiveClassItem } from '@/hooks/useAdmin'
 
-export function LiveClassItemDialog({ courseId, sections, onClose }: { courseId: string; sections: AdminCourseSection[]; onClose: () => void }) {
+export function LiveClassItemDialog({ courseId, section, onClose }: { courseId: string; section: AdminCourseSection; onClose: () => void }) {
   const create = useCreateLiveClassItem()
   const [form, setForm] = useState<CreateLiveClassItemRequest>({
-    sectionId: sections[0]?.sectionId ?? '',
+    sectionId: section.sectionId ?? '',
     title: '',
     titleEn: '',
     expectedDurationMinutes: 60,
-    position: Math.max(0, ...(sections[0]?.items ?? []).map(i => i.position ?? 0)) + 1,
+    position: Math.max(0, ...(section.items ?? []).map(i => i.position ?? 0)) + 1,
     isMandatory: true,
   })
   const [error, setError] = useState('')
@@ -66,12 +66,10 @@ export function LiveClassItemDialog({ courseId, sections, onClose }: { courseId:
         {error && <div role='alert' className='mb-4 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-800'>{error}</div>}
 
         <div className='grid gap-3'>
-          <label className='grid gap-1 text-sm font-medium'>
-            Section
-            <select required value={form.sectionId} onChange={(event) => setForm({ ...form, sectionId: event.target.value, position: Math.max(0, ...(sections.find(s => s.sectionId === event.target.value)?.items ?? []).map(i => i.position ?? 0)) + 1 })} className='h-10 rounded-lg border px-3'>
-              {sections.map((section) => <option key={section.sectionId} value={section.sectionId}>{section.title ?? section.titleEn ?? 'Section'}</option>)}
-            </select>
-          </label>
+          <div className='grid gap-1 text-sm'>
+            <span className='font-medium'>Section</span>
+            <p className='break-words text-slate-600'>{section.title || section.titleEn || 'Untitled section'}</p>
+          </div>
           <label className='grid gap-1 text-sm font-medium'>
             Title (Bangla)
             <input required value={form.title} onChange={(event) => setForm({ ...form, title: event.target.value })} className='h-10 rounded-lg border px-3' />

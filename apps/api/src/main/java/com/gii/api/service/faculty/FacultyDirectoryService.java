@@ -64,6 +64,29 @@ public class FacultyDirectoryService {
         .toList();
   }
 
+  @Transactional(readOnly = true)
+  public List<FacultyMemberResponse> teachers() {
+    return instructors.findPublicByUserStatus(UserStatus.ACTIVE).stream()
+        .sorted(Comparator.comparing(InstructorProfile::getDisplayName))
+        .map(t ->
+            FacultyMemberResponse.builder()
+                .id(t.getUserId())
+                .instructorId(t.getUserId())
+                .name(t.getDisplayName())
+                .title(localized.text(t.getHeadline(), t.getHeadlineEn()))
+                .bio(localized.text(t.getAbout(), t.getAboutEn()))
+                .photoUrl(t.getPhotoUrl())
+                .credentialsText(localized.text(t.getCredentialsText(), t.getCredentialsTextEn()))
+                .institution(localized.text(t.getInstitution(), t.getInstitutionEn()))
+                .expertiseArea(localized.text(t.getExpertiseArea(), t.getExpertiseAreaEn()))
+                .specialties(localized.list(t.getSpecialties(), t.getSpecialtiesEn()))
+                .yearsExperience(t.getYearsExperience())
+                .studentsCount(t.getStudentsCount())
+                .profilePublic(true)
+                .build())
+        .toList();
+  }
+
   public FacultyGroupResponse saveGroup(UUID id, SaveFacultyGroupRequest request) {
     final var group = id == null ? FacultyGroup.builder().build() : group(id);
     group.setName(request.name().trim());

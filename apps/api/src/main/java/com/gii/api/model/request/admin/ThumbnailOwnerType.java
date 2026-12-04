@@ -4,7 +4,8 @@ public enum ThumbnailOwnerType {
   COURSE("courses"),
   COLLECTION("collections"),
   MEDIA_ASSET("media-assets"),
-  FACULTY("faculty");
+  FACULTY("faculty"),
+  ARTICLE("articles");
 
   private final String path;
 

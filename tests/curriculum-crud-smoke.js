@@ -103,7 +103,7 @@ async page => {
   if (![...definitions.values()].some(q => q.questions[0].questionText === 'Revised question')) throw Error('Questions not saved');
   await row('Course quiz').getByRole('button', { name: 'Edit', exact: true }).click();
   await dialog().getByLabel('Title (Bangla)', { exact: false }).fill('Edited quiz'); await save('Save changes');
-  await page.getByRole('button', { name: 'Live class', exact: true }).click();
+  await page.getByRole('button', { name: 'Add live class', exact: true }).click();
   await dialog().getByLabel('Title (Bangla)', { exact: true }).fill('Live discussion');
   await dialog().getByLabel('Position in section', { exact: true }).fill('4'); await save('Create live class');
   await row('Live discussion').getByRole('button', { name: 'Edit live class Live discussion', exact: true }).click();
@@ -136,6 +136,16 @@ async page => {
   await row('Edited discussion').waitFor({ state: 'hidden' });
   if (!changes.some(c => c.m === 'DELETE' && c.p.endsWith('/live-classes/' + slotId))) throw Error('Remove used meeting ID rather than slot ID');
   for (const title of ['VIDEO edited', 'PDF edited', 'Edited quiz']) { await row(title).getByRole('button', { name: 'Delete', exact: true }).click(); await row(title).waitFor({ state: 'hidden' }); }
+  await page.getByRole('button', { name: 'Section', exact: true }).click();
+  await dialog().getByLabel('Title (Bangla)', { exact: false }).fill('Section two'); await save('Create section');
+  const second = page.locator('section').filter({ has: page.getByRole('heading', { name: 'Section two', exact: true }) });
+  await second.getByRole('button', { name: 'Add live class', exact: true }).click();
+  await dialog().getByText('Section two', { exact: true }).waitFor();
+  await dialog().getByLabel('Title (Bangla)', { exact: true }).fill('Second section discussion'); await save('Create live class');
+  const secondId = course.sections.find(s => s.title === 'Section two').sectionId;
+  if (!changes.some(c => c.p.endsWith('/live-classes') && c.b.sectionId === secondId && c.b.position === 1)) throw Error('Live class was not created in the clicked section');
+  await second.getByRole('button', { name: 'Delete section', exact: true }).click();
+  await second.waitFor({ state: 'hidden' });
   await page.getByRole('button', { name: 'Delete section', exact: true }).click();
   await page.getByRole('heading', { name: 'No sections yet', exact: true }).waitFor();
   if (course.sections.length || errors.length) throw Error(JSON.stringify({ sections: course.sections.length, errors }));

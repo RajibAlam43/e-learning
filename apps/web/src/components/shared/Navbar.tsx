@@ -76,14 +76,13 @@ export function Navbar() {
     }
   }, [mobileOpen])
 
-  const te = useTranslations('enrollment')
   const navLinks = [
     { label: t('home'), href: ROUTES.home },
     { label: t('courses'), href: ROUTES.courses },
     { label: t('programs'), href: ROUTES.programs },
-    { label: te('semesters'), href: '/semesters' },
     { label: t('faculty'), href: '/faculty' },
-    { label: t('aboutUs'), href: '#about' },
+    { label: t('blog'), href: '/blogs' },
+    { label: t('aboutUs'), href: '/about' },
     { label: t('contact'), href: ROUTES.contact },
   ]
 

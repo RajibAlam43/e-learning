@@ -65,6 +65,7 @@ const ModuleAccordion = ({ section, activeLessonId, courseId, defaultExpanded = 
               item={item}
               isActive={item.itemId === activeLessonId}
               courseId={courseId}
+              sectionAccessible={section.isAccessible !== false}
             />
           ))}
         </div>

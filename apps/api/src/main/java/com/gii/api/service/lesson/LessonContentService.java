@@ -58,6 +58,10 @@ public class LessonContentService {
     return buildResponse(lesson, enrollment);
   }
 
+  public LessonContentResponse preview(Lesson lesson, Enrollment enrollment) {
+    return buildResponse(lesson, enrollment);
+  }
+
   private LessonContentResponse buildResponse(Lesson lesson, Enrollment enrollment) {
     Instant now = Instant.now();
     boolean accessible = lessonAccessService.isLessonAccessible(lesson, enrollment, now);
@@ -66,13 +70,15 @@ public class LessonContentService {
     }
 
     LessonProgress progress =
-        lessonProgressRepository
-            .findById(
-                com.gii.common.entity.enrollment.LessonProgressId.builder()
-                    .enrollmentId(enrollment.getId())
-                    .lessonId(lesson.getId())
-                    .build())
-            .orElse(null);
+        enrollment.getId() == null
+            ? null
+            : lessonProgressRepository
+                .findById(
+                    com.gii.common.entity.enrollment.LessonProgressId.builder()
+                        .enrollmentId(enrollment.getId())
+                        .lessonId(lesson.getId())
+                        .build())
+                .orElse(null);
 
     String courseThumbnailUrl =
         assetUrlService.publicUrl(enrollment.getCourse().getThumbnailObjectKey());
