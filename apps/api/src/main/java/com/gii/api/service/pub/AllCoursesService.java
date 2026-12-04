@@ -251,7 +251,7 @@ public class AllCoursesService {
             .stream()
             .collect(
                 Collectors.groupingBy(
-                    cc -> cc.getCourse().getTemplate().getId(),
+                    cc -> cc.getTemplate().getId(),
                     Collectors.mapping(this::toProgramRef, Collectors.toList())));
     Map<UUID, List<CourseProgramRef>> result = new HashMap<>();
     courses.forEach(c ->

@@ -4,6 +4,9 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
+import com.gii.common.entity.collection.CollectionCourse;
+import com.gii.common.entity.course.Course;
+import com.gii.common.entity.course.CourseTemplate;
 import com.gii.common.enums.CollectionType;
 import com.gii.common.enums.CourseLanguage;
 import com.gii.common.enums.CourseLevel;
@@ -13,10 +16,117 @@ import java.time.Instant;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.transaction.annotation.Transactional;
 
 class PublicCollectionsApiIt extends AbstractPublicApiIntegrationTest {
 
   @Autowired private MockMvc mockMvc;
+
+  @Test
+  @Transactional
+  void blueprintOnlyMembershipSupportsProgramAndCourseCatalogs() throws Exception {
+    var creator = user("Creator", "blueprint-catalog@example.com", UserStatus.ACTIVE);
+    final var template =
+        courseTemplateRepository.saveAndFlush(
+            CourseTemplate.builder().title("Planned Course").build());
+    var program =
+        collection(
+            "Blueprint Program",
+            uniqueSlug("blueprint-program"),
+            CollectionType.TRACK,
+            PublishStatus.PUBLISHED,
+            creator,
+            Instant.now());
+    program.setRequiredCredits(3);
+    program.setExpectedDurationMonths(12);
+    program.setAccessDurationMonths(24);
+    collectionRepository.saveAndFlush(program);
+    collectionCourseRepository.saveAndFlush(
+        CollectionCourse.builder().collection(program).template(template).position(1).build());
+
+    mockMvc
+        .perform(get("/public/collections"))
+        .andExpect(status().isOk())
+        .andExpect(jsonPath("$.content[0].courseCount").value(1))
+        .andExpect(jsonPath("$.content[0].instructorNames").isEmpty());
+
+    var offering =
+        Course.builder()
+            .template(template)
+            .slug(uniqueSlug("planned-course-offering"))
+            .createdBy(creator)
+            .status(PublishStatus.PUBLISHED)
+            .isFeatured(true)
+            .featuredPosition(1)
+            .featuredAt(Instant.now())
+            .publishedAt(Instant.now())
+            .build();
+    offering.initializeFromBlueprint();
+    courseRepository.saveAndFlush(offering);
+
+    mockMvc
+        .perform(get("/public/courses"))
+        .andExpect(status().isOk())
+        .andExpect(jsonPath("$.content[0].programs[0].id").value(program.getId().toString()));
+    mockMvc
+        .perform(get("/public/courses/featured"))
+        .andExpect(status().isOk())
+        .andExpect(jsonPath("$[0].programs[0].id").value(program.getId().toString()));
+    mockMvc
+        .perform(get("/public/collections"))
+        .andExpect(status().isOk())
+        .andExpect(jsonPath("$.content[0].courseCount").value(1));
+  }
+
+  @Test
+  void creditProgramCountsBlueprintsOnceAndUsesOnlyPublishedLinkedInstructors() throws Exception {
+    var creator = user("Creator", "legacy-catalog@example.com", UserStatus.ACTIVE);
+    var first =
+        course(
+            "First Offering",
+            uniqueSlug("first-offering"),
+            PublishStatus.PUBLISHED,
+            creator,
+            CourseLevel.BEGINNER,
+            CourseLanguage.EN,
+            Instant.now());
+    var second =
+        course(
+            "Second Offering",
+            uniqueSlug("second-offering"),
+            PublishStatus.DRAFT,
+            creator,
+            CourseLevel.BEGINNER,
+            CourseLanguage.EN,
+            null);
+    second.setTemplate(first.getTemplate());
+    courseRepository.saveAndFlush(second);
+    attachInstructor(
+        first, user("Visible Teacher", "visible-catalog@example.com", UserStatus.ACTIVE));
+    attachInstructor(
+        second, user("Hidden Teacher", "hidden-catalog@example.com", UserStatus.ACTIVE));
+    var program =
+        collection(
+            "Legacy Program",
+            uniqueSlug("legacy-program"),
+            CollectionType.TRACK,
+            PublishStatus.PUBLISHED,
+            creator,
+            Instant.now());
+    program.setRequiredCredits(3);
+    program.setExpectedDurationMonths(12);
+    program.setAccessDurationMonths(24);
+    collectionRepository.saveAndFlush(program);
+    attachCourseToCollection(program, first, 1, true);
+    attachCourseToCollection(program, second, 2, true);
+
+    mockMvc
+        .perform(get("/public/collections"))
+        .andExpect(status().isOk())
+        .andExpect(jsonPath("$.content[0].courseCount").value(1))
+        .andExpect(jsonPath("$.content[0].instructorNames.length()").value(1))
+        .andExpect(jsonPath("$.content[0].instructorNames[0]").value("Visible Teacher"));
+  }
 
   @Test
   void listsPublishedCollectionsAndAppliesTypeFilter() throws Exception {
