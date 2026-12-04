@@ -7,6 +7,7 @@ import { useLocale, useTranslations } from 'next-intl'
 import { Award, ChevronLeft, ChevronDown, ShoppingCart } from 'lucide-react'
 import { useProgram } from '@/hooks/usePrograms'
 import { EnrollmentButton } from '@/components/public/EnrollmentButton'
+import { StickyEnrollment } from '@/components/public/StickyEnrollment'
 import { CourseContentCounts } from '@/components/public/CourseContentCounts'
 import { usePublicSemesters } from '@/services/semester-enrollment.service'
 import { useCartStore } from '@/store/cart.store'
@@ -33,7 +34,7 @@ export default function ProgramDetailClient({ slug, initialData }: ProgramDetail
   const cart = useCartStore()
   const te = useTranslations('enrollment')
   const semesters = usePublicSemesters()
-  const [paymentMode, setPaymentMode] = useState<'full' | 'semester'>('full')
+  const [paymentMode, setPaymentMode] = useState<'full' | 'semester'>('semester')
   const selectedSemester = semesters.data?.find(s => s.registrationOpen) ?? semesters.data?.[0]
 
   if (isLoading && !program) {
@@ -92,9 +93,9 @@ export default function ProgramDetailClient({ slug, initialData }: ProgramDetail
     cart.addItem({ itemType: 'COLLECTION', id: program.id, title: program.title ?? '', slug: program.slug ?? slug, priceBdt: program.priceBdt ?? null, thumbnailUrl: program.thumbnailUrl })
   }
 
-  function paymentToggle(compact: boolean) {
+  function paymentToggle(compact: boolean, sticky = false) {
     return <div role="group" aria-label={te('price')} className={compact
-      ? 'inline-flex h-4 w-[104px] max-w-full shrink-0 items-center rounded bg-[#fff5eb] lg:hidden'
+      ? `inline-flex h-4 w-[104px] max-w-full shrink-0 items-center rounded bg-[#fff5eb] ${sticky ? '' : 'lg:hidden'}`
       : 'hidden w-[240px] max-w-full shrink-0 items-center justify-center gap-3 rounded-lg bg-[#fff5eb] p-1 lg:inline-flex'}>
       {(['full', 'semester'] as const).map(mode => <button key={mode} type="button" onClick={() => setPaymentMode(mode)} aria-pressed={paymentMode === mode} aria-label={mode === 'full' ? te('fullProgram') : te('semester')} title={mode === 'full' ? te('fullProgram') : te('semester')} className={`${compact ? `h-4 px-1 ${mode === 'semester' ? 'text-[9px]' : 'text-[10px]'} leading-4` : 'px-3 py-1 text-sm leading-[21px]'} min-w-0 flex-1 whitespace-nowrap rounded font-sans font-normal transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#8c7355] ${paymentMode === mode ? 'bg-[#8c7355] text-white' : 'text-[#8c7355] hover:bg-[#8c7355]/10'}`}>
         {mode === 'full' ? te(compact ? 'fullShort' : 'fullProgram') : te('semester')}
@@ -131,7 +132,7 @@ export default function ProgramDetailClient({ slug, initialData }: ProgramDetail
     courses.length > 0 && {
       key: 'payment',
       icon: PROGRAM_HIGHLIGHT_ICONS.payment,
-      value: te('fullProgram'),
+      value: te(paymentMode === 'semester' ? 'semester' : 'fullProgram'),
       label: t('highlights.paymentLabel'),
     },
   ].filter((item): item is ProgramHighlightItem => Boolean(item))
@@ -140,8 +141,8 @@ export default function ProgramDetailClient({ slug, initialData }: ProgramDetail
 
   return (
     <main className="min-h-screen bg-white">
-      <section className="relative pt-[48px] pb-16 bg-cover bg-center" style={{ backgroundImage: "url('/images/programs-header-bg.png')" }}>
-        <div className="container relative z-10 mx-auto flex flex-col items-start gap-10 px-5">
+      <section className="relative pt-6 sm:pt-8 pb-16 bg-cover bg-center" style={{ backgroundImage: "url('/images/programs-header-bg.png')" }}>
+        <div className="container relative z-10 mx-auto flex flex-col items-start gap-6 px-5">
           <Link href="/programs" className="group flex items-center gap-2 no-underline hover:opacity-80 transition-all duration-200">
             <ChevronLeft className="h-6 w-6 text-white transition-transform duration-200 group-hover:-translate-x-1" />
             <span className="underline leading-6 font-medium text-white font-sans">{t('allPrograms')}</span>
@@ -158,7 +159,15 @@ export default function ProgramDetailClient({ slug, initialData }: ProgramDetail
         </div>
 
         <section className="container mx-auto px-5 relative z-10">
-          <div className="relative flex w-full items-stretch overflow-hidden rounded-xl after:pointer-events-none after:absolute after:inset-0 after:rounded-[inherit] after:border-2 after:border-white mt-10 mb-[-105px] lg:mb-[-190px] lg:h-[265px] max-lg:min-h-[84px]">
+          <StickyEnrollment className="mt-10 mb-[-105px] lg:mb-[-190px] w-full" compact={<div className="flex h-20 items-stretch">
+            <div className="relative w-14 shrink-0 min-[390px]:w-[81px]">{program.thumbnailUrl && <Image src={program.thumbnailUrl} alt={program.title ?? ''} fill className="object-cover" sizes="81px" />}</div>
+            <div className="flex min-w-0 flex-1 items-center justify-between gap-2 px-3 py-2 sm:px-5">
+              <div className="flex min-w-0 flex-col items-start gap-1">{paymentToggle(true, true)}<p className="m-0 whitespace-nowrap font-sans text-lg font-semibold leading-6 tracking-[-1px] text-[#1b1c1a] min-[390px]:text-2xl">{priceDisplay}</p></div>
+              {paymentMode === 'semester' ? <EnrollmentButton compact disabled={!selectedSemester?.registrationOpen} href={selectedSemester?.registrationOpen ? `/semesters/${selectedSemester.semesterId}/checkout` : undefined}>{tc('detail.enrollShort')}<Image src="/images/program-enroll-chevron.svg" alt="" width={16} height={16} /></EnrollmentButton>
+                : <EnrollmentButton compact href={inCart ? '/cart' : undefined} onClick={inCart ? undefined : addToCart}>{inCart ? t('viewCart') : tc('detail.enrollShort')}<Image src="/images/program-enroll-chevron.svg" alt="" width={16} height={16} /></EnrollmentButton>}
+            </div>
+          </div>}>
+          <div className="relative flex w-full items-stretch overflow-hidden rounded-xl after:pointer-events-none after:absolute after:inset-0 after:rounded-[inherit] after:border-2 after:border-white lg:h-[265px] max-lg:min-h-[84px]">
             <div className="relative w-[81px] shrink-0 bg-[#e8ebf1] max-[360px]:w-14 lg:w-[220px]">
               {program.thumbnailUrl && (
                 <Image src={program.thumbnailUrl} alt={program.title ?? ''} fill className="object-cover" sizes="220px" />
@@ -191,6 +200,7 @@ export default function ProgramDetailClient({ slug, initialData }: ProgramDetail
               : <EnrollmentButton onClick={addToCart}><span className="max-lg:hidden">{tc('detail.enroll')}</span><span className="lg:hidden">{tc('detail.enrollShort')}</span><Image src="/images/program-enroll-chevron.svg" alt="" width={16} height={16} className="shrink-0" /></EnrollmentButton>}
             </div>
           </div>
+          </StickyEnrollment>
         </section>
       </section>
 
@@ -248,7 +258,8 @@ function CurriculumRow({ course }: { course: CollectionCourse }) {
   const [open, setOpen] = useState(false)
   const contentId = useId()
   const offerings = course.offerings ?? []
-  const selfPacedCourse = offerings.length === 1 && offerings[0]?.studyMode === 'SELF_PACED' ? offerings[0] : undefined
+  const selfPacedCourse = offerings.find(offering => offering.studyMode === 'SELF_PACED')
+  const isSelfPaced = course.studyMode === 'SELF_PACED' || (offerings.length === 1 && !!selfPacedCourse)
   const enrollableOfferings = offerings.filter(offering => offering.courseId && offering.enrollable)
   const singleOffering = enrollableOfferings.length === 1 ? enrollableOfferings[0] : undefined
   const courseTemplateId = course.courseTemplateId ?? course.id
@@ -294,7 +305,7 @@ function CurriculumRow({ course }: { course: CollectionCourse }) {
       <div className="flex min-w-0 flex-1 flex-wrap items-center gap-x-4 gap-y-2">
         <div className="min-w-0 flex-1 basis-40">
           <h3 className="break-words font-sans text-base font-bold text-[#1c3873]">{course.title}</h3>
-          <p className="mt-1 text-sm text-[#5e5f5c]">{course.isMandatory === false ? t('elective') : t('mandatory')}{selfPacedCourse && ` · ${m('selfPaced')}`}</p>
+          <p className="mt-1 text-sm text-[#5e5f5c]">{course.isMandatory === false ? t('elective') : t('mandatory')}{isSelfPaced && ` · ${m('selfPaced')}`}</p>
         </div>
         {course.credits != null && <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-[#f4f9ff] px-3 py-1 font-sans text-xs font-semibold text-[#2563eb]">
           <Award aria-hidden className="h-3.5 w-3.5" />{t('credits', { count: course.credits })}
@@ -325,8 +336,9 @@ function CurriculumRow({ course }: { course: CollectionCourse }) {
           </li>)}
         </ol> : <p className="mt-3 text-sm text-slate-600">{t('noCurriculumYet')}</p>}
       </div>
-      {selfPacedCourse ? <div className="flex flex-wrap items-center gap-3">
-        {selfPacedCourse.slug && <Link href={`/courses/${selfPacedCourse.slug}`} className="inline-flex min-h-11 items-center rounded-lg bg-[#1c3873] px-4 py-2 text-sm font-semibold text-white">{m('offeringDetails')}</Link>}
+      {isSelfPaced ? <div className="flex flex-wrap items-center gap-3">
+        {selfPacedCourse?.slug && <Link href={`/courses/${selfPacedCourse.slug}`} className="inline-flex min-h-11 items-center rounded-lg bg-[#1c3873] px-4 py-2 text-sm font-semibold text-white">{m('offeringDetails')}</Link>}
+        {!selfPacedCourse && <p className="text-sm text-slate-600">{m('notOpen')}</p>}
       </div> : <div>
         <h4 className="font-semibold text-[#1c3873]">{m('availableOfferings')}</h4>
         {offerings.length === 0 ? <p className="mt-3 text-sm text-slate-600">{m('noOfferings')}</p> : (

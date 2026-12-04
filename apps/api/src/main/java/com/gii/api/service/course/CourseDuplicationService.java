@@ -69,6 +69,9 @@ public class CourseDuplicationService {
     CourseTemplate blueprint =
         templateRepository.save(
             CourseTemplate.builder()
+                .slug(slug)
+                .studyMode(source.getStudyMode())
+                .managedWorkflow(source.getTemplate().isManagedWorkflow())
                 .title(source.getTitle())
                 .titleEn(source.getTitleEn())
                 .credits(source.getCredits())

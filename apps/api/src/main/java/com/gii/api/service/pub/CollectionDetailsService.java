@@ -130,7 +130,8 @@ public class CollectionDetailsService {
 
     List<UUID> courseIds =
         collectionCourses.stream()
-            .filter(c -> c.getCourse().getStatus() == PublishStatus.PUBLISHED)
+            .filter(
+                c -> c.getCourse() != null && c.getCourse().getStatus() == PublishStatus.PUBLISHED)
             .map(cc -> cc.getCourse().getId())
             .toList();
     List<CourseInstructor> instructors =
@@ -155,19 +156,13 @@ public class CollectionDetailsService {
 
     PrerequisiteMaps prerequisites =
         getPrerequisitesByTemplateId(
-            collectionCourses.stream().map(cc -> cc.getCourse().getTemplate().getId()).toList());
+            collectionCourses.stream().map(cc -> cc.getTemplate().getId()).toList());
 
     var offeringsByTemplate =
         publicOfferings(
-            collectionCourses.stream()
-                .map(c -> c.getCourse().getTemplate().getId())
-                .distinct()
-                .toList());
+            collectionCourses.stream().map(c -> c.getTemplate().getId()).distinct().toList());
     var templateIds =
-        collectionCourses.stream()
-            .map(c -> c.getCourse().getTemplate().getId())
-            .distinct()
-            .toList();
+        collectionCourses.stream().map(c -> c.getTemplate().getId()).distinct().toList();
     var sectionsByTemplate =
         templateIds.isEmpty()
             ? Map.<UUID, List<CourseSectionResponse>>of()
@@ -191,7 +186,7 @@ public class CollectionDetailsService {
         collectionCourses.stream()
             .collect(
                 java.util.stream.Collectors.toMap(
-                    c -> c.getCourse().getTemplate().getId(),
+                    c -> c.getTemplate().getId(),
                     c -> c,
                     (first, duplicate) -> first,
                     java.util.LinkedHashMap::new))
@@ -199,64 +194,59 @@ public class CollectionDetailsService {
             .stream()
             .map(collectionCourse ->
                 CollectionCourseSummaryResponse.builder()
-                    .id(collectionCourse.getCourse().getTemplate().getId())
+                    .studyMode(collectionCourse.getTemplate().getStudyMode())
+                    .id(collectionCourse.getTemplate().getId())
                     .title(
                         localizedContentService.text(
-                            collectionCourse.getCourse().getTemplate().getTitle(),
-                            collectionCourse.getCourse().getTemplate().getTitleEn()))
+                            collectionCourse.getTemplate().getTitle(),
+                            collectionCourse.getTemplate().getTitleEn()))
                     .slug(null)
                     .available(
                         !offeringsByTemplate
-                            .getOrDefault(
-                                collectionCourse.getCourse().getTemplate().getId(), List.of())
+                            .getOrDefault(collectionCourse.getTemplate().getId(), List.of())
                             .isEmpty())
                     .enrollable(
                         offeringsByTemplate
-                            .getOrDefault(
-                                collectionCourse.getCourse().getTemplate().getId(), List.of())
+                            .getOrDefault(collectionCourse.getTemplate().getId(), List.of())
                             .stream()
                             .anyMatch(
                                 com.gii.api.model.response.CourseOfferingSummaryResponse
                                     ::enrollable))
-                    .courseTemplateId(collectionCourse.getCourse().getTemplate().getId())
-                    .credits(collectionCourse.getCourse().getCredits())
+                    .courseTemplateId(collectionCourse.getTemplate().getId())
+                    .credits(collectionCourse.getTemplate().getCredits())
                     .thumbnailUrl(
                         assetUrlService.publicUrl(
-                            collectionCourse.getCourse().getTemplate().getThumbnailObjectKey()))
+                            collectionCourse.getTemplate().getThumbnailObjectKey()))
                     .position(collectionCourse.getPosition())
                     .isMandatory(collectionCourse.getIsMandatory())
                     .termLabel(collectionCourse.getTermLabel())
                     .prerequisiteTitles(
                         prerequisites
                             .titlesByTemplateId()
-                            .getOrDefault(
-                                collectionCourse.getCourse().getTemplate().getId(), List.of()))
+                            .getOrDefault(collectionCourse.getTemplate().getId(), List.of()))
                     .prerequisiteCourses(
                         prerequisites
                             .coursesByTemplateId()
-                            .getOrDefault(
-                                collectionCourse.getCourse().getTemplate().getId(), List.of()))
+                            .getOrDefault(collectionCourse.getTemplate().getId(), List.of()))
                     .shortDescription(
                         localizedContentService.text(
-                            collectionCourse.getCourse().getTemplate().getShortDescription(),
-                            collectionCourse.getCourse().getTemplate().getShortDescriptionEn()))
+                            collectionCourse.getTemplate().getShortDescription(),
+                            collectionCourse.getTemplate().getShortDescriptionEn()))
                     .description(
                         localizedContentService.text(
-                            collectionCourse.getCourse().getTemplate().getDescription(),
-                            collectionCourse.getCourse().getTemplate().getDescriptionEn()))
-                    .lessonCount(collectionCourse.getCourse().getTemplate().getLessonCount())
-                    .videoCount(collectionCourse.getCourse().getTemplate().getVideoCount())
-                    .quizCount(collectionCourse.getCourse().getTemplate().getQuizCount())
-                    .liveSessionCount(
-                        collectionCourse.getCourse().getTemplate().getLiveSessionCount())
-                    .recordedHoursCount(
-                        collectionCourse.getCourse().getTemplate().getRecordedHoursCount())
+                            collectionCourse.getTemplate().getDescription(),
+                            collectionCourse.getTemplate().getDescriptionEn()))
+                    .lessonCount(collectionCourse.getTemplate().getLessonCount())
+                    .videoCount(collectionCourse.getTemplate().getVideoCount())
+                    .quizCount(collectionCourse.getTemplate().getQuizCount())
+                    .liveSessionCount(collectionCourse.getTemplate().getLiveSessionCount())
+                    .recordedHoursCount(collectionCourse.getTemplate().getRecordedHoursCount())
                     .sections(
                         sectionsByTemplate.getOrDefault(
-                            collectionCourse.getCourse().getTemplate().getId(), List.of()))
+                            collectionCourse.getTemplate().getId(), List.of()))
                     .offerings(
                         offeringsByTemplate.getOrDefault(
-                            collectionCourse.getCourse().getTemplate().getId(), List.of()))
+                            collectionCourse.getTemplate().getId(), List.of()))
                     .build())
             .toList();
 

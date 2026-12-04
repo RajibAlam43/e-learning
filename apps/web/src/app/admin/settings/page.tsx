@@ -1,5 +1,7 @@
 'use client'
 
+import { staffErrorMessage } from '@/lib/staff-errors'
+
 import { PartnerListEditor } from '@/components/admin/shared/PartnerListEditor'
 import { useMemo, useState } from 'react'
 import {
@@ -98,6 +100,8 @@ export default function SettingsPage() {
       setSavedGroup(group.id)
       toast.success(`${group.label} settings saved`)
     } catch (error) {
+      staffErrorMessage(error)
+
       const message = error instanceof Error ? error.message : 'Unable to save settings'
       setSaveError(message)
       toast.error(message)

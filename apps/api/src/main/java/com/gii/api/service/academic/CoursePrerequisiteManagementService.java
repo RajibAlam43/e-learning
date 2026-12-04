@@ -38,9 +38,13 @@ public class CoursePrerequisiteManagementService {
   private UUID templateId(UUID courseId) {
     return courses
         .findById(courseId)
-        .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Course not found"))
-        .getTemplate()
-        .getId();
+        .map(c -> c.getTemplate().getId())
+        .orElseGet(() ->
+            templates
+                .findById(courseId)
+                .orElseThrow(() ->
+                    new ResponseStatusException(HttpStatus.NOT_FOUND, "Course blueprint not found"))
+                .getId());
   }
 
   private PrerequisiteResponse getTemplate(UUID templateId) {

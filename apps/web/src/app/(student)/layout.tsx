@@ -8,6 +8,8 @@ import React, { useState } from 'react'
 import { Home, BookOpen, Video, Library, Megaphone } from 'lucide-react'
 import { AuthGate } from '@/components/auth/AuthGate'
 import { useTranslations } from 'next-intl'
+import { usePathname } from 'next/navigation'
+import { isCourseLearningRoute } from '@/lib/course-learning-layout'
 
 export default function StudentLayout({
   children,
@@ -15,6 +17,7 @@ export default function StudentLayout({
   children: React.ReactNode
 }) {
   const [sidebarOpen, setSidebarOpen] = useState(false)
+  const learning = isCourseLearningRoute(usePathname())
   const t = useTranslations('privateNav')
   const enrollment = useTranslations('enrollment')
   const studentNavItems = [
@@ -47,7 +50,7 @@ export default function StudentLayout({
           {/* Top bar */}
           <DashboardHeader onMenuToggle={() => setSidebarOpen((prev) => !prev)} />
 
-          <div className='w-full px-5 lg:px-16 py-5 pb-24 lg:pb-5 bg-[#f5f9ff] min-h-screen'>
+          <div className={`w-full px-5 ${learning ? '' : 'lg:px-16'} py-5 pb-24 lg:pb-5 bg-[#f5f9ff] min-h-screen`}>
             {children}
           </div>
         </div>

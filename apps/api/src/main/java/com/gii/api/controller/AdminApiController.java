@@ -435,6 +435,12 @@ public class AdminApiController implements AdminApi {
   }
 
   @Override
+  public ResponseEntity<Void> removeLessonVideo(UUID lessonId) {
+    lessonVideoUploadService.remove(lessonId);
+    return ResponseEntity.noContent().build();
+  }
+
+  @Override
   public ResponseEntity<AdminMediaAssetResponse> createMediaAsset(CreateMediaAssetRequest request) {
     return ResponseEntity.ok(mediaAssetManagementService.create(request));
   }

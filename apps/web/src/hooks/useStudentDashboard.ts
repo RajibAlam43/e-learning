@@ -1,3 +1,4 @@
+import { coursePreviewService } from '@/services/course-preview.service'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { studentService } from '@/services/student.service'
 import { authService } from '@/services/auth.service'
@@ -80,32 +81,32 @@ export function useEnrollInFreeCourse() {
 }
 export function useCourseLiveClasses(courseId: string | null) { const isSessionReady = useAuthStore((s) => s.isSessionReady); const isAuthenticated = useAuthStore((s) => s.isAuthenticated); return useQuery({ queryKey: ['student','courses',courseId,'live-classes'], queryFn:()=>studentService.getCourseLiveClasses(courseId!), enabled:!!courseId && isSessionReady && isAuthenticated }) }
 
-export function useCourseHome(courseId: string) {
+export function useCourseHome(courseId: string, preview = false) {
   const isSessionReady = useAuthStore((s) => s.isSessionReady)
   const isAuthenticated = useAuthStore((s) => s.isAuthenticated)
   return useQuery({
-    queryKey: QUERY_KEYS.courseHome(courseId),
-    queryFn: () => studentService.getCourseHome(courseId),
+    queryKey: preview ? ['course-preview', courseId] : QUERY_KEYS.courseHome(courseId),
+    queryFn: () => preview ? coursePreviewService.home(courseId) : studentService.getCourseHome(courseId),
     enabled: !!courseId && isSessionReady && isAuthenticated,
   })
 }
 
-export function useLessonContent(lessonId: string | null, courseId?: string | null) {
+export function useLessonContent(lessonId: string | null, courseId?: string | null, preview = false) {
   const isSessionReady = useAuthStore((s) => s.isSessionReady)
   const isAuthenticated = useAuthStore((s) => s.isAuthenticated)
   return useQuery({
-    queryKey: courseId ? QUERY_KEYS.courseLessonContent(courseId, lessonId ?? '') : QUERY_KEYS.lessonContent(lessonId ?? ''),
-    queryFn: () => courseId ? studentService.getCourseLessonContent(courseId, lessonId!) : studentService.getLessonContent(lessonId!),
+    queryKey: preview ? ['course-preview', courseId, 'lesson', lessonId] : courseId ? QUERY_KEYS.courseLessonContent(courseId, lessonId ?? '') : QUERY_KEYS.lessonContent(lessonId ?? ''),
+    queryFn: () => preview && courseId ? coursePreviewService.lesson(courseId, lessonId!) : courseId ? studentService.getCourseLessonContent(courseId, lessonId!) : studentService.getLessonContent(lessonId!),
     enabled: !!lessonId && isSessionReady && isAuthenticated,
   })
 }
 
-export function useLessonPlayback(lessonId: string | null, courseId?: string | null) {
+export function useLessonPlayback(lessonId: string | null, courseId?: string | null, preview = false) {
   const isSessionReady = useAuthStore((s) => s.isSessionReady)
   const isAuthenticated = useAuthStore((s) => s.isAuthenticated)
   return useQuery({
-    queryKey: courseId ? QUERY_KEYS.courseLessonPlayback(courseId, lessonId ?? '') : QUERY_KEYS.lessonPlayback(lessonId ?? ''),
-    queryFn: () => courseId ? studentService.getCourseLessonPlayback(courseId, lessonId!) : studentService.getLessonPlayback(lessonId!),
+    queryKey: preview ? ['course-preview', courseId, 'playback', lessonId] : courseId ? QUERY_KEYS.courseLessonPlayback(courseId, lessonId ?? '') : QUERY_KEYS.lessonPlayback(lessonId ?? ''),
+    queryFn: () => preview && courseId ? coursePreviewService.playback(courseId, lessonId!) : courseId ? studentService.getCourseLessonPlayback(courseId, lessonId!) : studentService.getLessonPlayback(lessonId!),
     enabled: !!lessonId && isSessionReady && isAuthenticated,
   })
 }

@@ -14,7 +14,7 @@ import lombok.Builder;
 @Builder
 public record RepeatCourseRequest(
     @NotBlank String slug,
-    @NotNull BigDecimal priceBdt,
+    @NotNull @jakarta.validation.constraints.PositiveOrZero BigDecimal priceBdt,
     @NotNull StudyMode studyMode,
     Boolean isFree,
     @Size(max = 80) String timezone,

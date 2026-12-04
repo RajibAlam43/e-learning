@@ -8,6 +8,7 @@ import lombok.Builder;
 @Builder
 public record CollectionCourseSummaryResponse(
     UUID id,
+    com.gii.common.enums.StudyMode studyMode,
     String title,
     String slug,
     String thumbnailUrl,

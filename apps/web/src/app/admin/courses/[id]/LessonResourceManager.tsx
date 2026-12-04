@@ -2,121 +2,199 @@
 
 import { useRef, useState } from 'react'
 import { useQueryClient } from '@tanstack/react-query'
-import { Download, FileImage, FileText, Loader2, Pencil, Trash2, Upload, Video, X } from 'lucide-react'
+import { Download, FileImage, FileText, Loader2, Pencil, RefreshCw, Trash2, Upload, Video } from 'lucide-react'
 import { toast } from 'sonner'
 import { useAdminLesson, useCreateLessonResource, useCreateMediaAsset, useDeleteLessonResource, useLessonResourceDownload, useLessonResourceUpload, useRequestLessonVideoUpload, useUpdateLessonResource, useUpdateMediaAsset } from '@/hooks/useAdmin'
-import { QUERY_KEYS } from '@/constants/queryKeys'
+import { adminService } from '@/services/admin.service'
+import { staffErrorMessage } from '@/lib/staff-errors'
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import type { AdminLessonDetail, AdminLessonResource, UpdateLessonResourceRequest } from '@/types'
 import { getYouTubeVideoId, getYouTubeWatchUrl } from '@/lib/video-embed'
 
 const DOCUMENT_MAX_BYTES = 50 * 1024 * 1024
 const VIDEO_MAX_BYTES = 2 * 1024 * 1024 * 1024
-const DOCUMENT_TYPES = ['application/pdf', 'image/png', 'image/jpeg', 'image/webp']
+const documents = '.pdf,.png,.jpg,.jpeg,.webp'
+const buttonClass = 'inline-flex min-h-10 items-center justify-center gap-2 rounded-md border border-slate-300 bg-white px-3 text-sm font-medium text-[#1c3873] hover:bg-blue-50 disabled:cursor-not-allowed disabled:opacity-50'
+const primaryButton = 'inline-flex min-h-10 items-center justify-center gap-2 rounded-md border border-transparent bg-[#1c3873] px-3 text-sm font-medium text-white hover:bg-[#294a8c] disabled:cursor-not-allowed disabled:opacity-50'
+type UploadTarget = { kind: 'video' | 'primary' | 'additional' | 'replace'; resource?: AdminLessonResource }
 
-export function LessonResourceManager({ lesson, refetch, onClose }: { lesson: AdminLessonDetail; refetch?: () => Promise<unknown>; onClose?: () => void }) {
+function uploadDetails(file: File, video: boolean, pdfOnly = false) {
+  const extension = file.name.split('.').pop()?.toLowerCase() ?? ''
+  const types: Record<string,string> = video ? {mp4:'video/mp4',webm:'video/webm',mov:'video/quicktime'} : {pdf:'application/pdf',png:'image/png',jpg:'image/jpeg',jpeg:'image/jpeg',webp:'image/webp'}
+  const contentType = types[extension]
+  if (!contentType || (pdfOnly && extension !== 'pdf')) throw new Error(video ? 'Choose an MP4, WebM or MOV video.' : pdfOnly ? 'The main lesson file must be a PDF.' : 'Choose PDF, PNG, JPEG or WebP resources.')
+  if (!file.size || file.size > (video ? VIDEO_MAX_BYTES : DOCUMENT_MAX_BYTES)) throw new Error(video ? 'Videos must be between 1 byte and 2 GB.' : 'Each resource must be between 1 byte and 50 MB.')
+  const basename = file.name.slice(0, -(extension.length + 1)).replace(/[^a-z0-9._-]+/gi,'-').replace(/^[^a-z0-9]+/i,'').slice(0,100) || 'lesson-file'
+  return { filename: `${basename}.${extension}`, contentType, sizeBytes:file.size }
+}
+
+export function LessonResourceManager({ lesson, refetch, onBusyChange }: { lesson: AdminLessonDetail; refetch?: () => Promise<unknown>; onBusyChange?: (busy: boolean) => void }) {
   const inputRef = useRef<HTMLInputElement>(null)
+  const target = useRef<UploadTarget>({kind:'additional'})
   const queryClient = useQueryClient()
   const [busy, setBusy] = useState(false)
-  const [progress, setProgress] = useState(0)
+  const [progress, setProgress] = useState<number | null>(null)
+  const [activeFile, setActiveFile] = useState('')
   const [error, setError] = useState('')
-  const [youtubeUrl, setYoutubeUrl] = useState(() => lesson.mediaAsset?.provider === 'YOUTUBE' ? getYouTubeWatchUrl(lesson.mediaAsset.providerAssetId ?? lesson.mediaAsset.playbackId ?? lesson.mediaAsset.fileUrl) : '')
-  const [edit, setEdit] = useState<AdminLessonResource>()
+  const [editResource, setEditResource] = useState<AdminLessonResource>()
+  const [editVideo, setEditVideo] = useState(false)
   const upload = useLessonResourceUpload()
   const videoUpload = useRequestLessonVideoUpload()
   const create = useCreateLessonResource()
   const update = useUpdateLessonResource()
-  const createMediaAsset = useCreateMediaAsset()
-  const updateMediaAsset = useUpdateMediaAsset()
+  const createMedia = useCreateMediaAsset()
+  const updateMedia = useUpdateMediaAsset()
   const remove = useDeleteLessonResource()
   const download = useLessonResourceDownload()
-  const resources = lesson.resources ?? []
-  const isYouTubePreview = lesson.isFree === true && lesson.lessonType === 'VIDEO'
+  const resources = (lesson.resources ?? []).filter(resource => resource.purpose !== 'PRIMARY_CONTENT').slice().sort((a,b) => (a.position ?? 0) - (b.position ?? 0))
+  const mainPdf = lesson.primaryResource ?? lesson.resources?.find(resource => resource.purpose === 'PRIMARY_CONTENT')
+  const allResources = mainPdf ? [mainPdf,...resources] : resources
+  const video = lesson.mediaAsset
+  const pendingUpload = lesson.videoUpload && ['WAITING','PROCESSING'].includes(lesson.videoUpload.status ?? '')
+  const youtube = lesson.isFree === true && lesson.lessonType === 'VIDEO'
+  const isPublished = lesson.status === 'PUBLISHED'
 
-  async function saveYouTubeVideo() {
-    setError('')
-    const sourceId = getYouTubeVideoId(youtubeUrl)
-    if (!sourceId) return setError('Enter a valid YouTube URL or 11-character video ID.')
-    setBusy(true)
-    try {
-      const mediaData = { provider: 'YOUTUBE' as const, assetType: 'VIDEO' as const, providerAssetId: sourceId, playbackId: sourceId, playbackPolicy: 'PUBLIC' as const, preferredPlaybackMode: 'IFRAME', title: lesson.title ?? 'Lesson video', titleEn: lesson.titleEn ?? undefined }
-      if (lesson.mediaAsset?.mediaAssetId) await updateMediaAsset.mutateAsync({ id: lesson.mediaAsset.mediaAssetId, data: mediaData })
-      else await createMediaAsset.mutateAsync({ lessonId: lesson.lessonId!, ...mediaData })
-      await Promise.all([refetch?.(), queryClient.invalidateQueries({ queryKey: QUERY_KEYS.adminCourses() })])
-      toast.success('YouTube video attached')
-    } catch (cause) {
-      setError(errorMessage(cause))
-      toast.error(errorMessage(cause))
-    } finally {
-      setBusy(false)
-    }
+  async function refresh() {
+    await Promise.all([refetch?.(),queryClient.invalidateQueries({queryKey:['admin','courses']}),queryClient.invalidateQueries({queryKey:['instructor','courses']})])
   }
-
-  async function uploadBytes(url: string, method: string, file: File) {
-    await new Promise<void>((resolve, reject) => {
+  async function perform(action: () => Promise<void>, success?: string) {
+    setBusy(true); onBusyChange?.(true); setError('')
+    try { await action(); await refresh(); if (success) toast.success(success) }
+    catch (cause) { const message = staffErrorMessage(cause); setError(message); toast.error(message); await refetch?.() }
+    finally { setBusy(false); onBusyChange?.(false); setProgress(null); setActiveFile('') }
+  }
+  function chooseFile(value: UploadTarget) {
+    target.current = value
+    if (!inputRef.current) return
+    inputRef.current.accept = value.kind === 'video' ? '.mp4,.webm,.mov' : value.kind === 'primary' || value.resource?.purpose === 'PRIMARY_CONTENT' ? '.pdf' : documents
+    inputRef.current.multiple = value.kind === 'additional'
+    inputRef.current.value = ''
+    inputRef.current.click()
+  }
+  async function uploadBytes(url: string, method: string, file: File, contentType: string) {
+    await new Promise<void>((resolve,reject) => {
       const request = new XMLHttpRequest()
-      request.open(method, url)
-      request.setRequestHeader('Content-Type', file.type)
+      request.open(method,url); request.setRequestHeader('Content-Type',contentType)
       request.upload.onprogress = event => { if (event.lengthComputable) setProgress(Math.round(event.loaded / event.total * 100)) }
-      request.onload = () => request.status >= 200 && request.status < 300 ? resolve() : reject(new Error('Upload failed.'))
-      request.onerror = () => reject(new Error('Upload failed.'))
+      request.onload = () => request.status >= 200 && request.status < 300 ? resolve() : reject(new Error(`Upload failed for ${file.name} (HTTP ${request.status}).`))
+      request.onerror = () => reject(new Error(`Unable to upload ${file.name}. Check your connection and try again.`))
       request.send(file)
     })
   }
-
-  async function addFile(file: File) {
-    setError('')
-    const isVideo = file.type.startsWith('video/')
-    if (!isVideo && !DOCUMENT_TYPES.includes(file.type)) return setError('Choose a video, PDF, PNG, JPEG, or WebP file.')
-    if (file.size > (isVideo ? VIDEO_MAX_BYTES : DOCUMENT_MAX_BYTES)) return setError(isVideo ? 'Videos must be 2 GB or smaller.' : 'Documents must be 50 MB or smaller.')
-    setBusy(true); setProgress(0)
-    let closeAfterUpload = false
-    try {
-      if (isVideo) {
-        const signed = await videoUpload.mutateAsync({ lessonId: lesson.lessonId!, data: { filename: file.name, contentType: file.type, sizeBytes: file.size } })
-        if (!signed.uploadUrl) throw new Error('Upload URL was not returned.')
-        await uploadBytes(signed.uploadUrl, signed.method ?? 'PUT', file)
-        await Promise.all([refetch?.(), queryClient.invalidateQueries({ queryKey: QUERY_KEYS.adminCourses() })])
-        toast.success('Video uploaded. Processing has started.')
-        closeAfterUpload = true
-      } else {
-        const signed = await upload.mutateAsync({ lessonId: lesson.lessonId!, data: { filename: file.name, contentType: file.type, sizeBytes: file.size } })
-        if (!signed.uploadUrl || !signed.objectKey) throw new Error('Upload URL was not returned.')
-        await uploadBytes(signed.uploadUrl, signed.method ?? 'PUT', file)
-        await create.mutateAsync({ lessonId: lesson.lessonId!, data: { title: file.name.replace(/\.[^.]+$/, ''), resourceType: file.type === 'application/pdf' ? 'PDF' : 'IMAGE', purpose: 'SUPPLEMENTARY', mimeType: file.type, objectKey: signed.objectKey, position: resources.length + 1 } })
-        await refetch?.()
-        toast.success('Resource uploaded')
+  async function addFiles(files: File[], selection: UploadTarget) {
+    await perform(async () => {
+      const prepared = files.map(file => ({file,data:uploadDetails(file,selection.kind === 'video',selection.kind === 'primary' || selection.resource?.purpose === 'PRIMARY_CONTENT')}))
+      let position = Math.max(0,...allResources.map(resource => resource.position ?? 0)) + 1
+      for (const {file,data} of prepared) {
+        setActiveFile(file.name); setProgress(0)
+        if (selection.kind === 'video') {
+          const signed = await videoUpload.mutateAsync({lessonId:lesson.lessonId!,data})
+          if (!signed.uploadUrl) throw new Error('The video upload URL was not returned.')
+          await uploadBytes(signed.uploadUrl,signed.method ?? 'PUT',file,data.contentType)
+        } else {
+          const signed = await upload.mutateAsync({lessonId:lesson.lessonId!,data})
+          if (!signed.uploadUrl || !signed.objectKey) throw new Error('The resource upload URL was not returned.')
+          await uploadBytes(signed.uploadUrl,signed.method ?? 'PUT',file,data.contentType)
+          const resourceType = data.contentType === 'application/pdf' ? 'PDF' as const : 'IMAGE' as const
+          if (selection.kind === 'replace' && selection.resource?.resourceId) {
+            await update.mutateAsync({id:selection.resource.resourceId,data:{objectKey:signed.objectKey,mimeType:data.contentType,resourceType}})
+          } else {
+            await create.mutateAsync({lessonId:lesson.lessonId!,data:{title:file.name.replace(/\.[^.]+$/,''),resourceType,purpose:selection.kind === 'primary' ? 'PRIMARY_CONTENT' : 'SUPPLEMENTARY',mimeType:data.contentType,objectKey:signed.objectKey,position:position++}})
+          }
+        }
       }
-    } catch (cause) { setError(errorMessage(cause)); toast.error(errorMessage(cause)) }
-    finally { setBusy(false); setProgress(0); if (inputRef.current) inputRef.current.value = '' }
-    if (closeAfterUpload) onClose?.()
+    },selection.kind === 'video' ? 'Video uploaded. Processing has started; this window will update when it is ready.' : selection.kind === 'replace' ? 'File replaced.' : `${files.length} file${files.length === 1 ? '' : 's'} attached.`)
+  }
+  async function deleteResource(resource: AdminLessonResource) {
+    if (!resource.resourceId || !window.confirm(`Remove “${resource.title || 'this file'}” from this lesson?`)) return
+    await perform(async () => { await remove.mutateAsync(resource.resourceId!) },'Resource removed.')
+  }
+  async function deleteVideo() {
+    if (!window.confirm('Remove the main video and any pending replacement upload from this lesson? Other lessons are unchanged.')) return
+    await perform(async () => { await adminService.removeLessonVideo(lesson.lessonId!); setEditVideo(false) },'Video removed from this lesson.')
+  }
+  async function downloadResource(resource: AdminLessonResource) {
+    await perform(async () => {
+      const result = await download.mutateAsync(resource.resourceId!)
+      if (!result.downloadUrl) throw new Error('The download link is unavailable.')
+      const link = document.createElement('a'); link.href = result.downloadUrl; link.target = '_blank'; link.rel = 'noopener noreferrer'; link.click()
+    })
+  }
+  function renderResource(resource: AdminLessonResource, primary = false) {
+    const Icon = resource.resourceType === 'PDF' ? FileText : FileImage
+    return <li key={resource.resourceId} className='py-4 first:pt-0 last:pb-0'>
+      <div className='flex flex-wrap items-start justify-between gap-3'>
+        <div className='flex min-w-0 flex-1 basis-48 items-start gap-3'><Icon className='mt-1 h-5 w-5 shrink-0 text-[#1c3873]' aria-hidden /><div className='min-w-0'><p className='break-words text-sm font-medium text-slate-900'>{resource.title || 'Untitled file'}</p><p className='mt-1 text-xs text-slate-600'>{resource.resourceType === 'PDF' ? 'PDF' : 'Image'} · {primary ? 'Main lesson content' : 'Additional resource'}</p></div></div>
+        <div className='flex flex-wrap gap-2'>
+          <button type='button' disabled={busy} className={buttonClass} onClick={() => setEditResource(resource)}><Pencil className='h-4 w-4' aria-hidden />Edit</button>
+          <button type='button' disabled={busy} className={buttonClass} onClick={() => chooseFile({kind:'replace',resource})}><RefreshCw className='h-4 w-4' aria-hidden />Replace</button>
+          <button type='button' disabled={busy} className={buttonClass} onClick={() => void downloadResource(resource)} aria-label={`Download ${resource.title || 'resource'}`}><Download className='h-4 w-4' aria-hidden /><span className='sr-only'>Download</span></button>
+          <button type='button' disabled={busy || (primary && isPublished)} title={primary && isPublished ? 'Unpublish the lesson before removing its main PDF.' : undefined} className={`${buttonClass} text-red-700`} onClick={() => void deleteResource(resource)} aria-label={`Remove ${resource.title || 'resource'}`}><Trash2 className='h-4 w-4' aria-hidden /><span className='sr-only'>Remove</span></button>
+        </div>
+      </div>
+      {editResource?.resourceId === resource.resourceId && <ResourceEditor key={resource.resourceId} resource={resource} busy={busy} onCancel={() => setEditResource(undefined)} onSave={data => void perform(async () => { await update.mutateAsync({id:resource.resourceId!,data}); setEditResource(undefined) },'Resource details updated.')} />}
+    </li>
   }
 
-  async function openDownload(id: string) {
-    try { const result = await download.mutateAsync(id); if (!result.downloadUrl) throw new Error('Download link unavailable.'); window.open(result.downloadUrl, '_blank', 'noopener,noreferrer') }
-    catch (cause) { setError(errorMessage(cause)); toast.error(errorMessage(cause)) }
-  }
-
-  async function saveResource(value: UpdateLessonResourceRequest) {
-    if (!edit?.resourceId) return
-    try { await update.mutateAsync({ id: edit.resourceId, data: value }); await refetch?.(); toast.success('Resource updated'); setEdit(undefined) }
-    catch (cause) { setError(errorMessage(cause)); toast.error(errorMessage(cause)) }
-  }
-
-  return <section className="mt-6 rounded-xl border border-slate-200 bg-slate-50 p-4">
-    <div className="flex flex-wrap items-center justify-between gap-3"><div><h3 className="font-semibold text-[#1c3873]">Lesson content</h3><p className="text-xs text-slate-500">Attach the primary video/PDF or supplementary downloads.</p></div>{!isYouTubePreview && <><button type="button" disabled={busy} onClick={() => inputRef.current?.click()} className="inline-flex items-center gap-2 rounded-lg bg-[#1c3873] px-3 py-2 text-sm font-semibold text-white disabled:opacity-50"><Upload className="h-4 w-4" />{busy ? `Uploading ${progress}%` : 'Upload file'}</button><input ref={inputRef} type="file" accept="video/*,.pdf,image/png,image/jpeg,image/webp" className="hidden" onChange={event => { const file = event.target.files?.[0]; if (file) void addFile(file) }} /></>}</div>
-    {isYouTubePreview && <div className="mt-4 grid gap-2 sm:grid-cols-[1fr_auto]"><label className="grid gap-1 text-sm font-medium text-slate-700">YouTube video URL<input type="url" value={youtubeUrl} onChange={event => setYoutubeUrl(event.target.value)} placeholder="https://www.youtube.com/watch?v=..." className="h-10 rounded-lg border border-slate-200 bg-white px-3 outline-none focus:border-[#1c3873] focus:ring-2 focus:ring-[#1c3873]/10" /></label><button type="button" disabled={busy} onClick={() => void saveYouTubeVideo()} className="self-end rounded-lg bg-[#1c3873] px-4 py-2 text-sm font-semibold text-white disabled:opacity-50">{busy ? 'Saving...' : 'Save video'}</button></div>}
-    {busy && <div className="mt-3 h-2 overflow-hidden rounded-full bg-slate-200"><div className="h-full bg-[#1c3873] transition-all" style={{ width: `${progress}%` }} /></div>}
-    {error && <div role="alert" className="mt-3 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-800">{error}</div>}
-    {lesson.mediaAsset && <div className="mt-4 flex items-center gap-3 rounded-lg border bg-white p-3"><Video className="h-5 w-5 text-violet-600" /><div className="min-w-0"><p className="truncate text-sm font-medium">{lesson.mediaAsset.title ?? 'Video asset'}</p><p className="text-xs text-slate-500">{lesson.mediaAsset.status ?? 'Attached'}{lesson.mediaAsset.playbackId ? ` · ${lesson.mediaAsset.playbackId}` : ''}</p></div></div>}
-    {resources.length === 0 ? <p className="mt-4 text-sm text-slate-500">No downloadable resources attached.</p> : <ul className="mt-4 divide-y rounded-lg border bg-white">{resources.map(resource => <li key={resource.resourceId} className="flex items-center justify-between gap-3 p-3"><div className="flex min-w-0 items-center gap-3">{resource.resourceType === 'PDF' ? <FileText className="h-5 w-5 shrink-0 text-red-600" /> : <FileImage className="h-5 w-5 shrink-0 text-blue-600" />}<div className="min-w-0"><p className="truncate text-sm font-medium">{resource.title ?? 'Untitled resource'}</p><p className="text-xs text-slate-500">{resource.purpose === 'PRIMARY_CONTENT' ? 'Primary content' : 'Supplementary'}{resource.mimeType ? ` · ${resource.mimeType}` : ''}</p></div></div><div className="flex items-center gap-1"><button type="button" onClick={() => resource.resourceId && setEdit(resource)} className="rounded-md p-2 text-slate-600 hover:bg-slate-100" aria-label="Edit resource"><Pencil className="h-4 w-4" /></button><button type="button" disabled={download.isPending} onClick={() => resource.resourceId && void openDownload(resource.resourceId)} className="rounded-md p-2 text-slate-600 hover:bg-slate-100 disabled:opacity-50" aria-label="Download resource"><Download className="h-4 w-4" /></button><button type="button" disabled={remove.isPending} onClick={() => { if (resource.resourceId && window.confirm('Delete this resource?')) remove.mutate(resource.resourceId, { onSuccess: () => { toast.success('Resource deleted'); refetch?.() }, onError: cause => toast.error(errorMessage(cause)) }) }} className="rounded-md p-2 text-red-600 hover:bg-red-50 disabled:opacity-50" aria-label="Delete resource"><Trash2 className="h-4 w-4" /></button></div></li>)}</ul>}
-    {edit && <ResourceEdit resource={edit} busy={update.isPending} onClose={() => setEdit(undefined)} onSave={saveResource} />}
-  </section>
+  return <div className='grid gap-7'>
+    <div className='border-b border-slate-200 pb-4'><p className='break-words text-base font-semibold text-[#1c3873]'>{lesson.title}</p><p className='mt-1 text-sm text-slate-600'>{lesson.lessonType === 'VIDEO' ? 'Video lesson' : lesson.lessonType === 'PDF' ? 'PDF lesson' : 'Reading lesson'} · {isPublished ? 'Published' : 'Draft'}</p></div>
+    <input ref={inputRef} type='file' hidden onChange={event => { const files = Array.from(event.target.files ?? []); const selection = target.current; if (files.length) void addFiles(files,selection) }} />
+    {error && <p role='alert' className='rounded-md border border-red-200 bg-red-50 p-3 text-sm text-red-800'>{error}</p>}
+    {busy && <div role='status' className='grid gap-2 text-sm text-slate-700'><span className='flex items-center gap-2'><Loader2 className='h-4 w-4 animate-spin' aria-hidden />{progress === null ? 'Saving changes…' : `${activeFile} · ${progress}%`}</span>{progress !== null && <progress max={100} value={progress} className='h-2 w-full accent-[#1c3873]' />}<span className='text-xs'>Keep this window open until the upload finishes.</span></div>}
+    {lesson.lessonType === 'VIDEO' && <section aria-labelledby='main-video-heading' className='grid gap-4'>
+      <div><h3 id='main-video-heading' className='text-base font-semibold text-[#1c3873]'>Main video</h3><p className='mt-1 text-sm leading-6 text-slate-600'>One video plays at the top of this lesson. PDFs and images belong in Additional resources below.</p></div>
+      {video ? <div className='flex flex-wrap items-start justify-between gap-3'><div className='flex min-w-0 flex-1 basis-48 items-start gap-3'><Video className='mt-1 h-5 w-5 shrink-0 text-[#1c3873]' aria-hidden /><div><p className='break-words text-sm font-medium text-slate-900'>{video.title || 'Lesson video'}</p><p className='mt-1 text-xs text-slate-600'>{video.provider === 'YOUTUBE' ? 'YouTube' : video.provider} · {video.status === 'READY' ? 'Ready to play' : video.status ?? 'Attached'}{video.durationSec ? ` · ${Math.floor(video.durationSec / 60)}m ${video.durationSec % 60}s` : ''}</p></div></div><div className='flex flex-wrap gap-2'><button type='button' disabled={busy} className={buttonClass} onClick={() => setEditVideo(value => !value)}><Pencil className='h-4 w-4' aria-hidden />Edit video</button>{!youtube && <button type='button' disabled={busy || !!pendingUpload} className={buttonClass} onClick={() => chooseFile({kind:'video'})}><RefreshCw className='h-4 w-4' aria-hidden />Replace video</button>}<button type='button' disabled={busy || isPublished} className={`${buttonClass} text-red-700`} onClick={() => void deleteVideo()}><Trash2 className='h-4 w-4' aria-hidden />Remove video</button></div></div> : !pendingUpload && <div className='flex flex-wrap items-center justify-between gap-3'><p className='text-sm text-slate-600'>No video attached.</p>{!youtube && <button type='button' disabled={busy} className={primaryButton} onClick={() => chooseFile({kind:'video'})}><Upload className='h-4 w-4' aria-hidden />Add video</button>}</div>}
+      {pendingUpload && <div role='status' className='grid gap-2 rounded-md border border-blue-200 bg-blue-50 p-3 text-sm text-[#1c3873]'><p>{lesson.videoUpload?.filename} · {lesson.videoUpload?.status === 'WAITING' ? 'Upload received; waiting for video processing.' : 'Video processing in progress.'}</p><p>{video ? 'The current video remains available until the replacement is ready.' : 'The video will appear here when processing finishes.'}</p>{!video && <button type='button' disabled={busy || isPublished} onClick={() => void deleteVideo()} className={`${buttonClass} w-fit text-red-700`}>Remove pending upload</button>}</div>}
+      {lesson.videoUpload && ['FAILED','EXPIRED'].includes(lesson.videoUpload.status ?? '') && <p role='status' className='text-sm text-red-700'>The last video upload {lesson.videoUpload.status === 'EXPIRED' ? 'expired' : 'failed'}. Upload the video again.{video ? ' Your current video is still attached.' : ''}</p>}
+      {(editVideo || (youtube && !video)) && <VideoEditor key={video?.mediaAssetId ?? 'new'} lesson={lesson} busy={busy} youtube={youtube || video?.provider === 'YOUTUBE'} onCancel={video ? () => setEditVideo(false) : undefined} onSave={(title,titleEn,url) => void perform(async () => {
+        const sourceId = url ? getYouTubeVideoId(url) : undefined
+        if ((youtube || video?.provider === 'YOUTUBE') && !sourceId) throw new Error('Enter a valid YouTube URL or video ID.')
+        const data = sourceId ? {title,titleEn,provider:'YOUTUBE' as const,assetType:'VIDEO' as const,providerAssetId:sourceId,playbackId:sourceId,playbackPolicy:'PUBLIC' as const,preferredPlaybackMode:'IFRAME'} : {title,titleEn}
+        if (video?.mediaAssetId) await updateMedia.mutateAsync({id:video.mediaAssetId,data})
+        else if (sourceId) await createMedia.mutateAsync({lessonId:lesson.lessonId!,...data,provider:'YOUTUBE',providerAssetId:sourceId,assetType:'VIDEO'})
+        setEditVideo(false)
+      },'Video details saved.')} />}
+      {!youtube && <p className='text-xs text-slate-600'>MP4, WebM or MOV · up to 2 GB. Replacing a video starts a new upload.</p>}
+      {isPublished && video && <p className='text-xs text-slate-600'>Unpublish the lesson before removing its main video.</p>}
+    </section>}
+    {(lesson.lessonType === 'PDF' || mainPdf) && <section aria-labelledby='main-pdf-heading' className='grid gap-4'><div><h3 id='main-pdf-heading' className='text-base font-semibold text-[#1c3873]'>Main lesson PDF</h3><p className='mt-1 text-sm leading-6 text-slate-600'>This PDF opens in the main lesson reader in place of a video. Choose one main PDF.</p></div>{mainPdf ? <ul>{renderResource(mainPdf,true)}</ul> : <div className='flex flex-wrap items-center justify-between gap-3'><p className='text-sm text-slate-600'>No main PDF attached. Add one before publishing.</p><button type='button' disabled={busy} className={primaryButton} onClick={() => chooseFile({kind:'primary'})}><Upload className='h-4 w-4' aria-hidden />Add main PDF</button></div>}{isPublished && mainPdf && <p className='text-xs text-slate-600'>Unpublish the lesson before removing its main PDF. You can replace the file while keeping this lesson.</p>}</section>}
+    <section aria-labelledby='additional-resources-heading' className='grid gap-4 border-t border-slate-200 pt-6'>
+      <header className='flex flex-wrap items-start justify-between gap-3'><div className='min-w-0 flex-1 basis-48'><h3 id='additional-resources-heading' className='text-base font-semibold text-[#1c3873]'>Additional resources <span className='font-normal text-slate-600'>({resources.length})</span></h3><p className='mt-1 text-sm leading-6 text-slate-600'>{lesson.lessonType === 'VIDEO' ? 'Students can choose these files in the reader below the video.' : 'Students can choose these files alongside the main lesson in the reader.'} Add several PDFs or images at once.</p></div><button type='button' disabled={busy} className={buttonClass} onClick={() => chooseFile({kind:'additional'})}><Upload className='h-4 w-4' aria-hidden />Add resources</button></header>
+      {resources.length ? <ul className='divide-y divide-slate-200'>{resources.map(resource => renderResource(resource))}</ul> : <p className='text-sm text-slate-600'>No additional resources attached.</p>}
+      <p className='text-xs text-slate-600'>PDF, PNG, JPEG or WebP · up to 50 MB per file.</p>
+    </section>
+  </div>
 }
 
-function ResourceEdit({ resource, busy, onClose, onSave }: { resource: AdminLessonResource; busy: boolean; onClose: () => void; onSave: (value: UpdateLessonResourceRequest) => void }) {
-  const [form, setForm] = useState<UpdateLessonResourceRequest>({ title: resource.title, titleEn: resource.titleEn, resourceType: resource.resourceType, purpose: resource.purpose, mimeType: resource.mimeType, position: resource.position })
-  return <div className="fixed inset-0 z-[60] grid place-items-center bg-black/45 p-4"><form onSubmit={event => { event.preventDefault(); onSave({ ...form, title: form.title?.trim() }) }} className="w-full max-w-md rounded-2xl bg-white p-6 shadow-2xl"><div className="mb-5 flex items-center justify-between"><h3 className="font-heading text-lg font-semibold text-[#1c3873]">Edit resource</h3><button type="button" onClick={onClose} aria-label="Close"><X className="h-5 w-5" /></button></div><div className="grid gap-3"><label className="grid gap-1 text-sm font-medium">Title<input required value={form.title ?? ''} onChange={event => setForm({ ...form, title: event.target.value })} className="h-10 rounded-lg border px-3" /></label><label className="grid gap-1 text-sm font-medium">Title (English)<input value={form.titleEn ?? ''} onChange={event => setForm({ ...form, titleEn: event.target.value })} className="h-10 rounded-lg border px-3" /></label><label className="grid gap-1 text-sm font-medium">Purpose<select value={form.purpose ?? 'SUPPLEMENTARY'} onChange={event => setForm({ ...form, purpose: event.target.value as UpdateLessonResourceRequest['purpose'] })} className="h-10 rounded-lg border px-3"><option value="PRIMARY_CONTENT">Primary content</option><option value="SUPPLEMENTARY">Supplementary</option></select></label><label className="grid gap-1 text-sm font-medium">Position<input type="number" min={1} value={String(form.position ?? 1)} onChange={event => setForm({ ...form, position: Number(event.target.value) || 1 })} className="h-10 rounded-lg border px-3" /></label></div><div className="mt-5 flex justify-end gap-2"><button type="button" onClick={onClose} className="rounded-lg border px-4 py-2 text-sm">Cancel</button><button disabled={busy} className="rounded-lg bg-[#1c3873] px-4 py-2 text-sm font-semibold text-white disabled:opacity-50">{busy ? 'Saving...' : 'Save'}</button></div></form></div>
+function ResourceEditor({ resource, busy, onCancel, onSave }: { resource: AdminLessonResource; busy: boolean; onCancel: () => void; onSave: (data: UpdateLessonResourceRequest) => void }) {
+  const [title,setTitle] = useState(resource.title ?? '')
+  const [titleEn,setTitleEn] = useState(resource.titleEn ?? '')
+  return <form onSubmit={event => { event.preventDefault(); onSave({title:title.trim(),titleEn:titleEn.trim()}) }} className='mt-4 grid gap-3 rounded-md bg-slate-50 p-4 sm:grid-cols-2'><label className='grid gap-1.5 text-sm font-medium'>Display title<input required maxLength={500} value={title} onChange={event => setTitle(event.target.value)} className='h-11 min-w-0 rounded-md border border-slate-300 bg-white px-3' /></label><label className='grid gap-1.5 text-sm font-medium'>Title (English, optional)<input maxLength={500} value={titleEn} onChange={event => setTitleEn(event.target.value)} className='h-11 min-w-0 rounded-md border border-slate-300 bg-white px-3' /></label><div className='flex flex-wrap justify-end gap-2 sm:col-span-2'><button type='button' disabled={busy} onClick={onCancel} className={buttonClass}>Cancel</button><button disabled={busy || !title.trim()} className={primaryButton}>Save details</button></div></form>
 }
 
-export function LessonResourceLauncher({ lessonId, onClose }: { lessonId: string; onClose?: () => void }) { const query = useAdminLesson(lessonId, true); if (query.isLoading) return <div className="mt-6 flex items-center gap-2 text-sm text-slate-500"><Loader2 className="h-4 w-4 animate-spin" />Loading lesson content...</div>; if (query.isError || !query.data) return <p role="alert" className="mt-6 text-sm text-red-700">Unable to load lesson content.</p>; return <LessonResourceManager lesson={query.data} refetch={() => query.refetch()} onClose={onClose} /> }
-function errorMessage(cause: unknown) { if (cause instanceof Error) return cause.message; if (cause && typeof cause === 'object' && 'message' in cause && typeof cause.message === 'string') return cause.message; return 'The request could not be completed.' }
+function VideoEditor({ lesson, busy, youtube, onCancel, onSave }: { lesson: AdminLessonDetail; busy: boolean; youtube: boolean; onCancel?: () => void; onSave: (title:string,titleEn:string,url:string) => void }) {
+  const video = lesson.mediaAsset
+  const [title,setTitle] = useState(video?.title ?? lesson.title ?? '')
+  const [titleEn,setTitleEn] = useState(video?.titleEn ?? '')
+  const [url,setUrl] = useState(video?.provider === 'YOUTUBE' ? getYouTubeWatchUrl(video.providerAssetId ?? video.playbackId ?? video.fileUrl) : '')
+  return <form onSubmit={event => { event.preventDefault(); onSave(title.trim(),titleEn.trim(),url) }} className='grid gap-3 rounded-md bg-slate-50 p-4 sm:grid-cols-2'>
+    <label className='grid gap-1.5 text-sm font-medium'>Video title<input required value={title} onChange={event => setTitle(event.target.value)} className='h-11 min-w-0 rounded-md border border-slate-300 bg-white px-3' /></label><label className='grid gap-1.5 text-sm font-medium'>Title (English, optional)<input value={titleEn} onChange={event => setTitleEn(event.target.value)} className='h-11 min-w-0 rounded-md border border-slate-300 bg-white px-3' /></label>
+    {youtube && <label className='grid gap-1.5 text-sm font-medium sm:col-span-2'>YouTube URL or video ID<input required value={url} onChange={event => setUrl(event.target.value)} placeholder='https://www.youtube.com/watch?v=…' className='h-11 min-w-0 rounded-md border border-slate-300 bg-white px-3' /></label>}
+    <div className='flex flex-wrap justify-end gap-2 sm:col-span-2'>{onCancel && <button type='button' disabled={busy} onClick={onCancel} className={buttonClass}>Cancel</button>}<button disabled={busy || !title.trim()} className={primaryButton}>Save video</button></div>
+  </form>
+}
+
+export function LessonResourceLauncher({ lessonId, onBusyChange }: { lessonId: string; onBusyChange?: (busy: boolean) => void }) {
+  const query = useAdminLesson(lessonId,true)
+  if (query.isLoading) return <p role='status' className='flex items-center gap-2 py-6 text-sm text-slate-600'><Loader2 className='h-4 w-4 animate-spin' aria-hidden />Loading lesson content…</p>
+  if (query.isError || !query.data) return <div role='alert' className='grid justify-items-start gap-3 py-6 text-sm text-red-700'><p>Unable to load lesson content.</p><button type='button' onClick={() => void query.refetch()} className={buttonClass}>Try again</button></div>
+  return <LessonResourceManager key={lessonId} lesson={query.data} refetch={() => query.refetch()} onBusyChange={onBusyChange} />
+}
+
+export function LessonContentDialog({ lessonId, onClose }: { lessonId: string; onClose: () => void }) {
+  const [busy,setBusy] = useState(false)
+  return <Dialog open onOpenChange={open => { if (!open && !busy) onClose() }}><DialogContent showCloseButton={!busy} className='max-h-[90dvh] overflow-y-auto sm:max-w-3xl'>
+    <DialogHeader className='pr-8'><DialogTitle className='text-xl text-[#1c3873]'>Lesson content</DialogTitle><DialogDescription>Manage the main lesson content and the files students can read alongside it.</DialogDescription></DialogHeader>
+    <LessonResourceLauncher lessonId={lessonId} onBusyChange={setBusy} />
+  </DialogContent></Dialog>
+}

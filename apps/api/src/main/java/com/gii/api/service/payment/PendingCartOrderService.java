@@ -157,7 +157,7 @@ public class PendingCartOrderService {
       for (var row : collectionCoursesForCart) {
         var program = row.getCollection();
         if (program.isCreditBased()
-            && row.getCourse().getTemplate().getId().equals(course.getTemplate().getId())
+            && row.getTemplate().getId().equals(course.getTemplate().getId())
             && (!Boolean.FALSE.equals(row.getIsMandatory())
                 || course
                         .getCredits()

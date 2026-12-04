@@ -19,6 +19,11 @@ public class FacultyPublicApiController implements FacultyPublicApi {
   }
 
   @Override
+  public ResponseEntity<List<FacultyMemberResponse>> teachers() {
+    return ResponseEntity.ok(service.teachers());
+  }
+
+  @Override
   public ResponseEntity<List<FacultyMemberResponse>> featuredFaculty() {
     return ResponseEntity.ok(service.featured());
   }

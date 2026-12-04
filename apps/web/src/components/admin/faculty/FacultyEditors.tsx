@@ -1,4 +1,6 @@
 'use client'
+
+import { staffErrorMessage } from '@/lib/staff-errors'
 import { useState } from 'react'
 import { FacultyProfileDetailsFields, profileDetailsFrom } from './FacultyProfileDetailsFields'
 import { apiClient } from '@/lib/api-client'
@@ -15,8 +17,10 @@ function Buttons({ busy, close }: { busy: boolean; close: () => void }) { return
 export function FacultyGroupEditor({ group, nextPosition, close }: { group?: FacultyGroup; nextPosition: number; close: () => void }) {
   const mutation = useFacultyMutation(), [error, setError] = useState('')
   const [form, setForm] = useState<GroupInput>({ name: group?.name ?? '', nameEn: group?.nameEn ?? '', position: group?.position ?? nextPosition, visible: group?.visible ?? true })
-  async function submit(e: React.FormEvent) { e.preventDefault(); setError(''); try { await mutation.mutateAsync({ kind: 'groups', id: group?.id, data: form }); close() } catch (cause) { setError(facultyError(cause)) } }
-  return <form onSubmit={submit} className="grid gap-4 rounded-xl border border-slate-200 bg-white p-5"><h2 className="font-heading text-lg font-semibold text-[#1c3873]">{group ? 'Edit group' : 'Add group'}</h2><div className="grid gap-4 sm:grid-cols-2"><Field label="Group name"><input autoFocus required maxLength={200} className={input} value={form.name} onChange={e => setForm({ ...form, name: e.target.value })} /></Field><Field label="Group name (English)"><input maxLength={200} className={input} value={form.nameEn ?? ''} onChange={e => setForm({ ...form, nameEn: e.target.value })} /></Field><Field label="Group position"><input required type="number" min={1} className={input} value={form.position} onChange={e => setForm({ ...form, position: Number(e.target.value) })} /></Field></div><label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={form.visible} onChange={e => setForm({ ...form, visible: e.target.checked })} />Show group publicly</label><p className="text-xs text-slate-500">Hiding a group hides all its people from the faculty page and homepage.</p><Notice error={error} /><Buttons busy={mutation.isPending} close={close} /></form>
+  async function submit(e: React.FormEvent) { e.preventDefault(); setError(''); try { await mutation.mutateAsync({ kind: 'groups', id: group?.id, data: form }); close() } catch (cause) {
+      staffErrorMessage(cause)
+ setError(facultyError(cause)) } }
+  return <form onSubmit={submit} className="grid gap-4 rounded-xl border border-slate-200 bg-white p-5"><h2 className="font-heading text-lg font-semibold text-[#1c3873]">{group ? 'Edit group' : 'Add group'}</h2><div className="grid gap-4 sm:grid-cols-2"><Field label="Group name"><input autoFocus required maxLength={200} className={input} value={form.name} onChange={e => setForm({ ...form, name: e.target.value })} /></Field><Field label="Group name (English)"><input maxLength={200} className={input} value={form.nameEn ?? ''} onChange={e => setForm({ ...form, nameEn: e.target.value })} /></Field><Field label="Group position"><input required type="number" min={1} className={input} value={form.position} onChange={e => setForm({ ...form, position: Number(e.target.value) })} /></Field></div><label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={form.visible} onChange={e => setForm({ ...form, visible: e.target.checked })} />Show group publicly</label><p className="text-xs text-slate-500">Hiding a group hides all its people from the About Us page and homepage.</p><Notice error={error} /><Buttons busy={mutation.isPending} close={close} /></form>
 }
 
 export function FacultyPersonEditor({ person, groups, groupId, close }: { person?: FacultyMember; groups: FacultyGroup[]; groupId?: string; close: () => void }) {
@@ -29,13 +33,17 @@ export function FacultyPersonEditor({ person, groups, groupId, close }: { person
     setError(''); if (!id) { setForm({ ...form, instructorId: undefined }); return }
     setLoading(true)
     try { const { data: teacher } = await apiClient.get<AdminInstructorDetail>(`/admin/instructors/${id}`); setForm(f => ({ ...f, instructorId: id, name: teacher.displayName || teacher.fullName || '', title: teacher.headline ?? '', titleEn: teacher.headlineEn ?? '', bio: teacher.about ?? '', bioEn: teacher.aboutEn ?? '', profileDetails: profileDetailsFrom(teacher), photoObjectKey: undefined })); setPhotoUrl(teacher.photoUrl); setPhotoChanged(false) }
-    catch (cause) { setError(facultyError(cause)) } finally { setLoading(false) }
+    catch (cause) {
+      staffErrorMessage(cause)
+ setError(facultyError(cause)) } finally { setLoading(false) }
   }
   async function submit(e: React.FormEvent) {
     e.preventDefault(); setError('')
     if (source === 'teacher' && !form.instructorId) { setError('Choose a teacher profile.'); return }
     try { await mutation.mutateAsync({ kind: 'members', id: person?.id, data: { ...form, instructorId: source === 'teacher' ? form.instructorId : undefined, photoObjectKey: photoChanged ? form.photoObjectKey ?? '' : undefined } }); close() }
-    catch (cause) { setError(facultyError(cause)) }
+    catch (cause) {
+      staffErrorMessage(cause)
+ setError(facultyError(cause)) }
   }
   return <form onSubmit={submit} className="grid min-w-0 gap-5 rounded-xl border border-slate-200 bg-white p-5"><h2 className="font-heading text-lg font-semibold text-[#1c3873]">{person ? 'Edit person' : 'Add person'}</h2>
     <div className="grid gap-4 sm:grid-cols-2"><Field label="Profile source"><select disabled={!!person || loading} className={input} value={source} onChange={e => { setSource(e.target.value); setForm({ ...form, instructorId: undefined, name: '', title: '', titleEn: '', bio: '', bioEn: '', profileDetails: profileDetailsFrom(), photoObjectKey: undefined }); setPhotoUrl(undefined); setPhotoChanged(false) }}><option value="manual">Manual profile (no LMS account)</option><option value="teacher">Existing teacher profile</option></select></Field><Field label="Group"><select required className={input} value={form.groupId} onChange={e => setForm({ ...form, groupId: e.target.value })}>{groups.map(g => <option key={g.id} value={g.id}>{g.nameEn || g.name}</option>)}</select></Field></div>
@@ -44,7 +52,7 @@ export function FacultyPersonEditor({ person, groups, groupId, close }: { person
     <fieldset disabled={loading || mutation.isPending || photoUploading} className="grid min-w-0 gap-4 disabled:opacity-60"><Field label="Name"><input autoFocus required maxLength={200} className={input} value={form.name} onChange={e => setForm({ ...form, name: e.target.value })} /></Field><div className="grid gap-4 sm:grid-cols-2"><Field label="Title or role"><input maxLength={300} className={input} value={form.title ?? ''} onChange={e => setForm({ ...form, title: e.target.value })} /></Field><Field label="Title or role (English)"><input maxLength={300} className={input} value={form.titleEn ?? ''} onChange={e => setForm({ ...form, titleEn: e.target.value })} /></Field></div><FacultyProfileDetailsFields key={`${source}-${form.instructorId ?? 'manual'}`} value={form.profileDetails ?? profileDetailsFrom()} onChange={profileDetails => setForm({ ...form, profileDetails })} /><Field label="Biography"><textarea rows={4} maxLength={5000} className={input} value={form.bio ?? ''} onChange={e => setForm({ ...form, bio: e.target.value })} /></Field><Field label="Biography (English)"><textarea rows={4} maxLength={5000} className={input} value={form.bioEn ?? ''} onChange={e => setForm({ ...form, bioEn: e.target.value })} /></Field>
       <ThumbnailUploader key={`${person?.id ?? 'new'}-${form.instructorId ?? 'manual'}`} ownerType="FACULTY" label="Profile photo" onUploadingChange={setPhotoUploading} value={form.photoObjectKey} previewUrl={photoUrl} onChange={key => { setForm(f => ({ ...f, photoObjectKey: key })); setPhotoChanged(true); if (!key) setPhotoUrl(undefined) }} />
       <div className="grid gap-4 sm:grid-cols-2"><Field label="Position in group"><input required type="number" min={1} className={input} value={form.position} onChange={e => setForm({ ...form, position: Number(e.target.value) })} /></Field><Field label="Homepage position"><input required type="number" min={1} className={input} value={form.homepagePosition} onChange={e => setForm({ ...form, homepagePosition: Number(e.target.value) })} /></Field></div>
-      <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={form.showOnFaculty} onChange={e => setForm({ ...form, showOnFaculty: e.target.checked })} />Show on faculty page</label><label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={form.showOnHomepage} onChange={e => setForm({ ...form, showOnHomepage: e.target.checked })} />Show on homepage</label>
+      <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={form.showOnFaculty} onChange={e => setForm({ ...form, showOnFaculty: e.target.checked })} />Show on About Us page</label><label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={form.showOnHomepage} onChange={e => setForm({ ...form, showOnHomepage: e.target.checked })} />Show on homepage</label>
     </fieldset><Notice error={error} /><Buttons busy={mutation.isPending || loading || photoUploading} close={close} />
   </form>
 }

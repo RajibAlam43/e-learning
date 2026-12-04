@@ -159,6 +159,12 @@ export type Category = components['schemas']['CategoryResponse']
 
 // ─── API Error Type ───
 export type ApiError = {
+  title?: string
+  requestId?: string
+  timestamp?: string
+  path?: string
+  method?: string
+  fields?: { field: string; message: string }[]
   message: string
   code: string
   status: number

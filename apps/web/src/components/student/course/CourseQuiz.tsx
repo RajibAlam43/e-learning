@@ -2,6 +2,10 @@
 
 import { useTranslations } from 'next-intl'
 
+import { useQuery } from '@tanstack/react-query'
+import { coursePreviewService } from '@/services/course-preview.service'
+import { useStudentPreview } from './StudentPreviewContext'
+import QuizSection from './QuizSection'
 import { useRef, useState } from 'react'
 import { useQuiz, useQuizAttemptResult, useQuizAttempts, useStartQuizAttempt, useSubmitQuizAttempt } from '@/hooks/useLearning'
 import { useAuthStore } from '@/store/auth.store'
@@ -19,7 +23,21 @@ function message(error: unknown, fallback: string) {
     ? error.message : fallback
 }
 
-export default function CourseQuiz({ courseId, quizId, courseName, moduleName }: Props) {
+export default function CourseQuiz(props: Props) {
+  const preview = useStudentPreview()
+  return preview ? <PreviewQuiz {...props} /> : <EnrolledQuiz {...props} />
+}
+
+function PreviewQuiz({ courseId, quizId, courseName, moduleName }: Props) {
+  const ui = useTranslations('privateUi')
+  const quiz = useQuery({ queryKey: ['course-preview', courseId, 'quiz', quizId], queryFn: () => coursePreviewService.quiz(courseId, quizId) })
+  if (quiz.isLoading) return <p role='status' className='p-6'>{ui('loadingQuizAndPreviousAttempts')}</p>
+  if (quiz.isError || !quiz.data) return <div role='alert' className='p-6'><p>{ui('previewLessonError')}</p><button type='button' onClick={() => void quiz.refetch()} className='mt-3 text-blue-700 underline'>{ui('tryAgain')}</button></div>
+  const questions = (quiz.data.questions ?? []).map(q => ({ id: q.questionId!, question: q.questionText ?? '', correctOptionId: '', options: (q.choices ?? []).map(c => ({ id: c.choiceId!, text: c.choiceText ?? '' })) }))
+  return <div className='flex flex-col gap-4'>{questions.length ? <QuizSection questions={questions} quizTitle={quiz.data.quizTitle} courseName={courseName} moduleName={moduleName} categoryName={courseName} answers={{}} onAnswersChange={() => {}} onComplete={() => {}} /> : <p>{ui('noPreviewQuestions')}</p>}</div>
+}
+
+function EnrolledQuiz({ courseId, quizId, courseName, moduleName }: Props) {
   const ui = useTranslations('privateUi')
 
   const userId = useAuthStore(s => s.user?.id)

@@ -41,6 +41,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const staticRoutes: MetadataRoute.Sitemap = [
     { url: baseUrl, changeFrequency: 'weekly', priority: 1 },
     { url: `${baseUrl}/courses`, changeFrequency: 'daily', priority: 0.9 },
+    { url: `${baseUrl}/about`, changeFrequency: 'monthly', priority: 0.7 },
+    { url: `${baseUrl}/blogs`, changeFrequency: 'daily', priority: 0.8 },
     { url: `${baseUrl}/faculty`, changeFrequency: 'weekly', priority: 0.8 },
     { url: `${baseUrl}/instructors`, changeFrequency: 'weekly', priority: 0.8 },
     { url: `${baseUrl}/programs`, changeFrequency: 'weekly', priority: 0.8 },
@@ -51,16 +53,17 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: `${baseUrl}/cookie-policy`, changeFrequency: 'monthly', priority: 0.3 },
   ]
 
-  const [coursesResult, instructorsResult, collectionsResult] = await Promise.allSettled([
+  const [coursesResult, instructorsResult, collectionsResult, blogsResult] = await Promise.allSettled([
     getPaginated('/public/courses'),
     axios.get(`${API_URL}/public/instructors`, { timeout: 15000 }),
     getPaginated('/public/collections'),
+    getPaginated('/public/blogs'),
   ])
 
   const dynamicRoutes: MetadataRoute.Sitemap = []
   const addRoutes = (
     result: PromiseSettledResult<{ data: unknown }>,
-    segment: 'courses' | 'instructors' | 'programs',
+    segment: 'courses' | 'instructors' | 'programs' | 'blogs',
     changeFrequency: 'weekly' | 'monthly',
     priority: number,
   ) => {
@@ -80,6 +83,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   addRoutes(coursesResult, 'courses', 'weekly', 0.8)
   addRoutes(instructorsResult, 'instructors', 'monthly', 0.6)
   addRoutes(collectionsResult, 'programs', 'weekly', 0.7)
+  addRoutes(blogsResult, 'blogs', 'weekly', 0.7)
 
   return [...staticRoutes, ...dynamicRoutes]
 }

@@ -56,9 +56,9 @@ public class ProgramSnapshotService {
             .sorted(Comparator.comparing(CollectionCourse::getPosition))
             .map(row -> {
               var c = row.getCourse();
-              var t = c.getTemplate();
+              var t = row.getTemplate();
               return new ProgramSnapshot.CourseRequirement(
-                  c.getId(),
+                  c == null ? t.getId() : c.getId(),
                   t.getId(),
                   t.getTitleEn() != null && !t.getTitleEn().isBlank()
                       ? t.getTitleEn()

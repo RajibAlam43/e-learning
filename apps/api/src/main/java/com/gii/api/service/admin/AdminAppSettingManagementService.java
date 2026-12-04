@@ -27,6 +27,7 @@ public class AdminAppSettingManagementService {
               + "($|[._-])");
 
   private final AppSettingRepository appSettingRepository;
+  private final com.gii.api.service.content.AboutContentService aboutContent;
 
   @Transactional(readOnly = true)
   public List<AdminAppSettingResponse> list() {
@@ -51,7 +52,10 @@ public class AdminAppSettingManagementService {
         appSettingRepository
             .findBySettingKey(normalizedKey)
             .orElseGet(() -> AppSetting.builder().settingKey(normalizedKey).build());
-    setting.setValueJson(request.value());
+    setting.setValueJson(
+        "site.about".equals(normalizedKey)
+            ? aboutContent.validate(request.value())
+            : request.value());
     setting.setDescription(trimToNull(request.description()));
     setting.setIsPublic(request.isPublic());
     return toResponse(appSettingRepository.save(setting));

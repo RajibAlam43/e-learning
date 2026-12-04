@@ -123,6 +123,13 @@ class AcademicMigrationCompatibilityIt {
                 "UPDATE course_templates SET preview_lesson_id=NULL WHERE id='0000"
                     + "0000-0000-0000-0000-000000000011'");
           }
+          assertThat(
+                  query(
+                      connection,
+                      "SELECT count(*) FROM collection_courses cc JOIN "
+                          + "course_offerings c ON cc.linked_course_offering_id=c.id "
+                          + "WHERE cc.course_template_id=c.course_template_id"))
+              .isEqualTo(query(connection, "SELECT count(*) FROM collection_courses"));
           assertThat(snapshot(connection)).isEqualTo(before);
           assertThat(query(connection, "SELECT count(*) FROM academic_achievements"))
               .isEqualTo("0");
@@ -198,6 +205,12 @@ class AcademicMigrationCompatibilityIt {
               statement.executeQuery(
                   "SELECT (to_jsonb(t) - "
                       + ADDED_COLUMNS
+                      + (table.equals("course_templates")
+                          ? " - ARRAY['slug','study_mode','status','managed_workflow']"
+                          : "")
+                      + (table.equals("collection_courses")
+                          ? " - ARRAY['linked_course_offering_id','course_template_id']"
+                          : "")
                       + (table.equals("course_offerings")
                           ? " - ARRAY['title','title_en','thumbnail_object_key','youtube_video"
                               + "_id','short_description','short_description_en','description','de"

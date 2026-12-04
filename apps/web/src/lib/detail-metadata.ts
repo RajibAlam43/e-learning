@@ -1,6 +1,6 @@
 import type { Metadata } from 'next'
 
-export function detailMetadata(title: string, description: string | undefined, canonicalPath: string, image?: string, type: 'website' | 'profile' = 'website'): Metadata {
+export function detailMetadata(title: string, description: string | undefined, canonicalPath: string, image?: string, type: 'website' | 'profile' | 'article' = 'website'): Metadata {
   const imageUrl = image || '/images/hero-bg.png'
   return {
     title,

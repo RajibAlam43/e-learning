@@ -84,7 +84,11 @@ public class MuxWebhookService {
 
   private void handleAssetReady(JsonNode data) {
     Optional<MuxVideoUpload> match = findUploadForAssetEvent(data);
-    if (match.isEmpty() || !passthroughMatches(match.get(), data) || !isLatest(match.get())) {
+    if (match.isEmpty() || !passthroughMatches(match.get(), data)) {
+      return;
+    }
+    if (lessonRepository.findByIdForUpdate(match.get().getLesson().getId()).isEmpty()
+        || !isLatest(match.get())) {
       return;
     }
     String assetId = optionalText(data, "id");

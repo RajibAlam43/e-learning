@@ -9,9 +9,6 @@ type LessonContent = components['schemas']['LessonContentResponse']
 interface LessonInfoCardProps {
   lesson: LessonContent | undefined
   isLoading: boolean
-  isMarkingComplete: boolean
-  isCompleted: boolean
-  onMarkComplete: () => void
   moduleName?: string
   level?: string
   instructorName?: string
@@ -21,9 +18,6 @@ interface LessonInfoCardProps {
 export default function LessonInfoCard({
   lesson,
   isLoading,
-  isMarkingComplete,
-  isCompleted,
-  onMarkComplete,
   moduleName,
   level,
   instructorName,
@@ -40,7 +34,7 @@ export default function LessonInfoCard({
               <div key={i} className="h-3 w-20 bg-gray-100 rounded" />
             ))}
           </div>
-          <div className="h-11 w-40 bg-gray-100 rounded-md" />
+
         </header>
         <div className="self-stretch space-y-2">
           <div className="h-4 w-full bg-gray-100 rounded" />
@@ -82,19 +76,7 @@ export default function LessonInfoCard({
           ))}
         </ul>
 
-        <button
-          type="button"
-          aria-pressed={isCompleted}
-          aria-label={isCompleted ? ui('lessonMarkedAsComplete') : ui('markLessonAsComplete')}
-          onClick={onMarkComplete}
-          disabled={isMarkingComplete}
-          className="inline-flex w-full md:w-auto h-11 items-center justify-center gap-2 px-3 md:px-5 py-2.5 rounded-md shadow-[inset_0px_1px_0px_#ffffff1f,inset_0px_-1px_0px_#0000002e] bg-[linear-gradient(20deg,rgba(79,103,216,1)_0%,rgba(58,79,194,1)_60%,rgba(46,63,168,1)_100%)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#3b82f6] disabled:opacity-50 cursor-pointer"
-        >
-          <DoneRoundedIcon />
-          <span className="flex items-center w-fit text-sm font-medium text-white tracking-normal leading-5 whitespace-nowrap">
-            {isCompleted ? ui('completed2') : isMarkingComplete ? ui('completing') : ui('markAsComplete')}
-          </span>
-        </button>
+
       </header>
 
       {/* Description */}
@@ -110,13 +92,13 @@ export default function LessonInfoCard({
       <div className="self-stretch w-full h-px bg-blue-100" aria-hidden="true" />
 
       {/* Instructor section */}
-      {(instructorName || lesson.courseName) && (
+      {instructorName && (
         <section className="flex flex-col items-start gap-3">
           <div className="flex items-center w-fit -mt-px text-sm text-[#49608f] whitespace-nowrap leading-4">
             {ui('instructor')}</div>
           <div className="flex flex-col items-start gap-2 self-stretch w-full">
             <h2 className="flex items-center w-fit -mt-px text-base text-[#1b1c1a] leading-[18px] whitespace-nowrap">
-              {instructorName ?? lesson.courseName}
+              {instructorName}
             </h2>
             {instructorBio && (
               <div className="inline-flex flex-col items-start">
@@ -160,14 +142,6 @@ function LevelIcon() {
       <path d="M12 20v-8" />
       <path d="M17 20V8" />
       <path d="M22 20V4" />
-    </svg>
-  )
-}
-
-function DoneRoundedIcon() {
-  return (
-    <svg className="w-6 h-6 text-white" viewBox="0 0 24 24" fill="currentColor">
-      <path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41L9 16.17z" />
     </svg>
   )
 }

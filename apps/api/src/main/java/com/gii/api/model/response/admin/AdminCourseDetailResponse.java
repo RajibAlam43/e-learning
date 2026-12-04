@@ -15,6 +15,7 @@ import lombok.Builder;
 @Builder
 public record AdminCourseDetailResponse(
     UUID courseId,
+    boolean blueprint,
     String title,
     String titleEn,
     String slug,

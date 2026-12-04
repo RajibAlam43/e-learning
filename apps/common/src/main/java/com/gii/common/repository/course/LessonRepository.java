@@ -2,14 +2,21 @@ package com.gii.common.repository.course;
 
 import com.gii.common.entity.course.Lesson;
 import com.gii.common.enums.PublishStatus;
+import jakarta.persistence.LockModeType;
 import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Lock;
 import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
 public interface LessonRepository extends JpaRepository<Lesson, UUID> {
+  @Lock(LockModeType.PESSIMISTIC_WRITE)
+  @Query("SELECT l FROM Lesson l WHERE l.id = :id")
+  Optional<Lesson> findByIdForUpdate(@Param("id") UUID id);
+
   @Modifying(flushAutomatically = true, clearAutomatically = true)
   @Query("DELETE FROM Lesson l WHERE l.section.id = :sectionId")
   void deleteCurriculumForSection(@Param("sectionId") UUID sectionId);

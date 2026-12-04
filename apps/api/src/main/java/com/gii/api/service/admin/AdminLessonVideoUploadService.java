@@ -7,7 +7,9 @@ import com.gii.common.entity.course.Lesson;
 import com.gii.common.entity.course.MuxVideoUpload;
 import com.gii.common.enums.LessonType;
 import com.gii.common.enums.MuxUploadStatus;
+import com.gii.common.enums.PublishStatus;
 import com.gii.common.repository.course.LessonRepository;
+import com.gii.common.repository.course.MediaAssetRepository;
 import com.gii.common.repository.course.MuxVideoUploadRepository;
 import java.net.URI;
 import java.time.Instant;
@@ -37,11 +39,12 @@ public class AdminLessonVideoUploadService {
   private final LessonRepository lessonRepository;
   private final MuxDirectUploadClient muxDirectUploadClient;
   private final MuxVideoUploadRepository muxVideoUploadRepository;
+  private final MediaAssetRepository mediaAssetRepository;
 
   public LessonVideoUploadResponse execute(UUID lessonId, CreateLessonVideoUploadRequest request) {
     Lesson lesson =
         lessonRepository
-            .findById(lessonId)
+            .findByIdForUpdate(lessonId)
             .orElseThrow(
                 () -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Lesson not found"));
     if (lesson.getLessonType() != LessonType.VIDEO) {
@@ -86,6 +89,24 @@ public class AdminLessonVideoUploadService {
         .sizeBytes(request.sizeBytes())
         .expiresAt(expiresAt)
         .build();
+  }
+
+  public void remove(UUID lessonId) {
+    Lesson lesson =
+        lessonRepository
+            .findByIdForUpdate(lessonId)
+            .orElseThrow(
+                () -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Lesson not found"));
+    if (lesson.getStatus() == PublishStatus.PUBLISHED) {
+      throw new ResponseStatusException(
+          HttpStatus.BAD_REQUEST, "Unpublish the lesson before removing its main video");
+    }
+    // Forget tracked uploads too, so a delayed webhook cannot reattach a removed video.
+    // Provider files remain available to other independently copied offerings.
+    muxVideoUploadRepository.deleteByLessonId(lessonId);
+    mediaAssetRepository.findByLessonId(lessonId).ifPresent(mediaAssetRepository::delete);
+    lesson.setPrimaryMediaAsset(null);
+    lesson.setDurationSeconds(null);
   }
 
   private boolean isValidUpload(MuxDirectUploadClient.DirectUpload upload) {

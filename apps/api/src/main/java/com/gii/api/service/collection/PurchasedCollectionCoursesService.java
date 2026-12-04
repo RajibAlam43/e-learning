@@ -17,6 +17,7 @@ public class PurchasedCollectionCoursesService {
   private final OrderItemCourseRepository orderItemCourseRepository;
   private final CollectionCourseRepository collectionCourseRepository;
   private final com.gii.common.repository.course.CourseRepository courseRepository;
+  private final com.gii.common.repository.course.CourseTemplateRepository templates;
   private final com.gii.common.repository.academic.ProgramCourseRegistrationRepository
       registrations;
 
@@ -33,7 +34,7 @@ public class PurchasedCollectionCoursesService {
         collectionCourseRepository.findByCollection_IdOrderByPositionAsc(
             enrollment.getCollection().getId())) {
       byTemplate.putIfAbsent(
-          row.getCourse().getTemplate().getId(), new PurchasedCourse(row.getCourse(), false));
+          row.getTemplate().getId(), new PurchasedCourse(displayCourse(row), false));
     }
     for (var r :
         registrations.findByProgramEnrollmentIdAndStatus(
@@ -52,8 +53,18 @@ public class PurchasedCollectionCoursesService {
           courseRepository.findAllById(snapshot.courses().stream().map(c -> c.courseId()).toList());
       var byId = courses.stream().collect(java.util.stream.Collectors.toMap(Course::getId, c -> c));
       return snapshot.courses().stream()
-          .filter(c -> byId.containsKey(c.courseId()))
-          .map(c -> new PurchasedCourse(byId.get(c.courseId()), c.mandatory()))
+          .map(c -> {
+            var offering = byId.get(c.courseId());
+            if (offering == null) {
+              offering =
+                  templates
+                      .findById(c.courseTemplateId())
+                      .map(this::displayDefinition)
+                      .orElse(null);
+            }
+            return offering == null ? null : new PurchasedCourse(offering, c.mandatory());
+          })
+          .filter(java.util.Objects::nonNull)
           .toList();
     }
     if (enrollment.getSourceOrderItem() != null) {
@@ -72,8 +83,28 @@ public class PurchasedCollectionCoursesService {
         .findByCollection_IdOrderByPositionAsc(enrollment.getCollection().getId())
         .stream()
         .map(row ->
-            new PurchasedCourse(row.getCourse(), !Boolean.FALSE.equals(row.getIsMandatory())))
+            new PurchasedCourse(displayCourse(row), !Boolean.FALSE.equals(row.getIsMandatory())))
         .toList();
+  }
+
+  private Course displayCourse(com.gii.common.entity.collection.CollectionCourse row) {
+    return row.getCourse() == null ? displayDefinition(row.getTemplate()) : row.getCourse();
+  }
+
+  /**
+   * Presentation only: never used as an enrollment target; registration selects a real offering.
+   */
+  private Course displayDefinition(com.gii.common.entity.course.CourseTemplate template) {
+    var display =
+        Course.builder()
+            .id(template.getId())
+            .template(template)
+            .slug(template.getSlug())
+            .studyMode(template.getStudyMode())
+            .status(template.getStatus())
+            .build();
+    display.initializeFromBlueprint();
+    return display;
   }
 
   public record PurchasedCourse(Course course, boolean mandatory) {}

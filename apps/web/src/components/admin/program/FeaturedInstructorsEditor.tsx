@@ -1,4 +1,6 @@
 'use client'
+
+import { staffErrorMessage } from '@/lib/staff-errors'
 import { useState } from 'react'
 import { ArrowUp, ArrowDown } from 'lucide-react'
 import { toast } from 'sonner'
@@ -17,7 +19,9 @@ export function FeaturedInstructorsEditor({ program }: { program: AdminCollectio
  async function submit(event: React.FormEvent) {
   event.preventDefault(); setError('')
   try { await update.mutateAsync({ id: program.collectionId!, data: { featuredInstructorIds: ids } }); toast.success('Featured instructors saved.') }
-  catch (cause) { setError(programErrorMessage(cause, 'Unable to save featured instructors.')) }
+  catch (cause) {
+      staffErrorMessage(cause)
+ setError(programErrorMessage(cause, 'Unable to save featured instructors.')) }
  }
  return <form onSubmit={submit} className="grid gap-4 rounded-xl bg-white p-5 sm:p-6">
   <div><h2 className="font-heading text-xl text-[#1c3873]">Featured instructors</h2><p className="mt-2 max-w-prose text-sm text-slate-600">Shown as the instructor carousel on the public program page, in this order. Leave empty to hide the carousel.</p></div>

@@ -44,7 +44,9 @@
     "contact": "Contact",
     "getStarted": "Get Started",
     "searchCourses": "Search courses",
-    "menu": "Menu"
+    "menu": "Menu",
+    "more": "More",
+    "closeSearch": "Close search"
   },
   "auth": {
     "login": {
@@ -218,7 +220,7 @@
       "durationLabel": "Duration",
       "paymentLabel": "Payment",
       "paymentFull": "Full only",
-      "paymentTermWise": "Full / Term-wise"
+      "paymentTermWise": "Full / Semester-wise"
     },
     "highlightsTitle": "Program Highlights",
     "outcomesTitle": "Program Outcomes",
@@ -407,24 +409,18 @@
     ]
   },
   "blog": {
-    "title": "Alumni Stories",
-    "posts": [
-      {
-        "title": "From Confusion to Clarity in Quran Understanding",
-        "excerpt": "I used to read without truly understanding. This platform helped me connect deeply with the meaning of the Quran. Now, every verse feels personal.",
-        "author": "- Md. Abdullah Imran"
-      },
-      {
-        "title": "Balancing Life While Pursuing Islamic Knowledge",
-        "excerpt": "With a full-time job, I thought learning would be impossible. The structured lessons made it easy to stay consistent and grow at my own pace.",
-        "author": "- Md. Golam Kibria"
-      },
-      {
-        "title": "A Journey Toward Purposeful Learning",
-        "excerpt": "This wasn't just another course. It changed how I see my purpose and strengthened my connection with my faith in ways I didn't expect.",
-        "author": "- Dominic Obaidullah"
-      }
-    ]
+    "title": "Blog",
+    "intro": "Articles from our teachers and contributors.",
+    "loading": "Loading articles…",
+    "error": "Articles could not be loaded.",
+    "retry": "Try again",
+    "empty": "Articles will appear here after publication.",
+    "viewAll": "View all",
+    "readArticle": "Read article",
+    "allArticles": "All articles",
+    "pages": "Article pages",
+    "previous": "Previous",
+    "next": "Next"
   },
   "partners": {
     "title": "Our Partners"
@@ -764,7 +760,8 @@
     "settings": "Settings",
     "logout": "Logout",
     "loggingOut": "Logging out...",
-    "navigation": "Navigation menu"
+    "navigation": "Navigation menu",
+    "blog": "Blog"
   },
   "publicDetail": {
     "course": "Course",
@@ -1116,7 +1113,19 @@
     "performanceGood": "Good Performance",
     "performancePractice": "Keep Practicing",
     "performanceImprove": "Needs Improvement",
-    "courseAnnouncements": "Updates for students enrolled in your courses."
+    "courseAnnouncements": "Updates for students enrolled in your courses.",
+    "studentPreview": "Student preview",
+    "backToCourseManagement": "Back to course management",
+    "studentPreviewNotice": "Viewing as a newly enrolled student. Only published content is shown, with the normal release rules. This preview creates no enrollment and saves no progress, quiz attempts or attendance. Lesson completion, quiz submissions and live-class joining are disabled.",
+    "previewLoadError": "Unable to load this course. Check your access and try again.",
+    "previewLessonError": "This content could not be opened. It may be locked or no longer published.",
+    "noReleasedContent": "No published content is available to a newly enrolled student yet.",
+    "openLessonContent": "Open lesson content",
+    "noPreviewQuestions": "No questions are available yet.",
+    "backToBlueprint": "Back to course blueprint",
+    "blueprintPreview": "Blueprint preview",
+    "blueprintPreviewNotice": "Previewing starter content, including drafts. Future offerings receive independent copies. This view creates no enrollment and saves no progress, quiz attempts or attendance.",
+    "lessonContentUnavailable": "Lesson content is not yet available."
   },
   "faculty": {
     "experienceYears": "{count, plural, one {# year experience} other {# years experience}}",
@@ -1130,7 +1139,7 @@
     "previousProfiles": "Previous profiles",
     "nextProfiles": "Next profiles",
     "title": "Faculty",
-    "description": "Meet our teachers, staff and the boards supporting the institute.",
+    "description": "Meet our teachers and scholars.",
     "viewProfile": "View profile",
     "viewAll": "Meet our faculty",
     "featuredTitle": "Our Scholars and Leaders",
@@ -1193,7 +1202,8 @@
     "fromOffering": "Copy an existing offering",
     "curriculumSource": "Curriculum starting point",
     "sourceOffering": "Source offering",
-    "copyNote": "Copied sections, lessons and quizzes start unpublished. Meetings, students, progress and announcements are not copied."
+    "copyNote": "Copied sections, lessons and quizzes start unpublished. Meetings, students, progress and announcements are not copied.",
+    "studentPreview": "Preview"
   },
   "enrollment": {
     "title": "Enrollment",
@@ -1264,5 +1274,53 @@
     "studentAccountRequired": "Sign in with a student account to enroll in a semester.",
     "fullShort": "Full",
     "semesterShort": "Sem"
+  },
+  "aboutPage": {
+    "title": "About Us",
+    "loading": "Loading About Us…",
+    "error": "About Us could not be loaded."
+  },
+  "staffErrors": {
+    "heading": "Action needs attention",
+    "dismissAll": "Dismiss all",
+    "dismiss": "Dismiss error",
+    "reference": "Reference",
+    "copy": "Copy error details",
+    "copied": "Copied",
+    "unexpected": "An unexpected error interrupted this action.",
+    "noReference": "No server reference was received.",
+    "copyFailed": "Copy failed. Select the error text and copy it manually.",
+    "retry": "Try again"
+  },
+  "lessonReader": {
+    "reader": "Lesson reader",
+    "selectResource": "Choose a file",
+    "primary": "Main lesson",
+    "image": "Image",
+    "untitled": "Untitled file",
+    "openSeparate": "Open in new tab",
+    "unavailable": "This file is unavailable. Refresh the lesson and try again.",
+    "loading": "Loading document…",
+    "failed": "Unable to display this file. Try again, or open it in a new tab.",
+    "retry": "Try again",
+    "pdfControls": "PDF controls",
+    "imageControls": "Image controls",
+    "document": "Document reader",
+    "previousPage": "Previous page",
+    "nextPage": "Next page",
+    "page": "Page",
+    "pageNumber": "Page number",
+    "zoomOut": "Zoom out",
+    "zoomIn": "Zoom in",
+    "fitWidth": "Fit to width",
+    "zoom": "Zoom",
+    "readerControls": "Reader controls"
+  },
+  "learningView": {
+    "lessonNavigation": "Lesson navigation",
+    "content": "Course content",
+    "overview": "Overview",
+    "resources": "Resources",
+    "noResources": "No additional resources for this lesson."
   }
 }

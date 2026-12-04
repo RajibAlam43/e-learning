@@ -1,6 +1,7 @@
 'use client'
 
 import { useTranslations } from 'next-intl'
+import { useStudentPreview } from './StudentPreviewContext'
 
 import { useState } from 'react'
 import { Calendar, CircleDot, Clock, ExternalLink, Video } from 'lucide-react'
@@ -22,13 +23,14 @@ interface LiveClassOverviewSectionProps {
 
 export default function LiveClassOverviewSection({ liveClass, courseName, moduleName }: LiveClassOverviewSectionProps) {
   const ui = useTranslations('privateUi')
+  const preview = useStudentPreview()
 
   const join = useJoinLiveClass()
   const [actionError, setActionError] = useState('')
   const status = liveClass.status === 'LIVE' ? 'LIVE' : liveClass.status === 'COMPLETED' ? 'COMPLETED' : 'UPCOMING'
 
   function openClassDestination() {
-    if (!liveClass.liveClassId) return
+    if (preview || !liveClass.liveClassId) return
     join.mutate(liveClass.liveClassId, {
       onSuccess: (data) => {
         const destination = data.joinUrl ?? data.recordingUrl
@@ -54,7 +56,7 @@ export default function LiveClassOverviewSection({ liveClass, courseName, module
   return (
     <div className='flex flex-col gap-6'>
       <Breadcrumb items={[
-        { label: ui('myCourses'), href: '/student/courses' },
+        { label: ui('myCourses'), href: preview ? undefined : '/student/courses' },
         { label: courseName },
         { label: moduleName || 'Live Class' },
       ]} />
@@ -98,7 +100,7 @@ export default function LiveClassOverviewSection({ liveClass, courseName, module
             <button
               type='button'
               onClick={openClassDestination}
-              disabled={join.isPending}
+              disabled={!!preview || join.isPending}
               className='inline-flex h-11 w-full items-center justify-center gap-2 rounded-md bg-red-500 px-5 text-sm font-semibold text-white transition-colors hover:bg-red-600 disabled:opacity-50 sm:w-fit'
             >
               <CircleDot className='h-4 w-4 animate-pulse' aria-hidden='true' />
@@ -110,7 +112,7 @@ export default function LiveClassOverviewSection({ liveClass, courseName, module
             <p className='text-sm font-medium text-[#5e5f5c]'>{ui('joiningIsNotAvailableForThisAccount')}</p>
           )}
 
-          {status === 'COMPLETED' && liveClass.recordingUrl && (
+          {!preview && status === 'COMPLETED' && liveClass.recordingUrl && (
             <a
               href={liveClass.recordingUrl}
               target='_blank'
@@ -125,7 +127,7 @@ export default function LiveClassOverviewSection({ liveClass, courseName, module
             <button
               type='button'
               onClick={openClassDestination}
-              disabled={join.isPending}
+              disabled={!!preview || join.isPending}
               className='inline-flex h-11 w-full items-center justify-center gap-2 rounded-md bg-green-50 px-5 text-sm font-semibold text-green-700 transition-colors hover:bg-green-100 disabled:opacity-50 sm:w-fit'
             >
               <ExternalLink className='h-4 w-4' aria-hidden='true' />

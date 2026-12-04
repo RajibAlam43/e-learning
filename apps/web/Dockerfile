@@ -20,6 +20,7 @@ ENV NEXT_TELEMETRY_DISABLED=1 \
 COPY next.config.ts tsconfig.json postcss.config.mjs ./
 COPY src ./src
 COPY messages ./messages
+COPY scripts ./scripts
 COPY public ./public
 RUN test -n "$NEXT_PUBLIC_APP_URL" && test -n "$NEXT_PUBLIC_API_URL" && npm run build
 

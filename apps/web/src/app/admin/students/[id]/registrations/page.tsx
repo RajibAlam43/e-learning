@@ -1,4 +1,6 @@
 'use client'
+
+import { staffErrorMessage } from '@/lib/staff-errors'
 import Link from 'next/link'
 import { useParams } from 'next/navigation'
 import { useState, useRef } from 'react'
@@ -18,7 +20,9 @@ export default function StudentProgramRegistrationsPage() {
  async function submit(event: React.FormEvent) {
   event.preventDefault(); if (!selected?.id) return; setError('')
   try { await withdraw.mutateAsync({ id: selected.id, reason: reason.trim() }); setSelected(undefined); toast.success('Registration withdrawn.') }
-  catch (cause) { setError(programErrorMessage(cause, 'Unable to withdraw registration.')); void query.refetch() }
+  catch (cause) {
+      staffErrorMessage(cause)
+ setError(programErrorMessage(cause, 'Unable to withdraw registration.')); void query.refetch() }
  }
  return <div className="mx-auto flex max-w-5xl flex-col gap-6"><nav aria-label="Student administration" className="flex flex-wrap gap-5 text-sm text-[#1c3873]"><Link className="underline underline-offset-4" href="/admin/students">Back to students</Link><Link className="underline underline-offset-4" href={`/admin/students/${id}/semester-enrollment`}>Semester enrollment</Link><Link className="underline underline-offset-4" href={`/admin/students/${id}/enrollments`}>Manual enrollment</Link><Link className="underline underline-offset-4" href={`/admin/students/${id}/academics`}>Academic record</Link></nav><AdminPageHeader title="Program registrations" description="Withdraw unfinished course selections to let a student choose another offering. Completed courses and academic credit stay intact." />
   {selected && <form ref={form} onSubmit={submit} className="grid scroll-mt-6 gap-4 rounded-xl bg-white p-5 sm:p-6"><h2 className="font-heading text-xl text-[#1c3873]">Withdraw {selected.courseTitle}</h2><p className="text-sm text-slate-600">{selected.programTitle} · {selected.cohortName} · {selected.credits} credits. Separate valid course access is preserved.</p><label className="grid gap-1.5 text-sm font-medium">Withdrawal reason<textarea required maxLength={5000} rows={3} value={reason} onChange={e => setReason(e.target.value)} className="rounded-md border p-3" /></label>{error && <p role="alert" className="text-sm text-red-700">{error}</p>}<div className="flex flex-wrap gap-3"><button disabled={withdraw.isPending} className="rounded-lg bg-[#1c3873] px-4 py-2.5 text-sm font-semibold text-white disabled:opacity-60">{withdraw.isPending ? 'Withdrawing…' : 'Withdraw registration'}</button><button type="button" disabled={withdraw.isPending} onClick={() => setSelected(undefined)} className="rounded-lg border px-4 py-2.5 text-sm">Cancel</button></div></form>}

@@ -63,6 +63,7 @@ public class AdminLiveClassManagementService {
   private final LiveClassRepository liveClassRepository;
   private final LiveClassRegistrantRepository registrantRepository;
   private final CourseRepository courseRepository;
+  private final com.gii.common.repository.course.CourseTemplateRepository templates;
   private final CourseSectionRepository sectionRepository;
   private final SectionItemRepository sectionItemRepository;
   private final CourseInstructorRepository courseInstructorRepository;
@@ -180,7 +181,7 @@ public class AdminLiveClassManagementService {
   }
 
   public AdminLiveClassItemResponse createItem(UUID courseId, CreateLiveClassItemRequest request) {
-    Course course = requireCourse(courseId);
+    Course course = requireCurriculumOwner(courseId);
     CourseSection section = requireSection(request.sectionId());
     validateHierarchy(course, section);
     int position = resolveCreatePosition(section.getId(), request.position());
@@ -256,7 +257,7 @@ public class AdminLiveClassManagementService {
   }
 
   public void removeItem(UUID courseId, UUID liveClassItemId) {
-    final Course course = requireCourse(courseId);
+    final Course course = requireCurriculumOwner(courseId);
     final LiveClassSlot slot =
         liveClassSlotRepository
             .findByIdForUpdate(liveClassItemId)
@@ -292,11 +293,7 @@ public class AdminLiveClassManagementService {
 
   @Transactional(readOnly = true)
   public AdminLiveClassItemResponse getItem(UUID courseId, UUID liveClassItemId) {
-    final var course =
-        courseRepository
-            .findById(courseId)
-            .orElseThrow(
-                () -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Course not found"));
+    final var course = requireCurriculumOwner(courseId);
     final var slot =
         liveClassSlotRepository
             .findById(liveClassItemId)
@@ -316,7 +313,7 @@ public class AdminLiveClassManagementService {
 
   public AdminLiveClassItemResponse updateItem(
       UUID courseId, UUID liveClassItemId, CreateLiveClassItemRequest request) {
-    final var course = requireCourse(courseId);
+    final var course = requireCurriculumOwner(courseId);
     final var slot =
         liveClassSlotRepository
             .findByIdForUpdate(liveClassItemId)
@@ -717,8 +714,22 @@ public class AdminLiveClassManagementService {
         .build();
   }
 
+  private Course requireCurriculumOwner(UUID id) {
+    return courseRepository
+        .findById(id)
+        .orElseGet(() -> {
+          var t =
+              templates
+                  .findById(id)
+                  .orElseThrow(() ->
+                      new ResponseStatusException(
+                          HttpStatus.NOT_FOUND, "Course blueprint or offering not found"));
+          return Course.builder().id(t.getId()).template(t).title(t.getTitle()).build();
+        });
+  }
+
   private void validateHierarchy(Course course, CourseSection section) {
-    if (!section.getCourse().getId().equals(course.getId())) {
+    if (!section.getOwnerId().equals(course.getId())) {
       throw new ResponseStatusException(
           HttpStatus.BAD_REQUEST, "Section does not belong to course");
     }

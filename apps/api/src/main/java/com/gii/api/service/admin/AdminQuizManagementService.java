@@ -105,7 +105,7 @@ public class AdminQuizManagementService {
               .findById(request.sectionId())
               .orElseThrow(
                   () -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Section not found"));
-      if (!section.getCourse().getId().equals(quiz.getSection().getCourse().getId())) {
+      if (!section.getOwnerId().equals(quiz.getSection().getOwnerId())) {
         throw new ResponseStatusException(
             HttpStatus.BAD_REQUEST, "Section must belong to the same course");
       }
@@ -141,7 +141,7 @@ public class AdminQuizManagementService {
     }
     if (sectionChanged) {
       quizRepository.flush();
-      enrollmentCompletionService.refreshCourse(savedQuiz.getSection().getCourse().getId());
+      enrollmentCompletionService.refreshCourse(savedQuiz.getSection().getOwnerId());
     }
     return toDetail(quiz.getId());
   }
@@ -177,7 +177,7 @@ public class AdminQuizManagementService {
             .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Quiz not found"));
     quiz.setStatus(PublishStatus.DRAFT);
     quizRepository.saveAndFlush(quiz);
-    enrollmentCompletionService.refreshCourse(quiz.getSection().getCourse().getId());
+    enrollmentCompletionService.refreshCourse(quiz.getSection().getOwnerId());
   }
 
   public void delete(UUID quizId) {
@@ -189,7 +189,7 @@ public class AdminQuizManagementService {
       throw new ResponseStatusException(
           HttpStatus.CONFLICT, "Quiz with student attempts cannot be deleted");
     }
-    final UUID courseId = quiz.getSection().getCourse().getId();
+    final UUID courseId = quiz.getSection().getOwnerId();
     sectionItemRepository.deleteByItemTypeAndItemId(SectionItemType.QUIZ, quizId);
     deleteQuestions(quiz);
     quizRepository.delete(quiz);

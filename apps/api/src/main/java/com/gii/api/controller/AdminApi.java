@@ -472,6 +472,11 @@ public interface AdminApi {
       @PathVariable UUID courseId, @Valid @RequestBody ReorderCourseStructureRequest request);
 
   // ===== MEDIA ASSET MANAGEMENT =====
+  @DeleteMapping("/lessons/{lessonId}/video")
+  @Operation(summary = "Remove the lesson video and pending video upload attachments")
+  @PreAuthorize("@courseContentAccessService.lesson(#lessonId, authentication)")
+  ResponseEntity<Void> removeLessonVideo(@PathVariable UUID lessonId);
+
   @PostMapping("/media-assets")
   @Operation(summary = "Create media asset")
   @ApiResponses(

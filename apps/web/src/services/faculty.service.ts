@@ -11,7 +11,7 @@ export function useFacultyAdmin() {
 }
 export function useFaculty() {
   const locale = useLocale()
-  return useQuery({ queryKey: ['faculty', locale], queryFn: async ({ signal }) => (await apiClient.get<FacultyGroup[]>('/public/faculty', { signal, headers: { 'Accept-Language': locale } })).data })
+  return useQuery({ queryKey: ['faculty', locale], queryFn: async ({ signal }) => (await apiClient.get<FacultyGroup[]>('/public/about/people', { signal, headers: { 'Accept-Language': locale } })).data })
 }
 export function useFeaturedFaculty() {
   const locale = useLocale()
@@ -26,4 +26,9 @@ export function useFacultyMutation() {
 }
 export function facultyError(cause: unknown) {
   return cause && typeof cause === 'object' && 'message' in cause && typeof cause.message === 'string' ? cause.message : 'Unable to save. Please try again.'
+}
+
+export function useTeacherFaculty() {
+ const locale=useLocale()
+ return useQuery({queryKey:['faculty-teachers',locale],queryFn:async({signal})=>(await apiClient.get<FacultyMember[]>('/public/faculty/teachers',{signal,headers:{'Accept-Language':locale}})).data})
 }

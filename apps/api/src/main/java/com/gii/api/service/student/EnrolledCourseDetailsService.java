@@ -91,21 +91,46 @@ public class EnrolledCourseDetailsService {
                 new ResponseStatusException(
                     HttpStatus.NOT_FOUND, "Course not found or not enrolled"));
 
+    return buildResponse(enrollment, userId);
+  }
+
+  /** A transient enrollment supplies release timing without creating a student record. */
+  public StudentCourseHomeResponse preview(Enrollment enrollment) {
+    return buildResponse(enrollment, null);
+  }
+
+  private StudentCourseHomeResponse buildResponse(Enrollment enrollment, UUID userId) {
+    UUID courseId = enrollment.getCourse().getId();
     Course course = enrollment.getCourse();
+    boolean blueprint = courseId.equals(course.getTemplate().getId());
     List<CourseSection> sections =
-        courseSectionRepository.findByCourseIdAndStatusOrderByPositionAsc(
-            courseId, PublishStatus.PUBLISHED);
+        blueprint
+            ? courseSectionRepository.findByTemplateIdAndCourseIsNullOrderByPositionAsc(courseId)
+            : courseSectionRepository.findByCourseIdAndStatusOrderByPositionAsc(
+                courseId, PublishStatus.PUBLISHED);
     List<Lesson> lessons =
-        lessonRepository.findByCourseIdAndStatusWithMediaOrderByPositionAsc(
-            courseId, PublishStatus.PUBLISHED);
+        blueprint
+            ? sections.stream()
+                .flatMap(
+                    s -> lessonRepository.findBySectionIdOrderByPositionAsc(s.getId()).stream())
+                .toList()
+            : lessonRepository.findByCourseIdAndStatusWithMediaOrderByPositionAsc(
+                courseId, PublishStatus.PUBLISHED);
     List<Quiz> quizzes =
-        quizRepository.findByCourseIdAndStatusOrderByPositionAsc(courseId, PublishStatus.PUBLISHED);
+        blueprint
+            ? sections.stream()
+                .flatMap(s -> quizRepository.findBySectionIdOrderByPositionAsc(s.getId()).stream())
+                .toList()
+            : quizRepository.findByCourseIdAndStatusOrderByPositionAsc(
+                courseId, PublishStatus.PUBLISHED);
     List<LiveClass> liveClasses = liveClassRepository.findByCourseIdOrderByStartsAtAsc(courseId);
     List<SectionItem> sectionItems =
         sectionItemRepository.findBySectionIdInOrderBySectionIdAscPositionAsc(
             sections.stream().map(CourseSection::getId).toList());
     List<LessonProgress> progresses =
-        lessonProgressRepository.findByUserIdAndLessonCourseId(userId, courseId);
+        userId == null
+            ? List.of()
+            : lessonProgressRepository.findByUserIdAndLessonCourseId(userId, courseId);
     Map<UUID, List<LessonResource>> resourcesByLessonId =
         lessonResourceRepository
             .findByLessonIdInOrderByLessonIdAscPositionAsc(
@@ -120,10 +145,12 @@ public class EnrolledCourseDetailsService {
     }
 
     String instructorName = resolveInstructorName(courseId);
-    CourseCompletion courseCompletion = courseCompletionService.get(userId, courseId);
-    Set<UUID> passedQuizIds = courseCompletionService.getPassedQuizIds(userId, courseId);
+    Set<UUID> passedQuizIds =
+        userId == null ? Set.of() : courseCompletionService.getPassedQuizIds(userId, courseId);
     Set<UUID> attendedLiveClassIds =
-        courseCompletionService.getAttendedLiveClassIds(userId, courseId);
+        userId == null
+            ? Set.of()
+            : courseCompletionService.getAttendedLiveClassIds(userId, courseId);
 
     Map<UUID, List<Lesson>> lessonsBySectionId =
         lessons.stream()
@@ -161,10 +188,35 @@ public class EnrolledCourseDetailsService {
                     enrollment))
             .toList();
 
+    CourseCompletion courseCompletion;
+    if (userId == null) {
+      int lessonCount =
+          sectionResponses.stream().mapToInt(StudentSectionHomeResponse::totalLessons).sum();
+      int liveCount =
+          sectionResponses.stream().mapToInt(StudentSectionHomeResponse::totalLiveClasses).sum();
+      int itemCount =
+          sectionResponses.stream().mapToInt(StudentSectionHomeResponse::totalItems).sum();
+      courseCompletion =
+          new CourseCompletion(
+              lessonCount,
+              0,
+              itemCount - lessonCount - liveCount,
+              0,
+              liveCount,
+              0,
+              itemCount,
+              0,
+              0,
+              false);
+    } else {
+      courseCompletion = courseCompletionService.get(userId, courseId);
+    }
     java.util.Optional<Certificate> cert =
-        certificateRepository
-            .findByUserIdAndCourseId(userId, courseId)
-            .filter(c -> c.getRevokedAt() == null);
+        userId == null
+            ? java.util.Optional.empty()
+            : certificateRepository
+                .findByUserIdAndCourseId(userId, courseId)
+                .filter(c -> c.getRevokedAt() == null);
 
     return StudentCourseHomeResponse.builder()
         .courseId(course.getId())
@@ -219,7 +271,8 @@ public class EnrolledCourseDetailsService {
                 java.util.stream.Collectors.toMap(
                     SectionItem::getItemId, SectionItem::getPosition));
     boolean sectionAccessible =
-        curriculumAccessService.isSectionAccessible(section, enrollment, now);
+        section.getCourse() == null
+            || curriculumAccessService.isSectionAccessible(section, enrollment, now);
     boolean sectionMandatory = Boolean.TRUE.equals(section.getIsMandatory());
     int totalLessons =
         sectionMandatory

@@ -1,4 +1,6 @@
 'use client'
+
+import { staffErrorMessage } from '@/lib/staff-errors'
 import { useState } from 'react'
 import { useParams } from 'next/navigation'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
@@ -24,12 +26,16 @@ export function LiveClassItemActions({ item }: { item: AdminSectionItem }) {
   async function remove() {
     if (!window.confirm(`Remove “${title}” from the curriculum? Scheduled meetings must be cancelled first. Meeting history is retained.`)) return
     try { await change.mutateAsync(undefined); toast.success('Live class removed from curriculum') }
-    catch (cause) { toast.error(curriculumError(cause)) }
+    catch (cause) {
+      staffErrorMessage(cause)
+ toast.error(curriculumError(cause)) }
   }
   async function cancelMeeting() {
     if (!window.confirm(`Cancel the scheduled meeting “${title}”?`)) return
     try { await cancel.mutateAsync(); toast.success('Meeting cancelled. You can now remove its curriculum item.') }
-    catch (cause) { toast.error(curriculumError(cause)) }
+    catch (cause) {
+      staffErrorMessage(cause)
+ toast.error(curriculumError(cause)) }
   }
   return <>
     <button type="button" onClick={() => setOpen(true)} className="rounded-md px-2 py-1 text-xs font-medium text-slate-700 hover:bg-slate-100" aria-label={`Edit live class ${title}`}>Edit</button>
@@ -45,7 +51,9 @@ export function LiveClassItemActions({ item }: { item: AdminSectionItem }) {
 function LiveItemForm({ item, saving, save }: { item: AdminLiveClassItemResponse; saving: boolean; save: (data: CreateLiveClassItemRequest) => Promise<void> }) {
   const [form, setForm] = useState<CreateLiveClassItemRequest>({ sectionId: item.sectionId ?? '', position: item.position, title: item.title ?? '', titleEn: item.titleEn ?? '', description: item.description ?? '', descriptionEn: item.descriptionEn ?? '', expectedDurationMinutes: item.expectedDurationMinutes ?? undefined, isMandatory: item.isMandatory ?? true })
   const [error, setError] = useState('')
-  async function submit(event: React.FormEvent) { event.preventDefault(); setError(''); try { await save({ ...form, title: form.title.trim() }) } catch (cause) { setError(curriculumError(cause)) } }
+  async function submit(event: React.FormEvent) { event.preventDefault(); setError(''); try { await save({ ...form, title: form.title.trim() }) } catch (cause) {
+      staffErrorMessage(cause)
+ setError(curriculumError(cause)) } }
   return <form onSubmit={submit} className="grid min-w-0 gap-4"><p className="text-sm text-slate-600">Curriculum details belong to this offering. Use Schedule to change meeting times. Use the move controls when another item occupies the desired position.</p>
     <label className="grid gap-1 text-sm font-medium">Title (Bangla)<input required className={input} value={form.title} onChange={e => setForm({ ...form, title: e.target.value })} /></label>
     <label className="grid gap-1 text-sm font-medium">Title (English)<input className={input} value={form.titleEn ?? ''} onChange={e => setForm({ ...form, titleEn: e.target.value })} /></label>

@@ -47,6 +47,10 @@ public class QuizQuestionsService {
     return buildResponse(quiz, enrollment);
   }
 
+  public QuizQuestionsResponse preview(Quiz quiz) {
+    return buildResponse(quiz, null);
+  }
+
   private QuizQuestionsResponse buildResponse(Quiz quiz, Enrollment enrollment) {
     List<QuizQuestion> questions = questionRepository.findByQuizIdOrderByPositionAsc(quiz.getId());
     Map<UUID, List<QuizChoice>> choicesByQuestion =
@@ -56,8 +60,10 @@ public class QuizQuestionsService {
             .collect(Collectors.groupingBy(choice -> choice.getQuestion().getId()));
 
     List<QuizAttempt> attempts =
-        attemptRepository.findByQuizIdAndEnrollmentIdOrderByAttemptNoDesc(
-            quiz.getId(), enrollment.getId());
+        enrollment == null
+            ? List.of()
+            : attemptRepository.findByQuizIdAndEnrollmentIdOrderByAttemptNoDesc(
+                quiz.getId(), enrollment.getId());
     int totalAttempts = attempts.size();
     int remainingAttempts = Math.max(quiz.getMaxAttempts() - totalAttempts, 0);
     Integer bestScore =
