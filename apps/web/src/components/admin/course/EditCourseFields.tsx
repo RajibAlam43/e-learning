@@ -14,10 +14,11 @@ import {
 import { ThumbnailUploader } from '@/components/admin/shared/ThumbnailUploader'
 import type { useAdminCategories } from '@/hooks/useAdmin'
 import type { courseEditValues } from '@/lib/course-edit-values'
-import { CourseAcademicFields } from './CourseAcademicFields'
+import { CourseAcademicFields, SemesterPicker } from './CourseAcademicFields'
 import { TIMEZONES } from '@/lib/timezones'
 
 type Props = {
+  blueprintMode?: boolean
   teacherMode?: boolean
   form: ReturnType<typeof courseEditValues>
   setForm: Dispatch<SetStateAction<ReturnType<typeof courseEditValues>>>
@@ -25,7 +26,7 @@ type Props = {
   handleChange: (key: string, value: string | number | boolean | null | undefined) => void
 }
 
-export function EditCourseFields({ form, setForm, categories, handleChange, teacherMode = false }: Props) {
+export function EditCourseFields({ form, setForm, categories, handleChange, teacherMode = false, blueprintMode = false }: Props) {
   return <>
           <fieldset className="grid gap-3 rounded-lg border border-slate-200 p-4">
             <legend className="px-1 text-sm font-semibold text-[#1c3873]">Advertised course totals</legend>
@@ -44,9 +45,10 @@ export function EditCourseFields({ form, setForm, categories, handleChange, teac
               ))}
             </div>
           </fieldset>
-          {!teacherMode && <CourseAcademicFields credits={form.credits} semesterId={form.semesterId}
+          {!teacherMode && blueprintMode && <CourseAcademicFields credits={form.credits} semesterId={form.semesterId}
             onCreditsChange={value => handleChange('credits', value)}
-            onSemesterChange={value => handleChange('semesterId', value)} />}
+            onSemesterChange={value => handleChange('semesterId', value)} hideSemester />}
+          {!teacherMode && !blueprintMode && form.studyMode === 'COHORT_BASED' && <SemesterPicker value={form.semesterId} onChange={value => handleChange('semesterId', value)} required />}
           <div className="grid grid-cols-2 gap-3">
             <FormField label="Title (English) *">
               <Input
@@ -145,7 +147,7 @@ export function EditCourseFields({ form, setForm, categories, handleChange, teac
             />
           </FormField>
 
-          {!teacherMode && <>
+          {!teacherMode && !blueprintMode && <>
           <div className="grid grid-cols-2 gap-3">
             <FormField label="Price (BDT)">
               <Input
@@ -200,7 +202,7 @@ export function EditCourseFields({ form, setForm, categories, handleChange, teac
               </Select>
             </FormField>
             {!teacherMode && <FormField label="Study Mode">
-              <Select
+              <Select disabled
                 value={form.studyMode}
                 onValueChange={(v) => handleChange('studyMode', v)}
               >
@@ -224,7 +226,7 @@ export function EditCourseFields({ form, setForm, categories, handleChange, teac
             />
           </FormField>
 
-          {!teacherMode && <>
+          {!teacherMode && !blueprintMode && form.studyMode === 'COHORT_BASED' && <>
           <div className="grid grid-cols-2 gap-3">
             <FormField label="Timezone" hint="All dates below use this timezone."><select value={form.timezone || 'Asia/Dhaka'} onChange={(e) => handleChange('timezone', e.target.value)} className="h-10 w-full rounded-md border border-input bg-background px-3 text-sm outline-none focus:border-[#1c3873] focus:ring-2 focus:ring-[#1c3873]/10">{TIMEZONES.map((timezone) => <option key={timezone} value={timezone}>{timezone}</option>)}</select></FormField>
             <FormField label="Capacity"><Input type="number" min={0} value={form.capacity ?? 0} onChange={(e) => handleChange('capacity', e.target.value === '' ? 0 : Number(e.target.value))} /></FormField>
@@ -235,8 +237,8 @@ export function EditCourseFields({ form, setForm, categories, handleChange, teac
             <FormField label="Course starts"><Input type="datetime-local" value={form.startsAt} onChange={(e) => handleChange('startsAt', e.target.value)} /></FormField>
             <FormField label="Course ends"><Input type="datetime-local" value={form.endsAt} onChange={(e) => handleChange('endsAt', e.target.value)} /></FormField>
           </div>
-          <FormField label="Access duration (days)"><Input type="number" min={0} value={form.accessDurationDays ?? 0} onChange={(e) => handleChange('accessDurationDays', e.target.value === '' ? 0 : Number(e.target.value))} /></FormField>
           </>}
+          {!teacherMode && !blueprintMode && <FormField label="Access duration (days)"><Input type="number" min={0} value={form.accessDurationDays ?? 0} onChange={(e) => handleChange('accessDurationDays', e.target.value === '' ? 0 : Number(e.target.value))} /></FormField>}
 
           <FormField label="Outcomes (one per line)">
             <Textarea

@@ -24,6 +24,9 @@ public class CollectionCourseId implements Serializable {
   @Column(name = "collection_id", nullable = false)
   private UUID collectionId;
 
+  // Historical membership key: an offering UUID for legacy rows, a template UUID for planned
+  // courses.
+  // The actual relationships live on CollectionCourse, not on this primary-key column.
   @Column(name = "course_offering_id", nullable = false)
   private UUID courseOfferingId;
 }

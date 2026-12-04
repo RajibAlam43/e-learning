@@ -3,6 +3,7 @@
 import Image from 'next/image'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
+import { isCourseLearningRoute } from '@/lib/course-learning-layout'
 import { useLogout } from '@/hooks/useAuth'
 import React from 'react'
 import { useTranslations } from 'next-intl'
@@ -107,8 +108,9 @@ const SidebarContent = ({ primaryMenu, secondaryMenu, logoHref = '/', onNavigate
 export { SidebarContent }
 
 const DashboardSidebar = (props: Omit<SidebarProps, 'onNavigate'>) => {
+  const learning = isCourseLearningRoute(usePathname())
   return (
-    <div className='hidden lg:flex left-sidebar w-60 max-w-60 h-screen px-6 pt-6 flex-col sticky top-0 overflow-hidden bg-white border-r border-blue-100 shrink-0'>
+    <div className={`${learning ? 'hidden xl:flex' : 'hidden lg:flex'} left-sidebar w-60 max-w-60 h-screen px-6 pt-6 flex-col sticky top-0 overflow-hidden bg-white border-r border-blue-100 shrink-0`}>
       <SidebarContent {...props} />
     </div>
   )

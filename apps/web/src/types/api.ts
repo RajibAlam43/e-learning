@@ -1922,6 +1922,76 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/admin/course-blueprints": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List course definitions, with the direct learning course for self-paced courses */
+        get: operations["list_1"];
+        put?: never;
+        /** Create a blueprint; self-paced courses also receive one automatic learning offering */
+        post: operations["create_1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/course-blueprints/{id}/unpublish": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Unpublish a course definition */
+        post: operations["unpublish"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/course-blueprints/{id}/publish": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Publish the course definition independently of its offerings */
+        post: operations["publish"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/course-blueprints/{id}/offerings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List independent offerings of a blueprint */
+        get: operations["offerings"];
+        put?: never;
+        /** Create an independent cohort offering from a blueprint, another offering or empty content */
+        post: operations["offering"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/admin/collections": {
         parameters: {
             query?: never;
@@ -2265,6 +2335,24 @@ export interface paths {
         head?: never;
         /** Update course */
         patch: operations["updateCourse"];
+        trace?: never;
+    };
+    "/admin/course-blueprints/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Read a course blueprint */
+        get: operations["get_1"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Edit a blueprint without changing existing offerings */
+        patch: operations["update_2"];
         trace?: never;
     };
     "/admin/collections/{collectionId}": {
@@ -3923,6 +4011,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/admin/lessons/{lessonId}/video": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Remove the lesson video and pending video upload attachments */
+        delete: operations["removeLessonVideo"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -5192,6 +5297,7 @@ export interface components {
             /** Format: date-time */
             updatedAt?: string;
             mediaAsset?: components["schemas"]["AdminMediaAssetResponse"];
+            videoUpload?: components["schemas"]["LessonVideoUploadStatusResponse"];
             primaryResource?: components["schemas"]["AdminLessonResourceResponse"];
             resources?: components["schemas"]["AdminLessonResourceResponse"][];
         };
@@ -5243,6 +5349,13 @@ export interface components {
             createdAt?: string;
             /** Format: date-time */
             updatedAt?: string;
+        };
+        LessonVideoUploadStatusResponse: {
+            uploadId?: string;
+            filename?: string;
+            status?: string;
+            /** Format: date-time */
+            expiresAt?: string;
         };
         CreateMediaAssetRequest: {
             /** Format: uuid */
@@ -5347,6 +5460,9 @@ export interface components {
         AdminCourseSummaryResponse: {
             /** Format: uuid */
             courseId?: string;
+            blueprint?: boolean;
+            /** @enum {string} */
+            studyMode?: "COHORT_BASED" | "SELF_PACED";
             title?: string;
             slug?: string;
             thumbnailUrl?: string;
@@ -5479,6 +5595,7 @@ export interface components {
         AdminCourseDetailResponse: {
             /** Format: uuid */
             courseId?: string;
+            blueprint?: boolean;
             title?: string;
             titleEn?: string;
             slug?: string;
@@ -5718,6 +5835,64 @@ export interface components {
         FeatureCourseRequest: {
             /** Format: int32 */
             position: number;
+        };
+        CreateBlueprintRequest: {
+            title: string;
+            titleEn?: string;
+            slug: string;
+            categoryIds: string[];
+            thumbnailObjectKey?: string;
+            video?: components["schemas"]["CourseVideoRequest"];
+            shortDescription?: string;
+            shortDescriptionEn?: string;
+            description?: string;
+            descriptionEn?: string;
+            highlights?: string[];
+            highlightsEn?: string[];
+            priceBdt?: number;
+            courseOutcomes?: string[];
+            courseOutcomesEn?: string[];
+            requirements?: string[];
+            requirementsEn?: string[];
+            /** @enum {string} */
+            level: "BEGINNER" | "INTERMEDIATE" | "ADVANCED";
+            /** @enum {string} */
+            language: "BN" | "EN";
+            /** @enum {string} */
+            studyMode: "COHORT_BASED" | "SELF_PACED";
+            isFree?: boolean;
+            /** Format: int32 */
+            estimatedDurationMinutes?: number;
+            targetAudience?: string;
+            targetAudienceEn?: string;
+            prerequisites?: string;
+            prerequisitesEn?: string;
+            timezone?: string;
+            /** Format: date-time */
+            enrollmentStartsAt?: string;
+            /** Format: date-time */
+            enrollmentEndsAt?: string;
+            /** Format: date-time */
+            startsAt?: string;
+            /** Format: date-time */
+            endsAt?: string;
+            /** Format: int32 */
+            capacity?: number;
+            /** Format: int32 */
+            accessDurationDays?: number;
+            credits: number;
+            /** Format: uuid */
+            semesterId?: string;
+            /** Format: int32 */
+            lessonCount?: number;
+            /** Format: int32 */
+            videoCount?: number;
+            /** Format: int32 */
+            quizCount?: number;
+            /** Format: int32 */
+            liveSessionCount?: number;
+            /** Format: int32 */
+            recordedHoursCount?: number;
         };
         CreateCollectionRequest: {
             title: string;
@@ -7056,6 +7231,8 @@ export interface components {
         CollectionCourseSummaryResponse: {
             /** Format: uuid */
             id?: string;
+            /** @enum {string} */
+            studyMode?: "COHORT_BASED" | "SELF_PACED";
             title?: string;
             slug?: string;
             thumbnailUrl?: string;
@@ -7571,8 +7748,8 @@ export interface components {
             offset?: number;
         };
         SortObject: {
-            unsorted?: boolean;
             sorted?: boolean;
+            unsorted?: boolean;
             empty?: boolean;
         };
         AdminCollectionSummaryResponse: {
@@ -11464,6 +11641,138 @@ export interface operations {
             };
         };
     };
+    list_1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["AdminCourseDetailResponse"][];
+                };
+            };
+        };
+    };
+    create_1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateBlueprintRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["AdminCourseDetailResponse"];
+                };
+            };
+        };
+    };
+    unpublish: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    publish: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    offerings: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["AdminCourseDetailResponse"][];
+                };
+            };
+        };
+    };
+    offering: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RepeatCourseRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["AdminCourseDetailResponse"];
+                };
+            };
+        };
+    };
     listCollections: {
         parameters: {
             query?: never;
@@ -12335,6 +12644,54 @@ export interface operations {
             };
             /** @description Course not found */
             404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["AdminCourseDetailResponse"];
+                };
+            };
+        };
+    };
+    get_1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["AdminCourseDetailResponse"];
+                };
+            };
+        };
+    };
+    update_2: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateCourseRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -14868,6 +15225,26 @@ export interface operations {
             header?: never;
             path: {
                 reviewId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    removeLessonVideo: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                lessonId: string;
             };
             cookie?: never;
         };

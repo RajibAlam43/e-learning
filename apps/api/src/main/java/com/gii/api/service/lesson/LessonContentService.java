@@ -64,7 +64,9 @@ public class LessonContentService {
 
   private LessonContentResponse buildResponse(Lesson lesson, Enrollment enrollment) {
     Instant now = Instant.now();
-    boolean accessible = lessonAccessService.isLessonAccessible(lesson, enrollment, now);
+    boolean accessible =
+        lesson.getSection().getCourse() == null
+            || lessonAccessService.isLessonAccessible(lesson, enrollment, now);
     if (!accessible) {
       throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Lesson is not available yet");
     }

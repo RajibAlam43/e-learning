@@ -3,7 +3,7 @@ import { getYouTubeVideoId } from '@/lib/video-embed'
 
 export const courseSchema = z.object({
   credits: z.number().positive('Credits must be a positive number')
-    .multipleOf(0.5, 'Credits must be in increments of 0.5').optional(),
+    .multipleOf(0.5, 'Credits must be in increments of 0.5'),
   semesterId: z.string().optional(),
   title: z.string().min(1, 'Bangla title is required'),
   titleEn: z.string().optional(),
@@ -14,7 +14,7 @@ export const courseSchema = z.object({
   shortDescriptionEn: z.string().optional(),
   description: z.string().optional(),
   descriptionEn: z.string().optional(),
-  priceBdt: z.number().min(0, 'Price must be 0 or more'),
+  priceBdt: z.number().min(0, 'Price must be 0 or more').optional(),
   isFree: z.boolean().optional(),
   level: z.enum(['BEGINNER', 'INTERMEDIATE', 'ADVANCED']),
   language: z.enum(['BN', 'EN']),
@@ -43,6 +43,15 @@ export const courseSchema = z.object({
   prerequisites: z.string().optional(),
   prerequisitesEn: z.string().optional(),
   categoryIds: z.array(z.string()).min(1, 'Select at least one category'),
+}).superRefine((values, context) => {
+  for (const field of ['semesterId', 'timezone', 'enrollmentStartsAt', 'enrollmentEndsAt', 'startsAt', 'endsAt', 'capacity'] as const) {
+    if (values[field] !== undefined && values[field] !== '') context.addIssue({ code: 'custom', path: [field], message: 'Configure this when creating a cohort offering.' })
+  }
+  if (values.studyMode === 'COHORT_BASED') {
+    for (const field of ['priceBdt', 'isFree', 'accessDurationDays'] as const) {
+      if (values[field] !== undefined) context.addIssue({ code: 'custom', path: [field], message: 'This setting belongs to the offering, not the blueprint.' })
+    }
+  } else if (values.isFree && values.priceBdt) context.addIssue({ code: 'custom', path: ['priceBdt'], message: 'A free course must have a zero price.' })
 })
 
 export type CourseFormValues = z.infer<typeof courseSchema>

@@ -33,7 +33,7 @@ export default function ProgramDetailClient({ slug, initialData }: ProgramDetail
   const cart = useCartStore()
   const te = useTranslations('enrollment')
   const semesters = usePublicSemesters()
-  const [paymentMode, setPaymentMode] = useState<'full' | 'semester'>('full')
+  const [paymentMode, setPaymentMode] = useState<'full' | 'semester'>('semester')
   const selectedSemester = semesters.data?.find(s => s.registrationOpen) ?? semesters.data?.[0]
 
   if (isLoading && !program) {
@@ -131,7 +131,7 @@ export default function ProgramDetailClient({ slug, initialData }: ProgramDetail
     courses.length > 0 && {
       key: 'payment',
       icon: PROGRAM_HIGHLIGHT_ICONS.payment,
-      value: te('fullProgram'),
+      value: te(paymentMode === 'semester' ? 'semester' : 'fullProgram'),
       label: t('highlights.paymentLabel'),
     },
   ].filter((item): item is ProgramHighlightItem => Boolean(item))
@@ -248,7 +248,8 @@ function CurriculumRow({ course }: { course: CollectionCourse }) {
   const [open, setOpen] = useState(false)
   const contentId = useId()
   const offerings = course.offerings ?? []
-  const selfPacedCourse = offerings.length === 1 && offerings[0]?.studyMode === 'SELF_PACED' ? offerings[0] : undefined
+  const selfPacedCourse = offerings.find(offering => offering.studyMode === 'SELF_PACED')
+  const isSelfPaced = course.studyMode === 'SELF_PACED' || (offerings.length === 1 && !!selfPacedCourse)
   const enrollableOfferings = offerings.filter(offering => offering.courseId && offering.enrollable)
   const singleOffering = enrollableOfferings.length === 1 ? enrollableOfferings[0] : undefined
   const courseTemplateId = course.courseTemplateId ?? course.id
@@ -294,7 +295,7 @@ function CurriculumRow({ course }: { course: CollectionCourse }) {
       <div className="flex min-w-0 flex-1 flex-wrap items-center gap-x-4 gap-y-2">
         <div className="min-w-0 flex-1 basis-40">
           <h3 className="break-words font-sans text-base font-bold text-[#1c3873]">{course.title}</h3>
-          <p className="mt-1 text-sm text-[#5e5f5c]">{course.isMandatory === false ? t('elective') : t('mandatory')}{selfPacedCourse && ` · ${m('selfPaced')}`}</p>
+          <p className="mt-1 text-sm text-[#5e5f5c]">{course.isMandatory === false ? t('elective') : t('mandatory')}{isSelfPaced && ` · ${m('selfPaced')}`}</p>
         </div>
         {course.credits != null && <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-[#f4f9ff] px-3 py-1 font-sans text-xs font-semibold text-[#2563eb]">
           <Award aria-hidden className="h-3.5 w-3.5" />{t('credits', { count: course.credits })}
@@ -325,8 +326,9 @@ function CurriculumRow({ course }: { course: CollectionCourse }) {
           </li>)}
         </ol> : <p className="mt-3 text-sm text-slate-600">{t('noCurriculumYet')}</p>}
       </div>
-      {selfPacedCourse ? <div className="flex flex-wrap items-center gap-3">
-        {selfPacedCourse.slug && <Link href={`/courses/${selfPacedCourse.slug}`} className="inline-flex min-h-11 items-center rounded-lg bg-[#1c3873] px-4 py-2 text-sm font-semibold text-white">{m('offeringDetails')}</Link>}
+      {isSelfPaced ? <div className="flex flex-wrap items-center gap-3">
+        {selfPacedCourse?.slug && <Link href={`/courses/${selfPacedCourse.slug}`} className="inline-flex min-h-11 items-center rounded-lg bg-[#1c3873] px-4 py-2 text-sm font-semibold text-white">{m('offeringDetails')}</Link>}
+        {!selfPacedCourse && <p className="text-sm text-slate-600">{m('notOpen')}</p>}
       </div> : <div>
         <h4 className="font-semibold text-[#1c3873]">{m('availableOfferings')}</h4>
         {offerings.length === 0 ? <p className="mt-3 text-sm text-slate-600">{m('noOfferings')}</p> : (

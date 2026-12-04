@@ -45,16 +45,11 @@ public class ProgramCreditProgressService {
     courses
         .findByCollection_IdOrderByPositionAsc(enrollment.getCollection().getId())
         .forEach(row -> {
-          var c = row.getCourse();
+          var c = row.getTemplate();
           eligible.putIfAbsent(
-              c.getTemplate().getId(),
+              c.getId(),
               new CourseRequirement(
-                  c.getId(),
-                  c.getTemplate().getId(),
-                  c.getTitle(),
-                  c.getCredits(),
-                  false,
-                  row.getPosition()));
+                  c.getId(), c.getId(), c.getTitle(), c.getCredits(), false, row.getPosition()));
         });
     registrations
         .findByProgramEnrollmentIdAndStatus(enrollment.getId(), ProgramRegistrationStatus.ACTIVE)

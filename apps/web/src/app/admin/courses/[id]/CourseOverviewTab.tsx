@@ -1,6 +1,7 @@
 'use client'
 
 import { useState } from 'react'
+import Link from 'next/link'
 import { CoursePrerequisiteEditor } from '@/components/admin/course/CoursePrerequisiteEditor'
 import dynamic from 'next/dynamic'
 import { Pencil } from 'lucide-react'
@@ -54,10 +55,10 @@ export function CourseOverviewTab({ course, teacherMode = false }: CourseOvervie
             label="Study Mode"
             value={course.studyMode?.replace('_', ' ')}
           />
-          <InfoField
+          {!course.blueprint && <InfoField
             label="Price"
             value={course.isFree ? 'Free' : `${course.priceBdt ?? 0} BDT`}
-          />
+          />}
           <InfoField
             label="Duration"
             value={
@@ -67,7 +68,7 @@ export function CourseOverviewTab({ course, teacherMode = false }: CourseOvervie
             }
           />
           <InfoField label="Credits" value={String(course.credits ?? 3)} />
-          <InfoField label="Semester" value={course.semester?.name ?? 'Not assigned'} />
+          {!course.blueprint && course.studyMode === 'COHORT_BASED' && <InfoField label="Semester" value={course.semester?.name ?? 'Not assigned'} />}
           <InfoField label="Target Audience" value={course.targetAudience} />
           <InfoField label="Target Audience (English)" value={course.targetAudienceEn} />
           <InfoField label="Prerequisites" value={course.prerequisites} />
@@ -75,6 +76,22 @@ export function CourseOverviewTab({ course, teacherMode = false }: CourseOvervie
           <InfoField label="Thumbnail" value={course.thumbnailUrl} />
         </div>
       </div>
+
+      {!course.blueprint && <section className="rounded-2xl bg-white p-6">
+        <h2 className="font-heading text-xl font-semibold text-[#1c3873]">{course.studyMode === 'SELF_PACED' ? 'Access settings' : 'Offering settings'}</h2>
+        <div className="mt-5 grid gap-x-10 gap-y-5 sm:grid-cols-2">
+          {course.studyMode === 'COHORT_BASED' && <>
+            <InfoField label="Semester" value={course.semester?.name ?? 'Not assigned'} />
+            <InfoField label="Timezone" value={course.timezone} />
+            <InfoField label="Starts" value={displayDate(course.startsAt, course.timezone)} />
+            <InfoField label="Ends" value={displayDate(course.endsAt, course.timezone)} />
+            <InfoField label="Enrollment opens" value={displayDate(course.enrollmentStartsAt, course.timezone)} />
+            <InfoField label="Enrollment closes" value={displayDate(course.enrollmentEndsAt, course.timezone)} />
+            <InfoField label="Capacity" value={course.capacity ? String(course.capacity) : 'Unlimited'} />
+          </>}
+          <InfoField label="Access duration" value={course.accessDurationDays ? `${course.accessDurationDays} days` : 'Unlimited'} />
+        </div>
+      </section>}
 
       {course.shortDescription && (
         <DetailBlock title="Short Description" text={course.shortDescription} />
@@ -91,7 +108,8 @@ export function CourseOverviewTab({ course, teacherMode = false }: CourseOvervie
       <ListBlock title="Highlights" items={course.highlights} />
       <ListBlock title="Highlights (English)" items={course.highlightsEn} />
 
-      {!teacherMode && course.courseId && course.courseTemplateId && <CoursePrerequisiteEditor courseId={course.courseId} templateId={course.courseTemplateId} />}
+      {!teacherMode && !course.blueprint && course.courseTemplateId && <Link href={`/admin/course-blueprints/${course.courseTemplateId}`} className="w-fit text-sm font-medium text-[#1c3873] underline underline-offset-4">Edit course definition, credits and academic prerequisites</Link>}
+      {!teacherMode && course.blueprint && course.courseId && course.courseTemplateId && <CoursePrerequisiteEditor courseId={course.courseId} templateId={course.courseTemplateId} />}
 
       {course.courseId && (
         <EditCourseDialog teacherMode={teacherMode}
@@ -158,4 +176,9 @@ function ListBlock({
       </ul>
     </div>
   )
+}
+
+function displayDate(value?: string | null, timeZone?: string | null) {
+  if (!value) return 'Not set'
+  return new Date(value).toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short', timeZone: timeZone || undefined })
 }

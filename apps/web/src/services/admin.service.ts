@@ -16,7 +16,6 @@ import type {
   AdminLessonDetail,
   AdminQuizDetail,
   AdminMediaAsset,
-  CreateCourseRequest,
   UpdateCourseRequest,
   CreateSectionRequest,
   UpdateSectionRequest,
@@ -83,13 +82,16 @@ export const adminService = {
     return res.data
   },
 
+  getBlueprints: async () => (await apiClient.get<AdminCourseDetail[]>('/admin/course-blueprints')).data,
+  getBlueprint: async (id: string) => (await apiClient.get<AdminCourseDetail>(`/admin/course-blueprints/${id}`)).data,
+  updateBlueprint: async (id: string, data: UpdateCourseRequest) => (await apiClient.patch<AdminCourseDetail>(`/admin/course-blueprints/${id}`, data)).data,
   getCourse: async (id: string) => {
     const res = await apiClient.get<AdminCourseDetail>(`/admin/courses/${id}`)
     return res.data
   },
 
-  createCourse: async (data: CreateCourseRequest) => {
-    const res = await apiClient.post<AdminCourseDetail>('/admin/courses', data)
+  createCourse: async (data: import('@/types/api').components['schemas']['CreateBlueprintRequest']) => {
+    const res = await apiClient.post<AdminCourseDetail>('/admin/course-blueprints', data)
     return res.data
   },
 
@@ -258,6 +260,8 @@ export const adminService = {
     const res = await apiClient.patch<AdminMediaAsset>(`/admin/media-assets/${id}`, data)
     return res.data
   },
+
+  removeLessonVideo: async (lessonId: string) => { await apiClient.delete(`/admin/lessons/${lessonId}/video`) },
 
   // ─── Thumbnail Upload (Cloudflare R2 presign) ───
   // Step 1 of 2: ask backend for a presigned upload URL. Step 2 (the actual

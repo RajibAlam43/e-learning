@@ -48,7 +48,7 @@ public class MediaPlaybackService {
   }
 
   public MediaPlaybackResponse preview(Lesson lesson, Enrollment enrollment) {
-    return getPlayback(lesson, enrollment);
+    return getPlayback(lesson, lesson.getSection().getCourse() == null ? null : enrollment);
   }
 
   private MediaPlaybackResponse getPlayback(Lesson lesson, Enrollment enrollment) {

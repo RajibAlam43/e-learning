@@ -1,5 +1,7 @@
 'use client'
 
+import { staffErrorMessage } from '@/lib/staff-errors'
+
 import { useMemo, useState, useCallback } from 'react'
 import dynamic from 'next/dynamic'
 import { format } from 'date-fns'
@@ -51,6 +53,8 @@ export default function TeachersPage() {
             : 'Teacher set to public'
         )
       } catch (err) {
+      staffErrorMessage(err)
+
         const e = err as { message?: string }
         toast.error(e?.message || 'Failed to update teacher')
       }

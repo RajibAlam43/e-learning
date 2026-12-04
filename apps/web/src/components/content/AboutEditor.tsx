@@ -1,4 +1,6 @@
 'use client'
+
+import { staffErrorMessage } from '@/lib/staff-errors'
 import { useState } from 'react'
 import { toast } from 'sonner'
 import { useAdminSettings, useUpsertSetting } from '@/hooks/useAdmin'
@@ -51,6 +53,8 @@ function AboutEditorForm({ initial }: { initial: AboutContent }) {
       })
       toast.success('About Us page saved.')
     } catch (cause) {
+      staffErrorMessage(cause)
+
       setError(
         cause instanceof Error ? cause.message : 'Unable to save About Us.',
       )

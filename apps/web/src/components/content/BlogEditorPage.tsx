@@ -1,4 +1,6 @@
 'use client'
+
+import { staffErrorMessage } from '@/lib/staff-errors'
 import Link from 'next/link'
 import { useState } from 'react'
 import { useRouter } from 'next/navigation'
@@ -112,6 +114,8 @@ function BlogEditorForm({
       toast.success('Draft saved. Submit it for approval when ready.')
       if (!post) router.replace(`${basePath}/${result.id}`)
     } catch (cause) {
+      staffErrorMessage(cause)
+
       setError(
         cause instanceof Error ? cause.message : 'Unable to save article.',
       )
@@ -137,6 +141,8 @@ function BlogEditorForm({
               : 'Changes requested.',
       )
     } catch (cause) {
+      staffErrorMessage(cause)
+
       setError(
         cause instanceof Error ? cause.message : 'Unable to update article.',
       )

@@ -1,5 +1,6 @@
 'use client'
 
+import { StaffErrorPanel } from '@/components/shared/StaffErrorPanel'
 import DashboardSidebar from '@/components/shared/DashboardSidebar'
 import DashboardHeader from '@/components/shared/DashboardHeader'
 import MobileDrawer from '@/components/shared/MobileDrawer'
@@ -38,6 +39,7 @@ export default function InstructorLayout({
         <div className='flex flex-1 flex-col overflow-hidden min-w-0'>
           <DashboardHeader onMenuToggle={() => setSidebarOpen((prev) => !prev)} />
           <main className='flex-1 overflow-y-auto bg-[#f5f9ff] p-4 lg:p-6 pb-24 lg:pb-6'>
+            <StaffErrorPanel />
             {children}
           </main>
         </div>

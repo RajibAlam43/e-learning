@@ -1,5 +1,7 @@
 'use client'
 
+import { staffErrorMessage } from '@/lib/staff-errors'
+
 import { useCallback, useEffect, useRef, useState } from 'react'
 import Link from 'next/link'
 import { useLocale } from 'next-intl'
@@ -62,7 +64,9 @@ export function BrowserClassRecorder({ classId }: { classId: string }) {
   const run = async (operation: () => Promise<unknown>) => {
     setError(''); setBusy(true)
     try { await operation(); await refreshLocal(); void details.refetch() }
-    catch (failure) { setError(message(failure)) }
+    catch (failure) {
+      staffErrorMessage(failure)
+ setError(message(failure)) }
     finally { setBusy(false) }
   }
   const resetRecorder = () => {

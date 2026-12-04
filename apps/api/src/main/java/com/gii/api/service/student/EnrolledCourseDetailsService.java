@@ -102,14 +102,27 @@ public class EnrolledCourseDetailsService {
   private StudentCourseHomeResponse buildResponse(Enrollment enrollment, UUID userId) {
     UUID courseId = enrollment.getCourse().getId();
     Course course = enrollment.getCourse();
+    boolean blueprint = courseId.equals(course.getTemplate().getId());
     List<CourseSection> sections =
-        courseSectionRepository.findByCourseIdAndStatusOrderByPositionAsc(
-            courseId, PublishStatus.PUBLISHED);
+        blueprint
+            ? courseSectionRepository.findByTemplateIdAndCourseIsNullOrderByPositionAsc(courseId)
+            : courseSectionRepository.findByCourseIdAndStatusOrderByPositionAsc(
+                courseId, PublishStatus.PUBLISHED);
     List<Lesson> lessons =
-        lessonRepository.findByCourseIdAndStatusWithMediaOrderByPositionAsc(
-            courseId, PublishStatus.PUBLISHED);
+        blueprint
+            ? sections.stream()
+                .flatMap(
+                    s -> lessonRepository.findBySectionIdOrderByPositionAsc(s.getId()).stream())
+                .toList()
+            : lessonRepository.findByCourseIdAndStatusWithMediaOrderByPositionAsc(
+                courseId, PublishStatus.PUBLISHED);
     List<Quiz> quizzes =
-        quizRepository.findByCourseIdAndStatusOrderByPositionAsc(courseId, PublishStatus.PUBLISHED);
+        blueprint
+            ? sections.stream()
+                .flatMap(s -> quizRepository.findBySectionIdOrderByPositionAsc(s.getId()).stream())
+                .toList()
+            : quizRepository.findByCourseIdAndStatusOrderByPositionAsc(
+                courseId, PublishStatus.PUBLISHED);
     List<LiveClass> liveClasses = liveClassRepository.findByCourseIdOrderByStartsAtAsc(courseId);
     List<SectionItem> sectionItems =
         sectionItemRepository.findBySectionIdInOrderBySectionIdAscPositionAsc(
@@ -258,7 +271,8 @@ public class EnrolledCourseDetailsService {
                 java.util.stream.Collectors.toMap(
                     SectionItem::getItemId, SectionItem::getPosition));
     boolean sectionAccessible =
-        curriculumAccessService.isSectionAccessible(section, enrollment, now);
+        section.getCourse() == null
+            || curriculumAccessService.isSectionAccessible(section, enrollment, now);
     boolean sectionMandatory = Boolean.TRUE.equals(section.getIsMandatory());
     int totalLessons =
         sectionMandatory

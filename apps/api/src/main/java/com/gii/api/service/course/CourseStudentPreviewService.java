@@ -29,6 +29,9 @@ import org.springframework.web.server.ResponseStatusException;
 @PreAuthorize("@courseContentAccessService.course(#courseId, authentication)")
 public class CourseStudentPreviewService {
   private final CourseRepository courses;
+  private final com.gii.common.repository.course.CourseTemplateRepository templates;
+  private final com.gii.common.repository.course.LessonRepository lessons;
+  private final com.gii.common.repository.quiz.QuizRepository quizzes;
   private final EnrolledCourseDetailsService courseDetails;
   private final LessonAccessService lessonAccess;
   private final LessonContentService lessonContent;
@@ -42,33 +45,68 @@ public class CourseStudentPreviewService {
   }
 
   public LessonContentResponse lesson(UUID courseId, UUID lessonId) {
-    var lesson = lessonAccess.requirePublishedLesson(lessonId);
-    lessonAccess.requireLessonInCourse(courseId, lesson);
+    var lesson = previewLesson(courseId, lessonId);
     return lessonContent.preview(lesson, enrollment(courseId));
   }
 
   public MediaPlaybackResponse playback(UUID courseId, UUID lessonId) {
-    var lesson = lessonAccess.requirePublishedLesson(lessonId);
-    lessonAccess.requireLessonInCourse(courseId, lesson);
+    var lesson = previewLesson(courseId, lessonId);
     return media.preview(lesson, enrollment(courseId));
   }
 
   public QuizQuestionsResponse quiz(UUID courseId, UUID quizId) {
-    var quiz = quizAccess.requirePublishedQuiz(quizId);
-    if (!courseId.equals(quiz.getSection().getCourse().getId())) {
+    var quiz =
+        courses.existsById(courseId)
+            ? quizAccess.requirePublishedQuiz(quizId)
+            : quizzes
+                .findById(quizId)
+                .orElseThrow(
+                    () -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Quiz not found"));
+    if (!courseId.equals(quiz.getSection().getOwnerId())) {
       throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Quiz not found in course");
     }
-    curriculumAccess.requireSectionAccess(
-        quiz.getSection(), enrollment(courseId), Instant.now(), "Quiz");
+    if (quiz.getSection().getCourse() != null) {
+      curriculumAccess.requireSectionAccess(
+          quiz.getSection(), enrollment(courseId), Instant.now(), "Quiz");
+    }
     return questions.preview(quiz);
+  }
+
+  private com.gii.common.entity.course.Lesson previewLesson(UUID courseId, UUID lessonId) {
+    var lesson =
+        courses.existsById(courseId)
+            ? lessonAccess.requirePublishedLesson(lessonId)
+            : lessons
+                .findById(lessonId)
+                .orElseThrow(
+                    () -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Lesson not found"));
+    if (!courseId.equals(lesson.getSection().getOwnerId())) {
+      throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Lesson not found in course");
+    }
+    return lesson;
   }
 
   private Enrollment enrollment(UUID courseId) {
     var course =
         courses
             .findById(courseId)
-            .orElseThrow(
-                () -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Course not found"));
+            .orElseGet(() -> {
+              var t =
+                  templates
+                      .findById(courseId)
+                      .orElseThrow(() ->
+                          new ResponseStatusException(
+                              HttpStatus.NOT_FOUND, "Course blueprint or offering not found"));
+              var projection =
+                  com.gii.common.entity.course.Course.builder()
+                      .id(t.getId())
+                      .template(t)
+                      .slug(t.getSlug())
+                      .studyMode(t.getStudyMode())
+                      .build();
+              projection.initializeFromBlueprint();
+              return projection;
+            });
     return Enrollment.builder().course(course).enrolledAt(Instant.now()).build();
   }
 }

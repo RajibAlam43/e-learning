@@ -1,5 +1,7 @@
 'use client'
 
+import { staffErrorMessage } from '@/lib/staff-errors'
+
 import { useState, useEffect, useMemo } from 'react'
 import { useUpdateInstructor, useAdminInstructor } from '@/hooks/useAdmin'
 import { toast } from 'sonner'
@@ -185,6 +187,8 @@ export function EditTeacherDialog({ teacher, onClose }: EditTeacherDialogProps) 
       onClose()
       setLoadedFor(null)
     } catch (err) {
+      staffErrorMessage(err)
+
       const e = err as { message?: string; status?: number }
       const message = e?.message || 'Failed to update teacher'
       setSubmitError(message)

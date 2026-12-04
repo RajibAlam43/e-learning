@@ -1,4 +1,6 @@
 'use client'
+
+import { staffErrorMessage } from '@/lib/staff-errors'
 import { useState } from 'react'
 import { ArrowUp, ArrowDown } from 'lucide-react'
 import { toast } from 'sonner'
@@ -27,7 +29,9 @@ export function ProgramCurriculumEditor({ program, courses }: { program: AdminCo
  async function submit(event: React.FormEvent) {
   event.preventDefault(); setError('')
   try { await save.mutateAsync({ requiredCredits: required, electiveCreditLimit: allowance, expectedDurationMonths: duration, accessDurationMonths: access ? Number(access) : undefined, items: items.map((i, index) => ({ courseId: i.courseId, position: index + 1, isMandatory: i.mandatory, termLabel: i.termLabel.trim() || undefined })) }); toast.success('Program curriculum saved. Existing purchasers keep their original graduation requirements.') }
-  catch (cause) { setError(programErrorMessage(cause, 'Unable to save curriculum.')) }
+  catch (cause) {
+      staffErrorMessage(cause)
+ setError(programErrorMessage(cause, 'Unable to save curriculum.')) }
  }
  return <form onSubmit={submit} className="grid gap-6 rounded-xl bg-white p-5 sm:p-6">
   <div><h2 className="font-heading text-xl text-[#1c3873]">Curriculum and graduation requirements</h2><p className="mt-2 max-w-prose text-sm text-slate-600">Add published or planned courses, then set mandatory courses and the elective credit allowance. Each curriculum counts once across its cohorts.</p><p className="mt-2 max-w-prose text-sm text-slate-600">Semester labels (for example, Semester 1) group courses in the program curriculum. To assign an offering to a dated semester, use the Semester dropdown in its course settings.</p>{!snapshot?.requiredCredits && <p className="mt-2 max-w-prose text-sm text-slate-600">Saving credit requirements enables program access for new purchases. Individual course registration is separate. Existing purchasers retain their original requirements.</p>}</div>

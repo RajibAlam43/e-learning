@@ -1,5 +1,7 @@
 'use client'
 
+import { staffErrorMessage } from '@/lib/staff-errors'
+
 import { useState, useEffect, useMemo } from 'react'
 import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
@@ -30,7 +32,7 @@ export function EditCourseDialog({
   open,
   onOpenChange,
 }: EditCourseDialogProps) {
-  const updateCourse = useUpdateCourse(teacherMode)
+  const updateCourse = useUpdateCourse(teacherMode, course.blueprint)
   const categories = useAdminCategories()
 
   const initialForm = useMemo(() => courseEditValues(course), [course])
@@ -141,6 +143,12 @@ export function EditCourseDialog({
           prerequisitesEn: form.prerequisitesEn || undefined,
         },
       }
+      if (course.blueprint) {
+        for (const key of ['semesterId', 'priceBdt', 'isFree', 'timezone', 'enrollmentStartsAt', 'enrollmentEndsAt', 'startsAt', 'endsAt', 'capacity', 'accessDurationDays'] as const) delete payload.data[key]
+      } else {
+        delete payload.data.credits
+        if (course.studyMode === 'SELF_PACED') for (const key of ['semesterId', 'timezone', 'enrollmentStartsAt', 'enrollmentEndsAt', 'startsAt', 'endsAt', 'capacity'] as const) delete payload.data[key]
+      }
       if (teacherMode) {
         for (const key of ['credits', 'semesterId', 'priceBdt', 'isFree', 'studyMode', 'timezone', 'enrollmentStartsAt', 'enrollmentEndsAt', 'startsAt', 'endsAt', 'capacity', 'accessDurationDays'] as const) delete payload.data[key]
       }
@@ -148,6 +156,8 @@ export function EditCourseDialog({
       toast.success('Course updated successfully')
       onOpenChange(false)
     } catch (cause) {
+      staffErrorMessage(cause)
+
       const message = cause && typeof cause === 'object' && 'message' in cause && typeof cause.message === 'string'
         ? cause.message
         : 'Failed to update course'
@@ -164,7 +174,7 @@ export function EditCourseDialog({
         </DialogHeader>
         {submitError && <div role="alert" className="rounded-md border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-800">{submitError}</div>}
         <form onSubmit={handleSubmit} className="flex flex-col gap-4">
-          <EditCourseFields teacherMode={teacherMode} form={form} setForm={setForm} categories={categories} handleChange={handleChange} />
+          <EditCourseFields blueprintMode={course.blueprint} teacherMode={teacherMode} form={form} setForm={setForm} categories={categories} handleChange={handleChange} />
 
           <DialogFooter>
             <Button

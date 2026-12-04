@@ -1,6 +1,6 @@
 'use client'
 
-import { Controller, type UseFormReturn } from 'react-hook-form'
+import { Controller, useWatch, type UseFormReturn } from 'react-hook-form'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Textarea } from '@/components/ui/textarea'
@@ -15,7 +15,6 @@ import { ThumbnailUploader } from '@/components/admin/shared/ThumbnailUploader'
 import type { useAdminCategories } from '@/hooks/useAdmin'
 import type { CourseFormValues } from '@/lib/course-create-schema'
 import { CreateCourseAcademicFields } from './CourseAcademicFields'
-import { TIMEZONES } from '@/lib/timezones'
 
 type Props = Pick<UseFormReturn<CourseFormValues>, 'register' | 'control'> & {
   errors: UseFormReturn<CourseFormValues>['formState']['errors']
@@ -25,6 +24,7 @@ type Props = Pick<UseFormReturn<CourseFormValues>, 'register' | 'control'> & {
 }
 
 export function CreateCourseFields({ register, control, errors, categories, isFree, slugHint }: Props) {
+  const mode = useWatch({ control, name: 'studyMode' })
   return <>
         <FormSection title="Advertised course totals">
           <p className="text-sm text-slate-600">Set the totals students see on course cards and details. New offerings receive their own copy. These totals stay independent of the released curriculum.</p>
@@ -107,9 +107,9 @@ export function CreateCourseFields({ register, control, errors, categories, isFr
           </Field>
         </FormSection>
 
-        <FormSection title="Pricing">
+        {mode === 'SELF_PACED' && <FormSection title="Pricing">
           <FieldRow>
-            <Field label="Price (BDT) *" error={errors.priceBdt?.message}>
+            <Field label="Price (BDT)" error={errors.priceBdt?.message}>
               <Input
                 type="number"
                 min={0}
@@ -132,7 +132,7 @@ export function CreateCourseFields({ register, control, errors, categories, isFr
               </label>
             </div>
           </FieldRow>
-        </FormSection>
+        </FormSection>}
 
         <FormSection title="Details">
           <Field label="Categories *" error={errors.categoryIds?.message}>
@@ -213,47 +213,7 @@ export function CreateCourseFields({ register, control, errors, categories, isFr
               />
             </Field>
           </FieldRow>
-          <FieldRow>
-            <Field label="Timezone" hint="All dates below use this timezone.">
-              <select
-                {...register('timezone')}
-                className="h-10 w-full rounded-md border border-input bg-background px-3 text-sm outline-none focus:border-[#1c3873] focus:ring-2 focus:ring-[#1c3873]/10"
-              >
-                {TIMEZONES.map((timezone) => (
-                  <option key={timezone} value={timezone}>{timezone}</option>
-                ))}
-              </select>
-            </Field>
-            <Field label="Capacity" error={errors.capacity?.message}>
-              <Input
-                type="number"
-                min={0}
-                placeholder="Unlimited"
-                aria-invalid={Boolean(errors.capacity)}
-                className={errors.capacity ? 'border-red-500 focus-visible:ring-red-500' : undefined}
-                {...register('capacity', {
-                  setValueAs: (value) => value === '' ? 0 : Number(value),
-                })}
-              />
-            </Field>
-          </FieldRow>
-          <FieldRow>
-            <Field label="Enrollment starts">
-              <Input type="datetime-local" {...register('enrollmentStartsAt')} />
-            </Field>
-            <Field label="Enrollment ends">
-              <Input type="datetime-local" {...register('enrollmentEndsAt')} />
-            </Field>
-          </FieldRow>
-          <FieldRow>
-            <Field label="Course starts">
-              <Input type="datetime-local" {...register('startsAt')} />
-            </Field>
-            <Field label="Course ends">
-              <Input type="datetime-local" {...register('endsAt')} />
-            </Field>
-          </FieldRow>
-          <Field label="Access duration (days)" error={errors.accessDurationDays?.message}>
+          {mode === 'SELF_PACED' && <Field label="Access duration (days)" error={errors.accessDurationDays?.message}>
             <Input
               type="number"
               min={0}
@@ -264,7 +224,7 @@ export function CreateCourseFields({ register, control, errors, categories, isFr
                 setValueAs: (value) => value === '' ? 0 : Number(value),
               })}
             />
-          </Field>
+          </Field>}
         </FormSection>
 
         <FormSection title="Content">

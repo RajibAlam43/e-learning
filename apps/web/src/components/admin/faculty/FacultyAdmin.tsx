@@ -1,4 +1,6 @@
 'use client'
+
+import { staffErrorMessage } from '@/lib/staff-errors'
 import Link from 'next/link'
 import { useState } from 'react'
 import { useFacultyAdmin, useFacultyMutation, facultyError, type FacultyGroup, type FacultyMember } from '@/services/faculty.service'
@@ -10,7 +12,9 @@ export function FacultyAdmin() {
   const [error, setError] = useState('')
   async function remove(kind: 'groups' | 'members', id: string, name: string) {
     if (!window.confirm(`Remove ${name}?${kind === 'members' ? ' Linked teacher accounts and profiles are kept.' : ''}`)) return
-    setError(''); try { await mutation.mutateAsync({ kind, id }) } catch (cause) { setError(facultyError(cause)) }
+    setError(''); try { await mutation.mutateAsync({ kind, id }) } catch (cause) {
+      staffErrorMessage(cause)
+ setError(facultyError(cause)) }
   }
   const groups = query.data ?? []
   return <div className="mx-auto grid w-full max-w-5xl min-w-0 gap-6"><header className="flex flex-wrap items-start justify-between gap-4"><div><h2 className="font-heading text-2xl font-semibold text-[#1c3873]">Directors, advisors and other people</h2><p className="mt-1 max-w-prose text-sm text-slate-600">Manage the groups and profiles below the About Us article, and select people for the homepage. Teacher profiles are managed under Teachers.</p></div><div className="flex flex-wrap gap-2"><Link href="/about" className={button}>View About Us page</Link><button className={button} onClick={() => setEditor({ kind: 'group' })}>Add group</button><button disabled={!groups.length} className={button} onClick={() => setEditor({ kind: 'person' })}>Add person</button></div></header>

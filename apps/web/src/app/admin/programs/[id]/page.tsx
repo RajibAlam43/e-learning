@@ -1,9 +1,11 @@
 'use client'
+
+import { staffErrorMessage } from '@/lib/staff-errors'
 import { useState } from 'react'
 import { programErrorMessage } from '@/services/program-curriculum.service'
 import Link from 'next/link'
 import { useParams } from 'next/navigation'
-import { useAdminCollection, useAdminCourses, usePublishCollection, useUnpublishCollection } from '@/hooks/useAdmin'
+import { useAdminCollection, useAdminBlueprints, usePublishCollection, useUnpublishCollection } from '@/hooks/useAdmin'
 import { AdminPageHeader } from '@/components/admin/shared/AdminPageHeader'
 import { ProgramCurriculumEditor } from '@/components/admin/program/ProgramCurriculumEditor'
 import { FeaturedInstructorsEditor } from '@/components/admin/program/FeaturedInstructorsEditor'
@@ -12,11 +14,13 @@ const COLLECTION_TYPE_LABELS: Record<string, string> = { PACK: 'Pack', TRACK: 'C
 export default function ProgramPage() {
  const { id } = useParams<{ id: string }>()
  const query = useAdminCollection(id)
- const courses = useAdminCourses()
+ const courses = useAdminBlueprints()
  const publish = usePublishCollection()
  const unpublish = useUnpublishCollection()
  const [error, setError] = useState('')
- async function toggle() { setError(''); try { if (query.data?.status === 'PUBLISHED') await unpublish.mutateAsync(id); else await publish.mutateAsync(id); await query.refetch() } catch (cause) { setError(programErrorMessage(cause, 'Unable to change publication status.')) } }
+ async function toggle() { setError(''); try { if (query.data?.status === 'PUBLISHED') await unpublish.mutateAsync(id); else await publish.mutateAsync(id); await query.refetch() } catch (cause) {
+      staffErrorMessage(cause)
+ setError(programErrorMessage(cause, 'Unable to change publication status.')) } }
  if (query.isLoading || courses.isLoading) return <p role="status" className="p-6">Loading program…</p>
  if (query.isError || courses.isError || !query.data) return <div role="alert" className="p-6">Unable to load the program. <button onClick={() => { void query.refetch(); void courses.refetch() }} className="underline">Retry</button></div>
  const item = query.data

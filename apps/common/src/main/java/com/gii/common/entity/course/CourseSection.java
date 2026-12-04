@@ -81,6 +81,12 @@ public class CourseSection extends BaseUuidEntity {
   @Column(name = "published_at")
   private Instant publishedAt;
 
+  /** Management scope; blueprint sections never belong to an enrollable offering. */
+  @JsonIgnore
+  public java.util.UUID getOwnerId() {
+    return course == null ? template.getId() : course.getId();
+  }
+
   // Drip Content Fields
   @Column(name = "is_mandatory", nullable = false)
   @Builder.Default

@@ -1,5 +1,7 @@
 'use client'
 
+import { staffErrorMessage } from '@/lib/staff-errors'
+
 import { useState, useMemo } from 'react'
 import { useAdminInstructors, useCreateInstructor } from '@/hooks/useAdmin'
 import { toast } from 'sonner'
@@ -131,6 +133,8 @@ export function CreateTeacherDialog() {
       toast.success('Teacher created successfully')
       setCreatedTeacher({ name: created.displayName ?? created.fullName ?? form.displayName, email: created.email, temporaryPassword: created.temporaryPassword })
     } catch (error) {
+      staffErrorMessage(error)
+
       const apiError = error as ApiError
       const message = apiError.status === 409
         ? apiError.message && !/^(request failed|conflict)/i.test(apiError.message)

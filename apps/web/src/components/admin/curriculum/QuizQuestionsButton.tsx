@@ -1,4 +1,6 @@
 'use client'
+
+import { staffErrorMessage } from '@/lib/staff-errors'
 import { useState } from 'react'
 import { X } from 'lucide-react'
 import { toast } from 'sonner'
@@ -29,7 +31,9 @@ function QuizDefinitionForm({ quiz, section, close }: { quiz: AdminQuizDetail; s
       setError('Complete each question, at least two choices, and exactly one correct answer.'); return
     }
     try { await save.mutateAsync({ ...form, sectionId: quiz.sectionId }); toast.success('Quiz questions updated'); close() }
-    catch (cause) { setError(curriculumError(cause)) }
+    catch (cause) {
+      staffErrorMessage(cause)
+ setError(curriculumError(cause)) }
   }
   return <>{error && <p role="alert" className="mb-4 text-sm text-red-700">{error}</p>}<QuizBuilder value={form} onChange={setForm} saving={save.isPending} onSubmit={submit} positionAvailable={available} submitLabel="Save quiz questions" /></>
 }

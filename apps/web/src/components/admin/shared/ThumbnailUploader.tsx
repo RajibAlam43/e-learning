@@ -1,5 +1,7 @@
 'use client'
 
+import { staffErrorMessage } from '@/lib/staff-errors'
+
 /**
  * ThumbnailUploader — Cloudflare R2 upload flow.
  *
@@ -108,6 +110,8 @@ export function ThumbnailUploader({
       onPreviewChange?.(presignRes.publicUrl || objectUrl)
       toast.success('Thumbnail uploaded.')
     } catch (err) {
+      staffErrorMessage(err)
+
       // Extract a useful message — fetch errors from R2 are often empty `{}`.
       const errorMsg = extractErrorMessage(err)
 

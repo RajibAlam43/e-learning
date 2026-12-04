@@ -1,9 +1,9 @@
 'use client'
 
-import { useMemo, useState, useCallback } from 'react'
+
+import { useMemo, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { format } from 'date-fns'
-import { toast } from 'sonner'
 import { BookOpen, RefreshCw, AlertCircle } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { AdminPageHeader } from '@/components/admin/shared/AdminPageHeader'
@@ -12,11 +12,7 @@ import { FilterBar } from '@/components/admin/shared/FilterBar'
 import { DataTable, type Column, type RowAction } from '@/components/admin/shared/DataTable'
 import { StatusBadge } from '@/components/admin/shared/StatusBadge'
 import {
-  useAdminCourses,
-  usePublishCourse,
-  useUnpublishCourse,
-  useFeatureCourse,
-  useUnfeatureCourse,
+  useAdminBlueprints,
 } from '@/hooks/useAdmin'
 import { ROUTES } from '@/constants/routes'
 import type { AdminCourseSummary } from '@/types'
@@ -30,11 +26,7 @@ const STATUS_OPTIONS = [
 
 export default function CoursesPage() {
   const router = useRouter()
-  const { data: courses, isLoading, isError, isFetching, refetch } = useAdminCourses()
-  const publishCourse = usePublishCourse()
-  const unpublishCourse = useUnpublishCourse()
-  const featureCourse = useFeatureCourse()
-  const unfeatureCourse = useUnfeatureCourse()
+  const { data: courses, isLoading, isError, isFetching, refetch } = useAdminBlueprints()
 
   const [search, setSearch] = useState('')
   const [statusFilter, setStatusFilter] = useState('all')
@@ -44,28 +36,10 @@ export default function CoursesPage() {
     return courses.filter((c) => {
       if (statusFilter !== 'all' && c.status !== statusFilter) return false
       const q = search.toLowerCase()
-      if (q && !c.title?.toLowerCase().includes(q) && !c.instructorName?.toLowerCase().includes(q)) return false
+      if (q && !c.title?.toLowerCase().includes(q) && !c.slug?.toLowerCase().includes(q)) return false
       return true
     })
   }, [courses, search, statusFilter])
-
-  const handleTogglePublish = useCallback(
-    async (course: AdminCourseSummary) => {
-      if (!course.courseId) return
-      try {
-        if (course.status === 'PUBLISHED') {
-          await unpublishCourse.mutateAsync(course.courseId)
-          toast.success('Course unpublished')
-        } else {
-          await publishCourse.mutateAsync(course.courseId)
-          toast.success('Course published')
-        }
-      } catch {
-        toast.error('Failed to update course status')
-      }
-    },
-    [publishCourse, unpublishCourse]
-  )
 
   const columns: Column<AdminCourseSummary>[] = useMemo(
     () => [
@@ -78,8 +52,8 @@ export default function CoursesPage() {
       },
       {
         key: 'instructor',
-        header: 'Instructor',
-        render: (c) => c.instructorName ?? '-',
+        header: 'Delivery',
+        render: (c) => c.studyMode === 'SELF_PACED' ? 'Self-paced' : 'Cohort-based',
         hideOnMobile: true,
       },
       {
@@ -88,14 +62,9 @@ export default function CoursesPage() {
         render: (c) => <StatusBadge status={c.status ?? 'DRAFT'} />,
       },
       {
-        key: 'enrolled',
-        header: 'Enrolled',
-        render: (c) => c.totalEnrolled ?? 0,
-      },
-      {
         key: 'price',
         header: 'Price',
-        render: (c) => (c.isFree ? 'Free' : `${c.priceBdt ?? 0} BDT`),
+        render: (c) => c.blueprint ? 'Set per offering' : (c.isFree ? 'Free' : `${c.priceBdt ?? 0} BDT`),
         hideOnMobile: true,
       },
       {
@@ -114,29 +83,12 @@ export default function CoursesPage() {
       {
         label: 'View Details',
         onClick: (c) => {
-          if (c.courseId) router.push(ROUTES.admin.courseDetail(c.courseId))
+          if (c.courseId) router.push(c.blueprint ? `/admin/course-blueprints/${c.courseId}` : ROUTES.admin.courseDetail(c.courseId))
         },
       },
-      {
-        label: 'Publish / Unpublish',
-        onClick: (c) => handleTogglePublish(c),
-      },
-      {
-        label: 'Feature / Unfeature',
-        onClick: (c) => {
-          if (!c.courseId) return
-          if (c.isFeatured) {
-            unfeatureCourse.mutate(c.courseId, { onSuccess: () => toast.success('Course unfeatured'), onError: e => toast.error(e.message) })
-            return
-          }
-          const raw = window.prompt('Featured position (positive number)', '1')
-          const position = raw ? Number(raw) : NaN
-          if (!Number.isInteger(position) || position < 1) { toast.error('Enter a positive whole-number position.'); return }
-          featureCourse.mutate({ id: c.courseId, data: { position } }, { onSuccess: () => toast.success('Course featured'), onError: e => toast.error(e.message) })
-        },
-      },
+
     ],
-    [featureCourse, handleTogglePublish, router, unfeatureCourse]
+    [router]
   )
 
   return (
@@ -215,7 +167,7 @@ export default function CoursesPage() {
             isLoading={isLoading}
             actions={actions}
             onRowClick={(c) => {
-              if (c.courseId) router.push(ROUTES.admin.courseDetail(c.courseId))
+              if (c.courseId) router.push(c.blueprint ? `/admin/course-blueprints/${c.courseId}` : ROUTES.admin.courseDetail(c.courseId))
             }}
             emptyIcon={<BookOpen className="h-10 w-10" />}
             emptyTitle="No courses found"

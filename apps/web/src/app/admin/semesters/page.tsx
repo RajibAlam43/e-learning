@@ -1,5 +1,7 @@
 'use client'
 
+import { staffErrorMessage } from '@/lib/staff-errors'
+
 import { useRef, useState } from 'react'
 import { toast } from 'sonner'
 import { AdminPageHeader } from '@/components/admin/shared/AdminPageHeader'
@@ -39,7 +41,9 @@ export default function SemestersPage() {
       await save.mutateAsync({ id, data: { ...form, ...dates, enrollmentPriceBdt: form.enrollmentPriceBdt === '' ? undefined : Number(form.enrollmentPriceBdt), creditLimit: Number(form.creditLimit) } })
       toast.success(id ? 'Semester updated.' : 'Semester created.')
       setEditing(undefined); setForm(empty)
-    } catch (cause) { setError(cause instanceof Error ? cause.message : 'Unable to save semester.') }
+    } catch (cause) {
+      staffErrorMessage(cause)
+ setError(cause instanceof Error ? cause.message : 'Unable to save semester.') }
   }
 
   return <div className="mx-auto flex w-full max-w-5xl flex-col gap-6">

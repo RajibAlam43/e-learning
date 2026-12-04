@@ -2,7 +2,9 @@
 
 import { useTranslations } from 'next-intl'
 
-import React, { useMemo, useState } from 'react'
+import React, { useMemo } from 'react'
+import { useLearningWideLayout } from '@/hooks/useLearningWideLayout'
+import { LearningTabs } from './LearningTabs'
 import { useSearchParams } from 'next/navigation'
 import { useCourseHome, useCourseLiveClasses, useLessonContent, useLessonPlayback, useCompleteLesson } from '@/hooks/useStudentDashboard'
 import LessonOverviewSection from '@/components/student/course/LessonOverviewSection'
@@ -104,7 +106,8 @@ export default function CourseLearningView({ courseId }: { courseId: string }) {
   const lessonIsLoading = lessonLoading || playbackLoading
 
   const { mutate: completeLesson, isPending: isMarkingComplete } = useCompleteLesson(courseId)
-  const [expanded, setExpanded] = useState(false)
+  const desktop = useLearningWideLayout()
+  const showContentTab = !desktop
 
   const quizId = isQuiz && activeCourseItem
     ? activeCourseItem.item.itemType === 'QUIZ'
@@ -119,14 +122,14 @@ export default function CourseLearningView({ courseId }: { courseId: string }) {
 
   if (!course && courseLoading) {
     return (
-      <div className='flex flex-col lg:flex-row gap-6'>
+      <div className='flex flex-col min-[960px]:flex-row gap-4 xl:gap-6'>
         <div className='flex-1 min-w-0 flex flex-col gap-6'>
           <div className='h-5 w-64 bg-gray-100 rounded animate-pulse' />
           <div className='h-9 w-80 bg-gray-100 rounded animate-pulse' />
           <div className='w-full aspect-video bg-gray-100 rounded-2xl animate-pulse' />
           <div className='h-48 bg-gray-100 rounded-2xl animate-pulse' />
         </div>
-        <div className='w-full lg:w-96 shrink-0'>
+        <div className='hidden min-[960px]:block w-[clamp(16rem,21vw,24rem)] shrink-0'>
           <div className='bg-white border border-blue-100 rounded-2xl p-6 flex flex-col gap-4'>
             <div className='h-5 w-36 bg-gray-100 rounded animate-pulse' />
             <div className='h-2 bg-gray-100 rounded-full animate-pulse' />
@@ -147,10 +150,11 @@ export default function CourseLearningView({ courseId }: { courseId: string }) {
     )
   }
 
+  const mobileContent = <CourseContentSidebar course={course} activeLessonId={activeLessonId} embedded />
   return (
-    <div className={`flex min-h-0 w-full flex-col items-start lg:flex-row gap-6 ${preview ? '' : '-m-5 lg:-m-0'}`}>
-      {/* Left — Lesson, Quiz, or Results */}
-      <div className='w-full flex-1 min-w-0 transition-all duration-300'>
+    <div className='flex min-h-0 w-full flex-col items-start gap-4 min-[960px]:flex-row xl:gap-6'>
+      {/* Main lesson, quiz or live class */}
+      <div className='w-full min-w-0 flex-1'>
         {!activeLessonId ? <div className='p-5'><h1 className='font-heading text-2xl text-[#1c3873]'>{course.courseName}</h1><p className='mt-3 text-slate-600'>{ui('noReleasedContent')}</p></div> : lessonError && !isQuiz && !isLiveClass ? <div role='alert' className='p-5'><p>{ui('previewLessonError')}</p><button type='button' className='mt-3 text-blue-700 underline' onClick={() => void reloadLesson()}>{ui('tryAgain')}</button></div> : isLiveClass && activeLiveClass ? (
           <LiveClassOverviewSection
             liveClass={activeLiveClass}
@@ -167,25 +171,20 @@ export default function CourseLearningView({ courseId }: { courseId: string }) {
             playback={playback}
             isLoading={lessonIsLoading}
             isMarkingComplete={isMarkingComplete}
+            onRefreshResources={() => { void reloadLesson() }}
             onMarkComplete={() => { if (!preview) completeLesson(activeLessonId ?? '') }}
-            isExpanded={expanded}
-            onToggleExpand={() => setExpanded((e) => !e)}
+            courseContent={mobileContent}
+            showContentTab={showContentTab}
             instructorName={course.instructor}
             instructorBio={undefined}
-            level={undefined}
           />
         )}
-      </div>
 
-      {/* Right — Course content sidebar */}
-      {(!expanded || isQuiz) && (
-        <div className='h-[70dvh] min-h-0 w-full shrink-0 lg:sticky lg:top-5 lg:h-[calc(100dvh-2.5rem)] lg:w-96 lg:self-start'>
-          <CourseContentSidebar
-            course={course}
-            activeLessonId={activeLessonId}
-          />
-        </div>
-      )}
+      {(isQuiz || isLiveClass || !activeLessonId || lessonError) && showContentTab && <LearningTabs showContentTab courseContent={mobileContent} />}
+      </div>
+      <aside aria-label={ui('courseContent')} className='hidden h-[calc(100dvh-2.5rem)] min-h-0 w-[clamp(16rem,21vw,24rem)] shrink-0 self-start min-[960px]:sticky min-[960px]:top-5 min-[960px]:block'>
+        <CourseContentSidebar course={course} activeLessonId={activeLessonId} />
+      </aside>
     </div>
   )
 }

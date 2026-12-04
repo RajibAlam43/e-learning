@@ -1,5 +1,6 @@
 'use client'
 
+import { isCourseLearningRoute } from '@/lib/course-learning-layout'
 import { useTranslations } from 'next-intl'
 
 import Image from 'next/image'
@@ -19,6 +20,7 @@ const DashboardHeader = ({ onMenuToggle }: DashboardHeaderProps) => {
   const user = useAuthStore((s) => s.user)
   const router = useRouter()
   const pathname = usePathname()
+  const learning = isCourseLearningRoute(pathname)
   const dashboardBase = pathname.startsWith('/instructor') ? '/instructor' : '/student'
   const { mutate: logout, isPending } = useLogout()
   const [menuOpen, setMenuOpen] = useState(false)
@@ -75,7 +77,7 @@ const DashboardHeader = ({ onMenuToggle }: DashboardHeaderProps) => {
   return (
     <header className='w-full bg-white shadow-sm shadow-gray-200 relative z-10'>
       {/* ── Mobile Header ── */}
-      <div className='flex items-center justify-between px-4 py-2 lg:hidden'>
+      <div className={`flex items-center justify-between px-4 py-2 ${learning ? 'xl:hidden' : 'lg:hidden'}`}>
         {/* Left: Logo */}
         <Link href='/' aria-label={ui('globalIslamicInstituteHome')}>
           <Image src='/images/logo.svg' width={120} height={36} alt='GII Logo' className='h-9 w-auto object-contain' />
@@ -117,7 +119,7 @@ const DashboardHeader = ({ onMenuToggle }: DashboardHeaderProps) => {
 
       {/* Mobile Search Dropdown */}
       <div
-        className={`lg:hidden overflow-hidden transition-all duration-200 ease-in-out ${searchOpen ? 'max-h-20 opacity-100' : 'max-h-0 opacity-0'}`}
+        className={`${learning ? 'xl:hidden' : 'lg:hidden'} overflow-hidden transition-all duration-200 ease-in-out ${searchOpen ? 'max-h-20 opacity-100' : 'max-h-0 opacity-0'}`}
       >
         <div className='pt-2 px-4 pb-3'>
           <form onSubmit={submitSearch} className='relative'>
@@ -146,7 +148,7 @@ const DashboardHeader = ({ onMenuToggle }: DashboardHeaderProps) => {
       </div>
 
       {/* ── Desktop Header ── */}
-      <div className='hidden lg:flex items-center justify-between px-16 py-5'>
+      <div className={`${learning ? 'hidden xl:flex' : 'hidden lg:flex'} items-center justify-between px-16 py-5`}>
         {/* Search */}
         <form onSubmit={submitSearch} className='relative'>
           <Image

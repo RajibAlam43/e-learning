@@ -1,5 +1,7 @@
 'use client'
 
+import { staffErrorMessage } from '@/lib/staff-errors'
+
 import { useState } from 'react'
 import { toast } from 'sonner'
 import { useUpdateCollection } from '@/hooks/useAdmin'
@@ -60,6 +62,8 @@ export function ProgramDetailsForm({ item }: { item: AdminCollectionDetail }) {
       } })
       toast.success('Program details saved.')
     } catch (cause) {
+      staffErrorMessage(cause)
+
       setError(programErrorMessage(cause, 'Unable to save details.'))
     }
   }

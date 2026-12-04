@@ -39,7 +39,7 @@ public class ProgramRegistrationAllowanceService {
         });
     courses
         .findByCollection_IdOrderByPositionAsc(program.getCollection().getId())
-        .forEach(c -> eligible.add(c.getCourse().getTemplate().getId()));
+        .forEach(c -> eligible.add(c.getTemplate().getId()));
     var used = new HashMap<UUID, BigDecimal>();
     for (var r : active) {
       eligible.add(r.getCourseTemplateId());
