@@ -58,6 +58,23 @@ class CourseDefinitionWorkflowApiIt extends AbstractAdminApiIntegrationTest {
   }
 
   @Test
+  void creationSavesSelectedPrerequisiteCoursesAsAcademicLinks() throws Exception {
+    var admin = user("Admin", "definition-prerequisites@example.test");
+    var first = create(admin, draft("prerequisite-first", "COHORT_BASED"));
+    var second = create(admin, draft("prerequisite-second", "COHORT_BASED"));
+    var body = draft("requires-both", "COHORT_BASED");
+    body.put(
+        "prerequisiteCourseIds",
+        List.of(first.path("courseId").asText(), second.path("courseId").asText()));
+    var created = create(admin, body);
+    mvc.perform(
+            get("/admin/courses/{id}/prerequisites", created.path("courseId").asText())
+                .with(authentication(adminAuth(admin.getId()))))
+        .andExpect(status().isOk())
+        .andExpect(jsonPath("$.requiredCourses.length()").value(2));
+  }
+
+  @Test
   void cohortCreationHasNoOfferingAndBlueprintCurriculumIsIndependentlyCopied() throws Exception {
     var admin = user("Admin", "definition-admin@example.test");
     var blueprint = create(admin, draft("new-definition", "COHORT_BASED"));

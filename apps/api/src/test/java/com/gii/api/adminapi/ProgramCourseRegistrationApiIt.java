@@ -184,6 +184,8 @@ class ProgramCourseRegistrationApiIt extends AbstractAdminApiIntegrationTest {
                 .template(core.getTemplate())
                 .slug("registration-cohort-two")
                 .name("Evening cohort")
+                .timezone(core.getTimezone())
+                .weeklyTimetable(core.getWeeklyTimetable())
                 .status(PublishStatus.PUBLISHED)
                 .studyMode(StudyMode.COHORT_BASED)
                 .semester(core.getSemester())

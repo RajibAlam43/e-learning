@@ -449,14 +449,18 @@
     "faqTitle": "Frequently Asked Questions",
     "faqs": {
       "q1": "How do I enroll in a course?",
-      "a1": "You can enroll in any course by visiting the course page and clicking the 'Enroll Now' button. Follow the registration steps to complete your enrollment.",
+      "a1": "Open a course or program, review its details and available batches, then choose Enroll. Sign in or create an account and follow the checkout steps. Course prerequisites and availability may affect enrollment.",
       "q2": "Will I have lifetime access to the course?",
-      "a2": "Yes, once you enroll, you will have lifetime access to the course materials, including future updates, unless stated otherwise.",
+      "a2": "Access duration varies by course or batch. Check the access information on its details page before enrolling; lifetime access is not guaranteed.",
       "q3": "Are the classes live or pre-recorded?",
-      "a3": "Our courses offer a mix of pre-recorded lessons for flexible learning and live sessions for interactive guidance with instructors.",
+      "a3": "Courses may be batch-based or self-paced. Check the course or batch details for its live classes, recorded lessons and timetable.",
       "q4": "What if I need help during the course?",
-      "a4": "We provide dedicated support throughout your learning journey. You can reach out to your instructor or our support team anytime for assistance."
-    }
+      "a4": "Use WhatsApp support or the Contact page to reach the institute. For questions about your course, contact its assigned instructor."
+    },
+    "supportEmailLabel": "Support email",
+    "dhakaOffice": "Dhaka office",
+    "londonOffice": "London office",
+    "viewMap": "View map"
   },
   "courses": {
     "title": "All Courses",
@@ -1125,7 +1129,10 @@
     "backToBlueprint": "Back to course blueprint",
     "blueprintPreview": "Blueprint preview",
     "blueprintPreviewNotice": "Previewing starter content, including drafts. Future offerings receive independent copies. This view creates no enrollment and saves no progress, quiz attempts or attendance.",
-    "lessonContentUnavailable": "Lesson content is not yet available."
+    "lessonContentUnavailable": "Lesson content is not yet available.",
+    "markLessonAsIncomplete": "Mark lesson as incomplete",
+    "quizAnswersNotSaved": "Your latest answers have not reached the server. Keep this page open and retry before time runs out.",
+    "quizAnswersAfterFinalAttempt": "Correct answers and explanations are shown after your final attempt finishes."
   },
   "faculty": {
     "experienceYears": "{count, plural, one {# year experience} other {# years experience}}",
@@ -1273,7 +1280,9 @@
     "selectionWindow": "You can change your selections until registration closes.",
     "studentAccountRequired": "Sign in with a student account to enroll in a semester.",
     "fullShort": "Full",
-    "semesterShort": "Sem"
+    "semesterShort": "Sem",
+    "semesterTab": "Semester",
+    "individualTab": "Course by course"
   },
   "aboutPage": {
     "title": "About Us",
@@ -1322,5 +1331,105 @@
     "overview": "Overview",
     "resources": "Resources",
     "noResources": "No additional resources for this lesson."
+  },
+  "enrollmentSelection": {
+    "semesterTitle": "Enroll by program semester",
+    "individualTitle": "Course by course",
+    "semesterIntro": "Choose a program and its curriculum semester. Available courses start selected. You can deselect any course; compatible batches are chosen automatically.",
+    "individualIntro": "Browse courses, filter the list and choose the courses you want. We check your existing classes and find compatible batches before enrollment.",
+    "program": "Program",
+    "chooseProgram": "Choose a program",
+    "curriculumSemester": "Program semester",
+    "chooseSemester": "Choose a semester",
+    "ungrouped": "Other courses",
+    "usePass": "Use my {name} semester access",
+    "academicSemester": "Enrollment period: {name}",
+    "limit": "Up to {count} credits",
+    "search": "Search courses",
+    "category": "Category",
+    "level": "Level",
+    "mode": "Study mode",
+    "all": "All",
+    "batch": "Batch-based",
+    "selectionSummary": "{count} courses selected · {credits} credits",
+    "selectAvailable": "Select all available",
+    "deselectAll": "Deselect all",
+    "checking": "Checking available batches and class conflicts…",
+    "noCourses": "No courses match these filters.",
+    "batchPending": "Choose fewer courses to resolve the timetable conflict.",
+    "batchCount": "{count} batches listed",
+    "courseCredits": "{count} credits",
+    "creditUsage": "{used} of {limit} credits used",
+    "reviewNote": "Review the selected courses and class times. Seats, prerequisites, credits and schedule conflicts are checked again before payment and enrollment.",
+    "saved": "Your course selections have been saved.",
+    "saveSelection": "Save selections",
+    "enrollSelected": "Enroll in selected courses",
+    "levels": {
+      "BEGINNER": "Beginner",
+      "INTERMEDIATE": "Intermediate",
+      "ADVANCED": "Advanced"
+    },
+    "errors": {
+      "UNAVAILABLE": "One or more selected courses are unavailable. Deselect them to continue.",
+      "CONFLICT": "These courses cannot fit into one timetable. Deselect a course; we will try other available batches automatically.",
+      "CREDIT_LIMIT": "This selection exceeds your remaining semester credits. Deselect courses to continue.",
+      "EMPTY_SELECTION": "Select at least one course."
+    },
+    "unavailable": {
+      "NOT_RUNNING": "Not running in this enrollment period",
+      "TIMETABLE_PENDING": "Class timetable is not yet set",
+      "FULL": "Class is full",
+      "CONFLICT": "Conflicts with a course you are already taking",
+      "PREREQUISITE": "Complete prerequisites or request a credit waiver",
+      "NOT_OPEN": "Enrollment is not open",
+      "ALREADY_ENROLLED": "Already enrolled"
+    },
+    "days": {
+      "MONDAY": "Mon",
+      "TUESDAY": "Tue",
+      "WEDNESDAY": "Wed",
+      "THURSDAY": "Thu",
+      "FRIDAY": "Fri",
+      "SATURDAY": "Sat",
+      "SUNDAY": "Sun"
+    }
+  },
+  "creditWaiverForm": {
+    "title": "Credit waivers",
+    "intro": "Request recognition of prior learning for a course. Approval awards its credits and satisfies course prerequisites without marking lessons or exams completed.",
+    "request": "Request a waiver",
+    "course": "Course",
+    "loadingCourses": "Loading courses…",
+    "chooseCourse": "Select the course to receive credit for",
+    "courseOption": "{title} · {credits} credits",
+    "reason": "Reason",
+    "reasonHint": "Describe your prior study or experience in this subject.",
+    "file": "Supporting file (optional)",
+    "fileHelp": "PDF, JPEG or PNG, up to 10 MB. Only you and administrators can access this file.",
+    "fileError": "Use a PDF, JPEG or PNG file up to 10 MB.",
+    "submitting": "Submitting…",
+    "submit": "Submit waiver request",
+    "submitted": "Your waiver request has been submitted.",
+    "submitError": "Unable to submit request. Try again.",
+    "loadCoursesError": "Unable to load courses.",
+    "retry": "Retry",
+    "history": "Your requests",
+    "loadingHistory": "Loading requests…",
+    "loadHistoryError": "Unable to load requests.",
+    "empty": "No waiver requests on this page.",
+    "previous": "Previous",
+    "next": "Next",
+    "requestedCredits": "{count} credits requested",
+    "review": "Review request",
+    "download": "Download supporting file",
+    "downloading": "Preparing download…",
+    "downloadError": "Unable to download file.",
+    "awarded": "Approved · {count} course credits on record",
+    "rejected": "Request rejected",
+    "statuses": {
+      "PENDING": "Pending",
+      "APPROVED": "Approved",
+      "REJECTED": "Rejected"
+    }
   }
 }

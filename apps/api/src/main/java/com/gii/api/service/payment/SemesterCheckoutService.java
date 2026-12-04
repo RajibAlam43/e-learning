@@ -40,8 +40,24 @@ public class SemesterCheckoutService {
   private final SemesterEnrollmentPolicyService policy;
   private final PaidOrderEnrollmentService paidOrders;
   private final PendingOrderEligibilityService eligibility;
+  private final com.gii.common.service.payment.SemesterSelectionEnrollmentService selections;
+  private final com.gii.common.service.payment.CoursePrerequisiteEligibilityService prerequisites;
 
   public CheckoutOrderResponse create(UUID semesterId, Authentication authentication) {
+    return create(semesterId, authentication, null);
+  }
+
+  public CheckoutOrderResponse create(
+      UUID semesterId, Authentication authentication, List<UUID> courseIds) {
+    try {
+      return createSelection(semesterId, authentication, courseIds);
+    } catch (EnrollmentPolicyViolationException e) {
+      throw new ResponseStatusException(HttpStatus.CONFLICT, e.getMessage(), e);
+    }
+  }
+
+  private CheckoutOrderResponse createSelection(
+      UUID semesterId, Authentication authentication, List<UUID> courseIds) {
     var user = users.getCurrentUser(authentication);
     mutationLock.lock(user.getId());
     var semester =
@@ -61,6 +77,9 @@ public class SemesterCheckoutService {
       throw new ResponseStatusException(
           HttpStatus.CONFLICT, "You are already enrolled in this semester");
     }
+    var selectedCourses =
+        selections.validatePurchase(user.getId(), semester, semester.getCreditLimit(), courseIds);
+    var requestedIds = courseIds == null ? List.<UUID>of() : courseIds.stream().sorted().toList();
     for (var pending : orders.findByUserIdAndStatus(user.getId(), OrderStatus.PENDING)) {
       if (pending.getCreatedAt().plusSeconds(1800).isBefore(Instant.now())) {
         continue;
@@ -68,7 +87,11 @@ public class SemesterCheckoutService {
       var lines = items.findByOrderId(pending.getId());
       if (lines.size() == 1
           && lines.getFirst().getItemType() == OrderItemType.SEMESTER
-          && lines.getFirst().getSemester().getId().equals(semesterId)) {
+          && lines.getFirst().getSemester().getId().equals(semesterId)
+          && (lines.getFirst().getSemesterCourseIds() == null
+                  ? List.<UUID>of()
+                  : lines.getFirst().getSemesterCourseIds().stream().sorted().toList())
+              .equals(requestedIds)) {
         eligibility.validate(pending);
         return response(pending, lines.getFirst());
       }
@@ -94,10 +117,12 @@ public class SemesterCheckoutService {
                 .itemType(OrderItemType.SEMESTER)
                 .semester(semester)
                 .semesterCreditLimit(semester.getCreditLimit())
+                .semesterCourseIds(requestedIds)
                 .titleSnapshot(semester.getName())
                 .priceBdt(semester.getEnrollmentPriceBdt())
                 .discountBdt(BigDecimal.ZERO)
                 .build());
+    prerequisites.recordForOrder(order, selectedCourses);
     if (order.getStatus() == OrderStatus.PAID) {
       paidOrders.grant(order.getId());
     }

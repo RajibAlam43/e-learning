@@ -102,6 +102,21 @@ class LessonProgressApiIt extends AbstractLessonApiIntegrationTest {
         .get()
         .extracting("currentStreak", "maxStreak")
         .containsExactly(1, 1);
+    // Undoing a lesson check does not revoke an awarded course completion.
+    mockMvc
+        .perform(
+            post(
+                    "/learn/courses/{course}/lessons/{lesson}/progress",
+                    course.getId(),
+                    lesson.getId())
+                .with(authentication(studentAuth(student.getId())))
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("{\"completed\":false}"))
+        .andExpect(status().isOk());
+    assertThat(lessonProgressRepository.findById(saved.getId()).orElseThrow().getCompletedAt())
+        .isNull();
+    assertThat(enrollmentRepository.findById(enrollment.getId()).orElseThrow().getCompletedAt())
+        .isNotNull();
   }
 
   @Test

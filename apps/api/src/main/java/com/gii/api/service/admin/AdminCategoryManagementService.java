@@ -69,6 +69,25 @@ public class AdminCategoryManagementService {
         .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Category not found"));
   }
 
+  public void delete(UUID categoryId) {
+    Category category =
+        categoryRepository
+            .findByIdForUpdate(categoryId)
+            .orElseThrow(
+                () -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Category not found"));
+    if (categoryRepository.existsByParentId(categoryId)) {
+      throw new ResponseStatusException(
+          HttpStatus.CONFLICT, "Move or delete this category's subcategories before deleting it");
+    }
+    if (categoryRepository.isUsedByCourse(categoryId)) {
+      throw new ResponseStatusException(
+          HttpStatus.CONFLICT,
+          "Remove this category from its course blueprints and offerings before deleting it");
+    }
+    categoryRepository.delete(category);
+    categoryRepository.flush();
+  }
+
   private Category findParent(UUID parentId) {
     return parentId == null
         ? null

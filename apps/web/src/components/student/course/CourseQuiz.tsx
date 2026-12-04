@@ -2,6 +2,7 @@
 
 import { useTranslations } from 'next-intl'
 
+import { learningService } from '@/services/learning.service'
 import { useQuery } from '@tanstack/react-query'
 import { coursePreviewService } from '@/services/course-preview.service'
 import { useStudentPreview } from './StudentPreviewContext'
@@ -54,6 +55,8 @@ function EnrolledQuiz({ courseId, quizId, courseName, moduleName }: Props) {
   const requestInFlight = useRef(false)
   const timing = started ?? active
   const attemptId = timing?.attemptId
+  const savedDraft = useQuery({ queryKey: ['quiz-answer-draft', attemptId], enabled: !!attemptId,
+    queryFn: () => learningService.getAttemptDraft(attemptId!), staleTime: Infinity, refetchOnWindowFocus: false })
   const deadline = timing ? quizDeadline(timing, quiz.data?.timeLimitSec) : null
   const storageKey = userId && attemptId ? quizDraftKey(userId, courseId, quizId, attemptId) : null
   const displayedResult = result ?? (!attemptId && !retaking ? previous.data : null)
@@ -85,11 +88,11 @@ function EnrolledQuiz({ courseId, quizId, courseName, moduleName }: Props) {
   }
 
   async function submitAnswers(answers: QuizAnswers) {
-    if (!attemptId || requestInFlight.current || !Object.keys(answers).length) return
+    if (!attemptId || requestInFlight.current) return
     requestInFlight.current = true
     setError('')
     try {
-      const response = await submit.mutateAsync({ attemptId, quizId,
+      const response = await submit.mutateAsync({ attemptId, quizId, finish: deadline !== null && Date.now() >= deadline,
         data: { answers: Object.entries(answers).map(([questionId, choiceId]) => ({ questionId, choiceId })) },
       })
       setResult(response)
@@ -108,8 +111,8 @@ function EnrolledQuiz({ courseId, quizId, courseName, moduleName }: Props) {
     if (submitted?.attemptId) void previous.refetch()
   }
 
-  const loading = quiz.isLoading || history.isLoading || !history.isFetchedAfterMount || (!attemptId && previous.isLoading)
-  const loadError = quiz.error || history.error || (!attemptId && previous.error)
+  const loading = (!!attemptId && savedDraft.isLoading) || quiz.isLoading || history.isLoading || !history.isFetchedAfterMount || (!attemptId && previous.isLoading)
+  const loadError = (attemptId && savedDraft.error) || quiz.error || history.error || (!attemptId && previous.error)
   const questions = (quiz.data?.questions ?? []).filter(q => q.questionId).map(q => ({
     id: q.questionId!, question: q.questionText ?? '', correctOptionId: '',
     options: (q.choices ?? []).filter(c => c.choiceId).map(c => ({ id: c.choiceId!, text: c.choiceText ?? '' })),
@@ -130,6 +133,8 @@ function EnrolledQuiz({ courseId, quizId, courseName, moduleName }: Props) {
     {attemptId && storageKey ? (
       quiz.data?.timeLimitSec && deadline === null ? <p role='alert'>{ui('theAttemptTimingIsUnavailableRefreshTheQuizBeforeContinuing')}</p> :
       <QuizAttemptSession key={storageKey} storageKey={storageKey} deadline={deadline}
+        initialAnswers={Object.fromEntries((savedDraft.data?.answers ?? []).map(a => [a.questionId, a.choiceId]))}
+        onSave={answers => learningService.saveAttemptDraft(attemptId, answers)}
         questions={questions} quizTitle={quiz.data?.quizTitle} courseName={courseName}
         moduleName={moduleName} onComplete={submitAnswers} isSubmitting={submit.isPending} />
     ) : <section className='rounded-2xl border border-blue-100 bg-white p-6'>

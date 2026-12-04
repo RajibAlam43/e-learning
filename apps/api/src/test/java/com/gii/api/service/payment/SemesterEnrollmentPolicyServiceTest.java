@@ -20,7 +20,8 @@ class SemesterEnrollmentPolicyServiceTest {
       new CourseEnrollmentPolicyService(
           mock(EnrollmentRepository.class),
           mock(OrderItemRepository.class),
-          mock(com.gii.common.service.payment.CoursePrerequisiteEligibilityService.class));
+          mock(com.gii.common.service.payment.CoursePrerequisiteEligibilityService.class),
+          mock(com.gii.common.service.payment.CourseTimetableService.class));
 
   @Test
   void semesterRegistrationCannotBeBypassedByMissingOfferingDates() {

@@ -28,11 +28,15 @@ public class PendingOrderEligibilityService {
   private final CourseRepository courseRepository;
   private final OfferingEnrollmentPolicyService offeringEnrollmentPolicyService;
   private final CheckoutCourseSelectionService courseSelectionService;
+  private final com.gii.common.service.payment.EnrollmentMutationLockService mutationLock;
   private final com.gii.common.service.payment.SemesterEnrollmentPolicyService semesterPolicy;
   private final com.gii.common.repository.academic.SemesterEnrollmentRepository semesterEnrollments;
+  private final com.gii.common.service.payment.SemesterSelectionEnrollmentService
+      semesterSelections;
 
   @Transactional
   public void validate(Order order) {
+    mutationLock.lock(order.getUser().getId());
     List<Course> courses = new ArrayList<>();
     for (OrderItem item : orderItemRepository.findByOrderId(order.getId())) {
       if (item.getItemType() == OrderItemType.SEMESTER) {
@@ -47,6 +51,16 @@ public class PendingOrderEligibilityService {
             .isPresent()) {
           throw new ResponseStatusException(
               HttpStatus.CONFLICT, "You are already enrolled in this semester");
+        }
+        try {
+          semesterSelections.validatePurchase(
+              order.getUser().getId(),
+              item.getSemester(),
+              item.getSemesterCreditLimit(),
+              item.getSemesterCourseIds(),
+              order.getId());
+        } catch (com.gii.common.service.payment.EnrollmentPolicyViolationException e) {
+          throw new ResponseStatusException(HttpStatus.CONFLICT, e.getMessage(), e);
         }
         continue;
       }

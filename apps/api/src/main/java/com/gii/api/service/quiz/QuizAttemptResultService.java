@@ -31,10 +31,11 @@ import org.springframework.web.server.ResponseStatusException;
 
 @Service
 @RequiredArgsConstructor
-@Transactional(readOnly = true)
+@Transactional
 public class QuizAttemptResultService {
 
   private final QuizAccessService quizAccessService;
+  private final QuizAttemptLifecycleService lifecycle;
   private final QuizAttemptRepository attemptRepository;
   private final QuizQuestionRepository questionRepository;
   private final QuizChoiceRepository choiceRepository;
@@ -51,6 +52,7 @@ public class QuizAttemptResultService {
 
     Quiz quiz = attempt.getQuiz();
     Enrollment enrollment = quizAccessService.requireActiveAttemptEnrollment(userId, attempt);
+    lifecycle.expire(quiz, enrollment);
     if (attempt.getSubmittedAt() == null || attempt.getScorePct() == null) {
       throw new ResponseStatusException(HttpStatus.CONFLICT, "Attempt not submitted");
     }
@@ -144,6 +146,12 @@ public class QuizAttemptResultService {
             ? null
             : Duration.between(attempt.getStartedAt(), attempt.getSubmittedAt()).toSeconds();
 
+    boolean reveal =
+        !canRetry
+            && attemptRepository
+                .findByQuizIdAndEnrollmentIdOrderByAttemptNoDesc(quiz.getId(), enrollment.getId())
+                .stream()
+                .allMatch(a -> a.getSubmittedAt() != null);
     return QuizAttemptResultResponse.builder()
         .attemptId(attempt.getId())
         .quizId(quiz.getId())
@@ -157,14 +165,23 @@ public class QuizAttemptResultService {
         .startedAt(attempt.getStartedAt())
         .submittedAt(attempt.getSubmittedAt())
         .durationSeconds(duration)
-        .questionResults(questionResults)
+        .questionResults(reveal ? questionResults : List.of())
+        .answersRevealed(reveal)
+        .totalQuestions(questions.size())
+        .correctAnswersCount(
+            (int)
+                questionResults.stream()
+                    .filter(q -> Boolean.TRUE.equals(q.userAnswerCorrect()))
+                    .count())
         .totalAttempts(totalAttempts)
         .canRetry(canRetry)
         .bestScorePct(bestScore)
         .feedbackMessage(
             Boolean.TRUE.equals(attempt.getPassed())
                 ? "Congratulations! You passed the quiz."
-                : "Keep trying. You can improve your score.")
+                : canRetry
+                    ? "Keep trying. You can improve your score."
+                    : "No attempts remain. Review the answers and explanations.")
         .nextAction(
             Boolean.TRUE.equals(attempt.getPassed())
                 ? "COMPLETE_LESSON"

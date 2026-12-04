@@ -63,6 +63,10 @@ public class OrderItem {
   @Column(name = "semester_credit_limit", updatable = false, precision = 4, scale = 1)
   private java.math.BigDecimal semesterCreditLimit;
 
+  @org.hibernate.annotations.JdbcTypeCode(org.hibernate.type.SqlTypes.JSON)
+  @Column(name = "semester_course_ids", columnDefinition = "jsonb")
+  private java.util.List<java.util.UUID> semesterCourseIds;
+
   @Enumerated(EnumType.STRING)
   @Column(name = "item_type", nullable = false, length = 20)
   private OrderItemType itemType;

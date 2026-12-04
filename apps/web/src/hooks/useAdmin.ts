@@ -376,7 +376,28 @@ export function useCreateMediaAsset() {
 
 export function useAdminCategories() { return useQuery({ queryKey: QUERY_KEYS.adminCategories(), queryFn: adminService.getCategories }) }
 export function useCreateCategory() { const qc=useQueryClient(); return useMutation({ mutationFn:(data:CreateCategoryRequest)=>adminService.createCategory(data), onSuccess:()=>qc.invalidateQueries({queryKey:QUERY_KEYS.adminCategories()}) }) }
-export function useUpdateCategory() { const qc=useQueryClient(); return useMutation({ mutationFn:({id,data}:{id:string;data:Partial<CreateCategoryRequest>})=>adminService.updateCategory(id,data), onSuccess:()=>qc.invalidateQueries({queryKey:QUERY_KEYS.adminCategories()}) }) }
+export function useUpdateCategory() {
+  const qc = useQueryClient()
+  return useMutation({
+    mutationFn: ({ id, data }: { id: string; data: Partial<CreateCategoryRequest> }) => adminService.updateCategory(id, data),
+    onSuccess: () => Promise.all([
+      qc.invalidateQueries({ queryKey: QUERY_KEYS.adminCategories() }),
+      qc.invalidateQueries({ queryKey: QUERY_KEYS.categories() }),
+      qc.invalidateQueries({ queryKey: ['courses'] }),
+      qc.invalidateQueries({ queryKey: QUERY_KEYS.adminCourses() }),
+    ]),
+  })
+}
+export function useDeleteCategory() {
+  const qc = useQueryClient()
+  return useMutation({
+    mutationFn: adminService.deleteCategory,
+    onSuccess: () => Promise.all([
+      qc.invalidateQueries({ queryKey: QUERY_KEYS.adminCategories() }),
+      qc.invalidateQueries({ queryKey: QUERY_KEYS.categories() }),
+    ]),
+  })
+}
 export function useFeatureCourse() { const qc=useQueryClient(); return useMutation({ mutationFn:({id,data}:{id:string;data:FeatureCourseRequest})=>adminService.featureCourse(id,data), onSuccess:()=>qc.invalidateQueries({queryKey:QUERY_KEYS.adminCourses()}) }) }
 export function useUnfeatureCourse() { const qc=useQueryClient(); return useMutation({ mutationFn:(id:string)=>adminService.unfeatureCourse(id), onSuccess:()=>qc.invalidateQueries({queryKey:QUERY_KEYS.adminCourses()}) }) }
 export function useDeleteQuiz() { const qc=useQueryClient(); return useMutation({ mutationFn:(id:string)=>adminService.deleteQuiz(id), onSuccess:()=>qc.invalidateQueries({queryKey:QUERY_KEYS.adminCourses()}) }) }

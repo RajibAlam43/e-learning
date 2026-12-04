@@ -205,6 +205,7 @@ class AcademicMigrationCompatibilityIt {
               statement.executeQuery(
                   "SELECT (to_jsonb(t) - "
                       + ADDED_COLUMNS
+                      + " - ARRAY['weekly_timetable','semester_course_ids']"
                       + (table.equals("course_templates")
                           ? " - ARRAY['slug','study_mode','status','managed_workflow']"
                           : "")

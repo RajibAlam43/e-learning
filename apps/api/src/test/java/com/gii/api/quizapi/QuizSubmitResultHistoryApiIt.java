@@ -69,7 +69,8 @@ class QuizSubmitResultHistoryApiIt extends AbstractQuizApiIntegrationTest {
         .andExpect(jsonPath("$.attemptId").value(attempt.getId().toString()))
         .andExpect(jsonPath("$.scorePct").value(50))
         .andExpect(jsonPath("$.passed").value(false))
-        .andExpect(jsonPath("$.questionResults.length()").value(2));
+        .andExpect(jsonPath("$.questionResults.length()").value(0))
+        .andExpect(jsonPath("$.answersRevealed").value(false));
 
     var saved = quizAttemptRepository.findById(attempt.getId()).orElseThrow();
     assertThat(saved.getSubmittedAt()).isNotNull();
@@ -99,7 +100,7 @@ class QuizSubmitResultHistoryApiIt extends AbstractQuizApiIntegrationTest {
   }
 
   @Test
-  void submitAttemptRejectsWhenTimedOutAndWhenDuplicateQuestionProvided() throws Exception {
+  void timeoutGradesSavedAnswersAndDuplicateQuestionsAreRejected() throws Exception {
     var creator = user("Creator", "creator-quiz-submit2@example.com");
     var student = user("Student", "student-quiz-submit2@example.com");
     var course = course("Quiz Course 4", "quiz-course-4", creator, PublishStatus.PUBLISHED);
@@ -125,7 +126,8 @@ class QuizSubmitResultHistoryApiIt extends AbstractQuizApiIntegrationTest {
                 .with(authentication(studentAuth(student.getId())))
                 .contentType(MediaType.APPLICATION_JSON)
                 .content(singleAnswer))
-        .andExpect(status().isRequestTimeout());
+        .andExpect(status().isOk())
+        .andExpect(jsonPath("$.scorePct").value(0));
 
     var quizNoTime = quiz(course, lesson2, "Quiz 5", PublishStatus.PUBLISHED, 60, 3, null);
     var qx = question(quizNoTime, 1, "QX", 5);

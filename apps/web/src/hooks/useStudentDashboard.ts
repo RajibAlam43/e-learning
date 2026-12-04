@@ -1,3 +1,4 @@
+import { learningService } from '@/services/learning.service'
 import { coursePreviewService } from '@/services/course-preview.service'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { studentService } from '@/services/student.service'
@@ -108,14 +109,22 @@ export function useLessonPlayback(lessonId: string | null, courseId?: string | n
     queryKey: preview ? ['course-preview', courseId, 'playback', lessonId] : courseId ? QUERY_KEYS.courseLessonPlayback(courseId, lessonId ?? '') : QUERY_KEYS.lessonPlayback(lessonId ?? ''),
     queryFn: () => preview && courseId ? coursePreviewService.playback(courseId, lessonId!) : courseId ? studentService.getCourseLessonPlayback(courseId, lessonId!) : studentService.getLessonPlayback(lessonId!),
     enabled: !!lessonId && isSessionReady && isAuthenticated,
+    // Returning from native fullscreen must not replace a playing signed stream.
+    refetchOnWindowFocus: false,
   })
 }
 
 export function useCompleteLesson(courseId: string) {
   const qc = useQueryClient()
   return useMutation({
-    mutationFn: (lessonId: string) => studentService.completeCourseLesson(courseId, lessonId),
-    onSuccess: (_, lessonId) => {
+    mutationFn: (selection: string | { lessonId: string; completed: boolean }) => {
+      const lessonId = typeof selection === 'string' ? selection : selection.lessonId
+      return typeof selection === 'string' || selection.completed
+        ? studentService.completeCourseLesson(courseId, lessonId)
+        : learningService.setCourseLessonCompletion(courseId, lessonId, false)
+    },
+    onSuccess: (_, selection) => {
+      const lessonId = typeof selection === 'string' ? selection : selection.lessonId
       qc.invalidateQueries({ queryKey: QUERY_KEYS.courseLessonContent(courseId, lessonId) })
       qc.invalidateQueries({ queryKey: QUERY_KEYS.lessonContent(lessonId) })
       qc.invalidateQueries({ queryKey: QUERY_KEYS.courseProgress(courseId) })

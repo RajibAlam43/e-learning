@@ -25,6 +25,7 @@ import org.springframework.web.server.ResponseStatusException;
 public class QuizAttemptStartService {
 
   private final QuizAccessService quizAccessService;
+  private final QuizAttemptLifecycleService lifecycle;
   private final QuizAttemptRepository attemptRepository;
   private final QuizQuestionRepository questionRepository;
 
@@ -44,6 +45,18 @@ public class QuizAttemptStartService {
   }
 
   private QuizAttemptStartResponse startAttempt(User user, Quiz quiz, Enrollment enrollment) {
+    if (enrollment != null) {
+      lifecycle.expire(quiz, enrollment);
+    }
+    var existing =
+        attemptRepository
+            .findByQuizIdAndEnrollmentIdOrderByAttemptNoDesc(quiz.getId(), enrollment.getId())
+            .stream()
+            .filter(a -> a.getSubmittedAt() == null)
+            .findFirst();
+    if (existing.isPresent()) {
+      return response(quiz, existing.get());
+    }
     long usedAttempts =
         attemptRepository.countByQuizIdAndEnrollmentId(quiz.getId(), enrollment.getId());
     if (usedAttempts >= quiz.getMaxAttempts()) {
@@ -66,6 +79,10 @@ public class QuizAttemptStartService {
       throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Maximum attempts reached");
     }
 
+    return response(quiz, attempt);
+  }
+
+  private QuizAttemptStartResponse response(Quiz quiz, QuizAttempt attempt) {
     List<QuizQuestion> questions = questionRepository.findByQuizIdOrderByPositionAsc(quiz.getId());
     int totalPoints = questions.stream().mapToInt(QuizQuestion::getPoints).sum();
     Instant deadline =
@@ -75,7 +92,7 @@ public class QuizAttemptStartService {
 
     return QuizAttemptStartResponse.builder()
         .attemptId(attempt.getId())
-        .attemptNumber(attemptNo)
+        .attemptNumber(attempt.getAttemptNo())
         .startedAt(attempt.getStartedAt())
         .deadline(deadline)
         .timeRemainingSeconds(quiz.getTimeLimitSec() != null ? (long) quiz.getTimeLimitSec() : null)

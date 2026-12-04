@@ -56,8 +56,8 @@ export function useStartQuizAttempt(courseId?: string | null) {
 export function useSubmitQuizAttempt(courseId?: string | null) {
   const qc = useQueryClient()
   return useMutation({
-    mutationFn: ({ attemptId, data }: { attemptId: string; data: SubmitQuizAttemptRequest; quizId?: string | null }) =>
-      learningService.submitAttempt(attemptId, data),
+    mutationFn: ({ attemptId, data, finish }: { attemptId: string; data: SubmitQuizAttemptRequest; quizId?: string | null; finish?: boolean }) =>
+      finish ? learningService.finishAttempt(attemptId) : learningService.submitAttempt(attemptId, data),
     onSuccess: (result, variables) => {
       qc.setQueryData(QUERY_KEYS.quizAttempt(variables.attemptId), result)
       if (courseId) {

@@ -11,6 +11,10 @@ import org.springframework.data.repository.query.Param;
 
 public interface QuizAttemptRepository extends JpaRepository<QuizAttempt, UUID> {
 
+  @org.springframework.data.jpa.repository.Lock(jakarta.persistence.LockModeType.PESSIMISTIC_WRITE)
+  @Query("SELECT a FROM QuizAttempt a WHERE a.id = :id")
+  Optional<QuizAttempt> findByIdForUpdate(@Param("id") UUID id);
+
   List<QuizAttempt> findByQuizIdAndEnrollmentIdOrderByAttemptNoDesc(UUID quizId, UUID enrollmentId);
 
   Optional<QuizAttempt> findByIdAndUserId(UUID id, UUID userId);

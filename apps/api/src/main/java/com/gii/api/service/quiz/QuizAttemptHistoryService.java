@@ -17,10 +17,11 @@ import org.springframework.transaction.annotation.Transactional;
 
 @Service
 @RequiredArgsConstructor
-@Transactional(readOnly = true)
+@Transactional
 public class QuizAttemptHistoryService {
 
   private final QuizAccessService quizAccessService;
+  private final QuizAttemptLifecycleService lifecycle;
   private final QuizAttemptRepository attemptRepository;
   private final QuizQuestionRepository questionRepository;
 
@@ -40,6 +41,9 @@ public class QuizAttemptHistoryService {
   }
 
   private List<QuizAttemptSummaryResponse> getHistory(Quiz quiz, Enrollment enrollment) {
+    if (enrollment != null) {
+      lifecycle.expire(quiz, enrollment);
+    }
     List<QuizQuestion> questions = questionRepository.findByQuizIdOrderByPositionAsc(quiz.getId());
     int totalPoints = questions.stream().mapToInt(QuizQuestion::getPoints).sum();
 

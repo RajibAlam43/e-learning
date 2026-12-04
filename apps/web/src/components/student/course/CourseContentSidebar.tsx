@@ -2,6 +2,8 @@
 
 import { useTranslations } from 'next-intl'
 
+import type { RefObject } from 'react'
+import { useCourseContentPosition, type CourseContentPosition } from '@/hooks/useCourseContentPosition'
 import ModuleAccordion from './ModuleAccordion'
 import type { components } from '@/types/api'
 
@@ -13,10 +15,12 @@ interface CourseContentSidebarProps {
   activeLessonId: string | null
   isLoading?: boolean
   embedded?: boolean
+  position?: RefObject<CourseContentPosition>
 }
 
-const CourseContentSidebar = ({ course, activeLessonId, isLoading, embedded = false }: CourseContentSidebarProps) => {
+const CourseContentSidebar = ({ course, activeLessonId, isLoading, embedded = false, position }: CourseContentSidebarProps) => {
   const ui = useTranslations('privateUi')
+  const navigation = useCourseContentPosition(activeLessonId, position)
 
   if (isLoading) {
     return (
@@ -64,7 +68,7 @@ const CourseContentSidebar = ({ course, activeLessonId, isLoading, embedded = fa
       </div>
 
       {/* Module list */}
-      <nav className='flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto overscroll-contain touch-pan-y p-4 [scrollbar-gutter:stable]'>
+      <nav {...navigation} className='flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto overscroll-contain touch-pan-y p-4 [scrollbar-gutter:stable]'>
         {sections.map((section: StudentSectionHome) => (
           <ModuleAccordion
             key={section.sectionId}

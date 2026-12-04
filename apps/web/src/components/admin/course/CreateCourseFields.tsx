@@ -265,10 +265,10 @@ export function CreateCourseFields({ register, control, errors, categories, isFr
                 placeholder="e.g. Students & professionals"
               />
             </Field>
-            <Field label="Prerequisites">
+            <Field label="Preparation notes (optional; does not enforce enrollment)">
               <Input
                 {...register('prerequisites')}
-                placeholder="e.g. Basic programming"
+                placeholder="e.g. Comfortable reading Arabic letters"
               />
             </Field>
           </FieldRow>
@@ -276,8 +276,8 @@ export function CreateCourseFields({ register, control, errors, categories, isFr
             <Field label="Target Audience — English">
               <Input {...register('targetAudienceEn')} placeholder="e.g. Students and professionals" />
             </Field>
-            <Field label="Prerequisites — English">
-              <Input {...register('prerequisitesEn')} placeholder="e.g. Basic programming knowledge" />
+            <Field label="Preparation notes — English (optional)">
+              <Input {...register('prerequisitesEn')} placeholder="e.g. Comfortable reading Arabic letters" />
             </Field>
           </FieldRow>
         </FormSection>

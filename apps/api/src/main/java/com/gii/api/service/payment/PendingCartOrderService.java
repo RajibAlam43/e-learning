@@ -55,6 +55,7 @@ public class PendingCartOrderService {
   private static final long ORDER_EXPIRY_SECONDS = Duration.ofMinutes(30).getSeconds();
 
   private final CheckoutCourseSelectionService courseSelectionService;
+  private final com.gii.common.service.payment.EnrollmentMutationLockService mutationLock;
   private final CurrentUserService currentUserService;
   private final CourseRepository courseRepository;
   private final CollectionRepository collectionRepository;
@@ -79,6 +80,7 @@ public class PendingCartOrderService {
   public CheckoutOrderResponse execute(
       CreateCheckoutOrderRequest request, Authentication authentication) {
     User user = currentUserService.getCurrentUser(authentication);
+    mutationLock.lock(user.getId());
     Instant now = Instant.now();
     List<CreateCheckoutOrderItemRequest> requestedItems = request.items();
     validateNoDuplicateLines(requestedItems);

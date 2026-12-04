@@ -21,13 +21,19 @@ public class CourseEnrollmentPolicyService {
   private final OrderItemRepository orderItemRepository;
 
   private final CoursePrerequisiteEligibilityService prerequisites;
+  private final CourseTimetableService timetable;
 
   public void validateCheckout(Course course, UUID userId, Instant now) {
     validateCheckout(course, userId, now, null);
   }
 
   public void validateCheckout(Course course, UUID userId, Instant now, UUID orderId) {
-    validateAdmission(course, userId, now, orderId, false, false, false);
+    validateAdmission(course, userId, now, orderId, false, false, false, java.util.Set.of());
+  }
+
+  public void validateCandidate(
+      Course course, UUID userId, Instant now, java.util.Set<UUID> ignored) {
+    validateAdmission(course, userId, now, null, false, false, false, ignored);
   }
 
   /** Admin exceptions never bypass prerequisite requirements. */
@@ -38,7 +44,20 @@ public class CourseEnrollmentPolicyService {
       boolean overrideDates,
       boolean overrideCapacity,
       boolean allowUnpublished) {
-    validateAdmission(course, userId, now, null, overrideDates, overrideCapacity, allowUnpublished);
+    validateManualAdmission(
+        course, userId, now, overrideDates, overrideCapacity, allowUnpublished, java.util.Set.of());
+  }
+
+  public void validateManualAdmission(
+      Course course,
+      UUID userId,
+      Instant now,
+      boolean overrideDates,
+      boolean overrideCapacity,
+      boolean allowUnpublished,
+      java.util.Set<UUID> ignored) {
+    validateAdmission(
+        course, userId, now, null, overrideDates, overrideCapacity, allowUnpublished, ignored);
   }
 
   private void validateAdmission(
@@ -48,11 +67,13 @@ public class CourseEnrollmentPolicyService {
       UUID orderId,
       boolean overrideDates,
       boolean overrideCapacity,
-      boolean allowUnpublished) {
+      boolean allowUnpublished,
+      java.util.Set<UUID> ignored) {
     prerequisites.validate(userId, course, orderId);
     if (!allowUnpublished && course.getStatus() != PublishStatus.PUBLISHED) {
       throw new EnrollmentPolicyViolationException("Course is not available");
     }
+    timetable.validateStudent(course, userId, now, ignored);
     if (!overrideDates) {
       validateWindow(course, now);
     }
@@ -73,6 +94,7 @@ public class CourseEnrollmentPolicyService {
       Course course, UUID userId, UUID orderId, Instant purchasedAt, Instant now) {
     prerequisites.validate(userId, course, orderId);
     validatePublishedAndWindow(course, purchasedAt);
+    timetable.validateStudent(course, userId, now);
     if (course.getCapacity() == null) {
       return;
     }
@@ -91,6 +113,9 @@ public class CourseEnrollmentPolicyService {
    */
   public boolean isEnrollable(Course course, Instant now) {
     if (course.getStatus() != PublishStatus.PUBLISHED) {
+      return false;
+    }
+    if (!timetable.ready(course, now)) {
       return false;
     }
     if (course.getSemester() != null) {

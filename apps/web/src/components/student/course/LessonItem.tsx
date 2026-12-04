@@ -69,6 +69,7 @@ const LessonItem = ({ item, isActive, courseId, sectionAccessible = true }: Less
     return (
       <Link
         href={href}
+        aria-current='step'
         className='flex items-center gap-4 px-6 py-4 bg-[#1d4ed8] transition-colors'
       >
         <div className='flex items-center justify-center w-5 h-5'>

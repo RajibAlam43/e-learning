@@ -20,11 +20,11 @@ interface ModuleAccordionProps {
 const ModuleAccordion = ({ section, activeLessonId, courseId, defaultExpanded = false }: ModuleAccordionProps) => {
   const ui = useTranslations('privateUi')
 
-  const [expanded, setExpanded] = useState(defaultExpanded)
+  const [expanded, setExpanded] = useState<boolean | undefined>()
 
   const items = getStudentSectionItems(section)
   const hasActiveItem = items.some((item) => item.itemId === activeLessonId)
-  const isExpanded = expanded || hasActiveItem
+  const isExpanded = expanded ?? (defaultExpanded || hasActiveItem)
 
   const completedCount = items.filter((item) => {
     if (item.itemType === 'LESSON') return item.lesson.completed
@@ -36,7 +36,7 @@ const ModuleAccordion = ({ section, activeLessonId, courseId, defaultExpanded = 
     <div className='shrink-0 rounded-xl border border-blue-100 overflow-hidden bg-white'>
       {/* Header */}
       <button
-        onClick={() => setExpanded((prev) => !prev)}
+        onClick={() => setExpanded(!isExpanded)}
         aria-expanded={isExpanded}
         className={`flex w-full items-center justify-between gap-4 p-4 text-left transition-colors ${
           hasActiveItem ? 'bg-blue-50' : 'hover:bg-gray-50'

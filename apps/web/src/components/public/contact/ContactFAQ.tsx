@@ -2,27 +2,19 @@
 
 import { useState } from 'react'
 import { Plus, Minus } from 'lucide-react'
-import { useTranslations } from 'next-intl'
-
-interface FAQItem {
-  qKey: string
-  aKey: string
-}
-
-const FAQ_ITEMS: FAQItem[] = [
-  { qKey: 'faqs.q1', aKey: 'faqs.a1' },
-  { qKey: 'faqs.q2', aKey: 'faqs.a2' },
-  { qKey: 'faqs.q3', aKey: 'faqs.a3' },
-  { qKey: 'faqs.q4', aKey: 'faqs.a4' },
-]
+import { FAQ_DEFAULTS, FAQ_SETTING_KEY, faqDrafts } from '@/config/faq-settings'
+import { usePublicSettings } from '@/hooks/useSettings'
+import { useLocale, useTranslations } from 'next-intl'
 
 export function ContactFAQ() {
   const t = useTranslations('contact')
-  const [openIndex, setOpenIndex] = useState<number | null>(1)
-
-  const toggle = (index: number) => {
-    setOpenIndex((prev) => (prev === index ? null : index))
-  }
+  const locale = useLocale()
+  const query = usePublicSettings()
+  const [openId, setOpenId] = useState<string | null>('faq-2')
+  const saved = query.data?.find(setting => setting.key === FAQ_SETTING_KEY)?.value
+  const value = saved && typeof saved === 'object' && !Array.isArray(saved) ? saved : FAQ_DEFAULTS
+  const items = faqDrafts(value.items).filter(item => item.visible && item.question.trim() && item.answer.trim())
+  if (query.isLoading || !query.isFetchedAfterMount || query.isError || items.length === 0) return null
 
   return (
     <section className="w-full bg-[#f5f5f5] py-20 max-md:py-[52px]">
@@ -32,10 +24,10 @@ export function ContactFAQ() {
         </h2>
 
         <div className="w-full max-w-[628px] overflow-hidden rounded-lg bg-white shadow-[0px_1px_3px_0px_rgba(0,0,0,0.05)] transition-shadow duration-300 hover:shadow-[0px_4px_12px_0px_rgba(0,0,0,0.08)]">
-          {FAQ_ITEMS.map((item, index) => {
-            const isOpen = openIndex === index
+          {items.map((item, index) => {
+            const isOpen = openId === item.id
             return (
-              <div key={index}>
+              <div key={item.id}>
                 {/* Divider above (skip first) */}
                 {index > 0 && (
                   <div className="h-px border-t border-solid border-[#f1f2f9]" />
@@ -44,7 +36,9 @@ export function ContactFAQ() {
                 {/* Question row */}
                 <button
                   type="button"
-                  onClick={() => toggle(index)}
+                  aria-expanded={isOpen}
+                  aria-controls={`faq-answer-${item.id}`}
+                  onClick={() => setOpenId(isOpen ? null : item.id)}
                   className="flex w-full items-center gap-5 py-4 px-5 text-left cursor-pointer border-none bg-transparent transition-colors duration-200 hover:bg-[#f9fafb]"
                 >
                   {/* Number */}
@@ -54,7 +48,7 @@ export function ContactFAQ() {
                   {/* Question text + icon */}
                   <div className="flex flex-1 items-center justify-between gap-5">
                     <span className="font-sans text-base font-semibold leading-6 text-[#1c3873]">
-                      {t(item.qKey)}
+                      {locale === 'en' ? item.questionEn || item.question : item.question}
                     </span>
                     <span className="flex items-center justify-center shrink-0">
                       {isOpen
@@ -70,6 +64,8 @@ export function ContactFAQ() {
 
                 {/* Answer (animated with CSS grid) */}
                 <div
+                  id={`faq-answer-${item.id}`}
+                  aria-hidden={!isOpen}
                   className="grid transition-all duration-300 ease-in-out"
                   style={{ gridTemplateRows: isOpen ? '1fr' : '0fr' }}
                 >
@@ -83,8 +79,8 @@ export function ContactFAQ() {
                       }}
                     >
                       <div className="pl-[30px]">
-                        <p className="m-0 max-w-[530px] font-sans text-base leading-7 text-[#5e5f5c]">
-                          {t(item.aKey)}
+                        <p className="m-0 whitespace-pre-line break-words max-w-[530px] font-sans text-base leading-7 text-[#5e5f5c]">
+                          {locale === 'en' ? item.answerEn || item.answer : item.answer}
                         </p>
                       </div>
                     </div>

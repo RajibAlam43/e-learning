@@ -53,6 +53,7 @@ export const adminService = {
   getCategories: async () => (await apiClient.get<AdminCategory[]>('/admin/categories')).data,
   createCategory: async (data: CreateCategoryRequest) => (await apiClient.post<AdminCategory>('/admin/categories', data)).data,
   updateCategory: async (id: string, data: Partial<CreateCategoryRequest>) => (await apiClient.patch<AdminCategory>(`/admin/categories/${id}`, data)).data,
+  deleteCategory: async (id: string) => { await apiClient.delete(`/admin/categories/${id}`) },
   featureCourse: async (id: string, data: FeatureCourseRequest) => (await apiClient.post(`/admin/courses/${id}/feature`, data)).data,
   unfeatureCourse: async (id: string) => { await apiClient.post(`/admin/courses/${id}/unfeature`) },
   deleteQuiz: async (id: string) => { await apiClient.delete(`/admin/quizzes/${id}`) },

@@ -5,9 +5,22 @@ import { useState } from 'react'
 import { toast } from 'sonner'
 import { useAdminSettings, useUpsertSetting } from '@/hooks/useAdmin'
 import { ArticleEditor } from './ArticleEditor'
-import { articleHasText, emptyArticle } from './article-document'
+import { articleHasText, emptyArticle, type ArticleDocument } from './article-document'
 import { ThumbnailUploader } from '@/components/admin/shared/ThumbnailUploader'
 import type { AboutContent } from './AboutPage'
+import bn from '../../../messages/bn.json'
+import en from '../../../messages/en.json'
+
+function defaultArticle(text: string): ArticleDocument {
+  return {
+    type: 'doc',
+    content: text.split(/\n\s*\n/).map(paragraph => ({
+      type: 'paragraph',
+      content: [{ type: 'text', text: paragraph }],
+    })),
+  }
+}
+
 export function AboutEditor() {
   const query = useAdminSettings()
   if (query.isLoading) return <p role="status">Loading About Us content…</p>
@@ -29,7 +42,15 @@ export function AboutEditor() {
   )
 }
 function AboutEditorForm({ initial }: { initial: AboutContent }) {
-  const [form, setForm] = useState(initial),
+  const [form, setForm] = useState<AboutContent>(() => ({
+      ...initial,
+      title: initial.title || bn.aboutPage.title,
+      body: initial.body ?? defaultArticle(bn.about.description),
+      // Keep English optional once a custom Bangla article exists. Until then,
+      // both language tabs start with the defaults shown on the public page.
+      titleEn: initial.titleEn || (initial.bodyEn ? initial.title : !initial.body ? en.aboutPage.title : undefined),
+      bodyEn: initial.bodyEn ?? (!initial.body ? defaultArticle(en.about.description) : undefined),
+    })),
     [english, setEnglish] = useState(false),
     [uploading, setUploading] = useState(false),
     [error, setError] = useState(''),

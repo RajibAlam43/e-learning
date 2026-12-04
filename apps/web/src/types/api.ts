@@ -5003,6 +5003,9 @@ export interface components {
             feedbackMessage?: string;
         };
         QuizAttemptResultResponse: {
+            answersRevealed?: boolean;
+            totalQuestions?: number;
+            correctAnswersCount?: number;
             /** Format: uuid */
             attemptId?: string;
             /** Format: uuid */
@@ -5837,6 +5840,7 @@ export interface components {
             position: number;
         };
         CreateBlueprintRequest: {
+            prerequisiteCourseIds?: string[];
             title: string;
             titleEn?: string;
             slug: string;

@@ -2,6 +2,7 @@
 
 import { staffErrorMessage } from '@/lib/staff-errors'
 
+import { FaqListEditor } from '@/components/admin/shared/FaqListEditor'
 import { PartnerListEditor } from '@/components/admin/shared/PartnerListEditor'
 import { useMemo, useState } from 'react'
 import {
@@ -170,6 +171,7 @@ export default function SettingsPage() {
                     <SettingsField
                       key={field.name}
                       field={field}
+                      disabled={saveMutation.isPending}
                       value={forms[item.id][field.name] ?? ''}
                       error={item.id === activeGroup ? errors[field.name] : undefined}
                       onChange={(value) => updateField(field.name, value)}
@@ -208,10 +210,12 @@ function SettingsField({
   value,
   error,
   onChange,
+  disabled,
 }: {
   field: FieldDefinition
   value: SettingsValue
   error?: string
+  disabled?: boolean
   onChange: (value: SettingsValue) => void
 }) {
   const isWide = field.type === 'textarea' || field.type === 'partners'
@@ -226,6 +230,7 @@ function SettingsField({
           ? MapPin
           : null
 
+  if (field.type === 'faq') return <div className="grid min-w-0 gap-3 md:col-span-2"><h3 className="font-heading text-lg font-semibold text-[#1c3873]">{field.label}</h3><FaqListEditor value={value} onChange={onChange} disabled={disabled} />{error && <p role="alert" className="text-sm text-red-700">{error}</p>}</div>
   if (field.type === 'toggle') return <label className="flex items-center gap-3 rounded-lg border border-slate-200 px-4 py-3 text-sm font-medium text-[#344054]"><input id={inputId} type="checkbox" role="switch" checked={value === true} onChange={e => onChange(e.target.checked)} className="h-4 w-4 accent-[#1c3873]" />{field.label}</label>
   if (field.type === 'partners') return <div className="grid gap-3 md:col-span-2"><h3 className="font-heading text-lg font-semibold text-[#1c3873]">{field.label}</h3><PartnerListEditor value={value} onChange={onChange} />{error && <p role="alert" className="text-sm text-red-600">{error}</p>}</div>
 

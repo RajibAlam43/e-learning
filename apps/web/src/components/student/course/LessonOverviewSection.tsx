@@ -27,8 +27,8 @@ export default function LessonOverviewSection({ course, lesson, playback, isLoad
   const completed = lesson?.userProgress?.completed ?? false
   const section = course.sections?.find(item => item.sectionId === lesson?.sectionId)
   const moduleName = section ? `Module ${section.position}` : undefined
-  const completionLabel = completed ? ui('lessonMarkedAsComplete') : isMarkingComplete ? ui('completing') : ui('markLessonAsComplete')
-  const completion = <button type='button' onClick={onMarkComplete} disabled={!!preview || isLoading || isMarkingComplete || completed || !lesson} aria-label={completionLabel} title={completionLabel} aria-pressed={completed} className={`ml-1 inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 disabled:cursor-default ${completed ? 'bg-blue-50 text-blue-700' : 'text-slate-600 hover:bg-blue-50 hover:text-[#1c3873] disabled:opacity-40'}`}>
+  const completionLabel = completed ? ui('markLessonAsIncomplete') : isMarkingComplete ? ui('completing') : ui('markLessonAsComplete')
+  const completion = <button type='button' onClick={onMarkComplete} disabled={!!preview || isLoading || isMarkingComplete || !lesson} aria-label={completionLabel} title={completionLabel} aria-pressed={completed} className={`ml-1 inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 disabled:cursor-default ${completed ? 'bg-blue-50 text-blue-700' : 'text-slate-600 hover:bg-blue-50 hover:text-[#1c3873] disabled:opacity-40'}`}>
     {isMarkingComplete ? <Loader2 className='h-5 w-5 animate-spin' aria-hidden /> : completed ? <CircleCheck className='h-6 w-6' aria-hidden /> : <Check className='h-6 w-6' aria-hidden />}
   </button>
   const heading = <h1 className='font-heading text-2xl font-medium leading-8 text-[#1c3873]'>{lesson?.title ?? ui('loadingLesson')}</h1>

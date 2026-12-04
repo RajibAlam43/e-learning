@@ -13,13 +13,17 @@ import org.springframework.transaction.annotation.Transactional;
 public class PublicAppSettingsService {
 
   private final AppSettingRepository appSettingRepository;
+  private final com.gii.api.service.content.FaqContentService faqContent;
 
   public List<PublicAppSettingResponse> execute() {
     return appSettingRepository.findByIsPublicTrueOrderBySettingKeyAsc().stream()
         .map(setting ->
             PublicAppSettingResponse.builder()
                 .key(setting.getSettingKey())
-                .value(setting.getValueJson())
+                .value(
+                    "site.faq".equals(setting.getSettingKey())
+                        ? faqContent.publicValue(setting.getValueJson())
+                        : setting.getValueJson())
                 .updatedAt(setting.getUpdatedAt())
                 .build())
         .toList();

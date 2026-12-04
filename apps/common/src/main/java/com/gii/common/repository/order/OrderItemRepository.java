@@ -54,6 +54,7 @@ public interface OrderItemRepository extends JpaRepository<OrderItem, UUID> {
           WHERE o.status='PENDING' AND o.created_at>:createdAfter AND o.user_id<>:userId
           AND (
             (oi.item_type='COURSE' AND oi.course_offering_id=:courseId)
+            OR (oi.item_type='SEMESTER' AND oi.semester_course_ids @> jsonb_build_array(CAST(:courseId AS text)))
             OR (oi.item_type='COLLECTION' AND oi.program_snapshot->>'requiredCredits' IS NULL
               AND EXISTS(SELECT 1 FROM order_item_courses s
                 WHERE s.order_item_id=oi.id AND s.course_offering_id=:courseId))

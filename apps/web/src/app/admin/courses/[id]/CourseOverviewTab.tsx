@@ -3,6 +3,7 @@
 import { useState } from 'react'
 import Link from 'next/link'
 import { CoursePrerequisiteEditor } from '@/components/admin/course/CoursePrerequisiteEditor'
+import { CourseTimetableEditor } from '@/components/admin/course/CourseTimetableEditor'
 import dynamic from 'next/dynamic'
 import { Pencil } from 'lucide-react'
 import { Button } from '@/components/ui/button'
@@ -92,6 +93,8 @@ export function CourseOverviewTab({ course, teacherMode = false }: CourseOvervie
           <InfoField label="Access duration" value={course.accessDurationDays ? `${course.accessDurationDays} days` : 'Unlimited'} />
         </div>
       </section>}
+
+      {!course.blueprint && course.studyMode === 'COHORT_BASED' && course.courseId && <CourseTimetableEditor courseId={course.courseId} />}
 
       {course.shortDescription && (
         <DetailBlock title="Short Description" text={course.shortDescription} />

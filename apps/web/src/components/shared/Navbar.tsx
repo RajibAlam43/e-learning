@@ -197,7 +197,6 @@ export function Navbar() {
   return (
     <>
       <header
-        data-public-header
         className={`sticky top-0 z-50 w-full bg-white transition-shadow duration-200 ${
           scrolled ? 'shadow-[0px_1px_3px_0px_rgba(0,0,0,0.08)]' : ''
         }`}

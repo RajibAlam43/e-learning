@@ -130,6 +130,12 @@ public class AdminApiController implements AdminApi {
   }
 
   @Override
+  public ResponseEntity<Void> deleteCategory(UUID categoryId) {
+    categoryManagementService.delete(categoryId);
+    return ResponseEntity.noContent().build();
+  }
+
+  @Override
   public ResponseEntity<List<AdminCourseReviewResponse>> listCourseReviews(ReviewStatus status) {
     return ResponseEntity.ok(courseReviewManagementService.list(status));
   }
