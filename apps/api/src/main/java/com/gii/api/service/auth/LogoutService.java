@@ -26,13 +26,12 @@ public class LogoutService {
 
       refreshTokenRepository
           .findByTokenHash(tokenHash)
-          .ifPresent(
-              token -> {
-                List<RefreshToken> sessionTokens =
-                    refreshTokenRepository.findBySessionIdAndRevokedAtIsNull(token.getSessionId());
-                sessionTokens.forEach(sessionToken -> sessionToken.setRevokedAt(now));
-                refreshTokenRepository.saveAll(sessionTokens);
-              });
+          .ifPresent(token -> {
+            List<RefreshToken> sessionTokens =
+                refreshTokenRepository.findBySessionIdAndRevokedAtIsNull(token.getSessionId());
+            sessionTokens.forEach(sessionToken -> sessionToken.setRevokedAt(now));
+            refreshTokenRepository.saveAll(sessionTokens);
+          });
     }
 
     refreshTokenCookieService.clearRefreshTokenCookie(response);

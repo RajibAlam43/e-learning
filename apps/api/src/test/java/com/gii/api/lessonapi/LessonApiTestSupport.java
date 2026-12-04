@@ -21,8 +21,8 @@ import com.gii.common.enums.PublishStatus;
 import com.gii.common.enums.ReleaseType;
 import com.gii.common.enums.UserStatus;
 import com.gii.common.repository.course.CourseRepository;
-import com.gii.common.repository.course.CourseTemplateRepository;
 import com.gii.common.repository.course.CourseSectionRepository;
+import com.gii.common.repository.course.CourseTemplateRepository;
 import com.gii.common.repository.course.LessonRepository;
 import com.gii.common.repository.course.LessonResourceRepository;
 import com.gii.common.repository.course.MediaAssetRepository;
@@ -106,7 +106,7 @@ abstract class LessonApiTestSupport {
   protected CourseSection section(Course course, int position, PublishStatus status) {
     return courseSectionRepository.save(
         CourseSection.builder()
-            .template(course.getTemplate())
+            .course(course)
             .title("Section " + position)
             .slug("section-" + position + "-" + UUID.randomUUID().toString().substring(0, 6))
             .position(position)
@@ -185,8 +185,8 @@ abstract class LessonApiTestSupport {
       User user, Lesson lesson, boolean completed, int lastPositionSec) {
     Enrollment enrollment =
         enrollmentRepository
-            .findByUserIdAndTemplateIdAndStatus(
-                user.getId(), lesson.getSection().getTemplate().getId(), EnrollmentStatus.ACTIVE)
+            .findByUserIdAndContentCourseIdAndStatus(
+                user.getId(), lesson.getSection().getCourse().getId(), EnrollmentStatus.ACTIVE)
             .getFirst();
     return lessonProgressRepository.save(
         LessonProgress.builder()

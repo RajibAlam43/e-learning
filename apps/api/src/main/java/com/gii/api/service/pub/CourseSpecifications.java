@@ -28,10 +28,9 @@ public class CourseSpecifications {
       var courseCategory = subquery.from(CourseCategory.class);
 
       subquery
-          .select(courseCategory.get("template").get("id"))
+          .select(courseCategory.get("course").get("id"))
           .where(
-              cb.equal(
-                  courseCategory.get("template").get("id"), root.get("template").get("id")),
+              cb.equal(courseCategory.get("course").get("id"), root.get("id")),
               courseCategory.get("category").get("slug").in(uniqueSlugs));
 
       return cb.exists(subquery);
@@ -39,12 +38,10 @@ public class CourseSpecifications {
   }
 
   public static Specification<@NotNull Course> hasLevel(CourseLevel level) {
-    return (root, query, cb) ->
-        level == null ? null : cb.equal(root.get("template").get("level"), level);
+    return (root, query, cb) -> level == null ? null : cb.equal(root.get("level"), level);
   }
 
   public static Specification<@NotNull Course> hasLanguage(CourseLanguage language) {
-    return (root, query, cb) ->
-        language == null ? null : cb.equal(root.get("template").get("language"), language);
+    return (root, query, cb) -> language == null ? null : cb.equal(root.get("language"), language);
   }
 }

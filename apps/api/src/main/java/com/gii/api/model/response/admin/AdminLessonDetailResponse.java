@@ -25,5 +25,6 @@ public record AdminLessonDetailResponse(
     Instant createdAt,
     Instant updatedAt,
     AdminMediaAssetResponse mediaAsset,
+    LessonVideoUploadStatusResponse videoUpload,
     AdminLessonResourceResponse primaryResource,
     List<AdminLessonResourceResponse> resources) {}

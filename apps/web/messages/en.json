@@ -1,5 +1,6 @@
 {
   "common": {
+    "whatsapp": "WhatsApp support",
     "loading": "Loading...",
     "error": "Something went wrong",
     "retry": "Try again",
@@ -43,7 +44,9 @@
     "contact": "Contact",
     "getStarted": "Get Started",
     "searchCourses": "Search courses",
-    "menu": "Menu"
+    "menu": "Menu",
+    "more": "More",
+    "closeSearch": "Close search"
   },
   "auth": {
     "login": {
@@ -62,7 +65,7 @@
       "loginWithPhone": "Login with Phone",
       "continueWithGoogle": "Continue with Google",
       "loginFailed": "Login failed. Please try again.",
-      "googleNotConfigured": "Google sign-in is currently unavailable. Please use email or phone.",
+      "googleNotConfigured": "Google sign-in is not yet available. Please use email or phone.",
       "googleFailed": "Unable to start Google sign-in. Please try again.",
       "showPassword": "Show password",
       "hidePassword": "Hide password"
@@ -96,7 +99,7 @@
       "hasAccount": "Already have an account?",
       "loginLink": "Log In",
       "termsAgree": "I agree to Global Islamic Institute's <terms>Terms of Service</terms> and <privacy>Privacy Policy</privacy>.",
-      "googleNotConfigured": "Google sign-in is currently unavailable. Please use email or phone.",
+      "googleNotConfigured": "Google sign-in is not yet available. Please use email or phone.",
       "googleFailed": "Unable to start Google sign-in. Please try again.",
       "signingIn": "Signing in...",
       "policyRequest": "Contact us for copies of the policies."
@@ -162,13 +165,78 @@
     "courses": "Courses",
     "students": "Students",
     "scholars": "Scholars",
-    "diplomas": "Diplomas"
+    "diplomas": "Programs"
   },
   "about": {
     "eyebrow": "Our mission",
     "title": "Alongside Islamic education, Muslim exemplary conduct is our foundation.",
     "description": "Global Islamic Institute is a comprehensive e-learning platform offering Quranic studies, Islamic education for all ages, and character development. Our mission is to provide general and advanced Islamic education to help individuals succeed, God willing.\n\nWe emphasize interactive learning and community engagement to create a supportive environment. Our courses are accessible and enriching, promoting lifelong learning and spiritual growth.",
     "cta": "Learn more"
+  },
+  "cartPage": {
+    "emptyTitle": "Your cart is empty",
+    "emptyDescription": "Browse courses and programs to add them to your cart.",
+    "browseCourses": "Browse courses",
+    "browsePrograms": "Browse programs",
+    "priceAtCheckout": "Price shown at checkout",
+    "priceAtCheckoutNote": "Some items don't show a price until checkout.",
+    "remove": "Remove"
+  },
+  "programDetail": {
+    "notFound": "Program not found",
+    "tba": "TBA",
+    "allPrograms": "All programs",
+    "eyebrow": "Program",
+    "secureYourSeat": "Secure Your Seat",
+    "creditsToGraduate": "{count} credits to graduate",
+    "expectedDuration": "{count, plural, one {Expected # month} other {Expected # months}}",
+    "courseCount": "{count, plural, one {# course} other {# courses}}",
+    "electiveCredits": "Up to {count} elective credits",
+    "programFee": "Program Fee",
+    "semesterFee": "Semester Fee",
+    "viewCart": "View cart",
+    "addToCart": "Add to cart",
+    "enroll": "Enroll",
+    "paymentMode": {
+      "full": "Full",
+      "semester": "Semester"
+    },
+    "about": "About this program",
+    "taughtBy": "Taught by {names}",
+    "curriculum": "Curriculum Structure",
+    "elective": "Elective",
+    "mandatory": "Mandatory",
+    "comingSoon": "Coming soon",
+    "credits": "{count, plural, one {# credit} other {# credits}}",
+    "prerequisite": "Prerequisite",
+    "noPrerequisite": "No prerequisite — open enrollment",
+    "courseDetails": "Course details",
+    "noCurriculumYet": "Curriculum for this course has not been published yet.",
+    "highlights": {
+      "degreeType": "Degree Type",
+      "totalCredits": "Total Credits",
+      "degreeTitle": "Degree Title",
+      "duration": "{count, plural, one {# month} other {# months}}",
+      "durationLabel": "Duration",
+      "paymentLabel": "Payment",
+      "paymentFull": "Full only",
+      "paymentTermWise": "Full / Semester-wise"
+    },
+    "highlightsTitle": "Program Highlights",
+    "outcomesTitle": "Program Outcomes",
+    "requirementsTitle": "Requirements",
+    "format": {
+      "title": "Program Format",
+      "item1": "Weekly live classes",
+      "item2": "Recorded lessons for revision",
+      "item3": "Mentor support",
+      "item4": "Certificate after completion",
+      "item5": "Topic based assessments & quiz"
+    },
+    "instructorsTitle": "Our Expert Instructor",
+    "yearsExperience": "{count}+ Years Experience",
+    "addedToCart": "Added to cart",
+    "removeFromCart": "Remove from cart"
   },
   "programs": {
     "title": "Programs",
@@ -289,7 +357,9 @@
     "startCourse": "Start a course",
     "nextSlide": "Next slide"
   },
-  "studentMilestone": { "count": "{count}k+" },
+  "studentMilestone": {
+    "count": "{count}k+"
+  },
   "testimonials": {
     "ctaWithCount": "Join {count} learners",
     "student": "Student",
@@ -339,24 +409,18 @@
     ]
   },
   "blog": {
-    "title": "Alumni Stories",
-    "posts": [
-      {
-        "title": "From Confusion to Clarity in Quran Understanding",
-        "excerpt": "I used to read without truly understanding. This platform helped me connect deeply with the meaning of the Quran. Now, every verse feels personal.",
-        "author": "- Md. Abdullah Imran"
-      },
-      {
-        "title": "Balancing Life While Pursuing Islamic Knowledge",
-        "excerpt": "With a full-time job, I thought learning would be impossible. The structured lessons made it easy to stay consistent and grow at my own pace.",
-        "author": "- Md. Golam Kibria"
-      },
-      {
-        "title": "A Journey Toward Purposeful Learning",
-        "excerpt": "This wasn't just another course. It changed how I see my purpose and strengthened my connection with my faith in ways I didn't expect.",
-        "author": "- Dominic Obaidullah"
-      }
-    ]
+    "title": "Blog",
+    "intro": "Articles from our teachers and contributors.",
+    "loading": "Loading articles…",
+    "error": "Articles could not be loaded.",
+    "retry": "Try again",
+    "empty": "Articles will appear here after publication.",
+    "viewAll": "View all",
+    "readArticle": "Read article",
+    "allArticles": "All articles",
+    "pages": "Article pages",
+    "previous": "Previous",
+    "next": "Next"
   },
   "partners": {
     "title": "Our Partners"
@@ -426,17 +490,21 @@
       "priceHigh": "Price: High to Low"
     },
     "badge": {
-      "popular": "POPULAR",
-      "shortCourse": "Short Course"
+      "selfPaced": "Self-paced",
+      "cohortBased": "Cohort-based"
     },
     "card": {
       "seeDetails": "See details",
       "students": "{count} students",
       "lessons": "{count} lessons",
+      "quizzes": "{count, plural, one {# quiz} other {# quizzes}}",
+      "ratingLabel": "Rated {rating} out of 5 from {count, plural, one {# review} other {# reviews}}",
       "hours": "{count} hours",
       "level": "Level",
       "videos": "{count} videos",
-      "liveClass": "{count} live class",
+      "liveClass": "{count, plural, one {# live class} other {# live classes}}",
+      "credits": "{count, plural, one {# credit} other {# credits}}",
+      "partOf": "Part of",
       "free": "Free",
       "enroll": "Enroll Now",
       "continue": "Continue Learning",
@@ -462,6 +530,7 @@
       "backToCourses": "Courses",
       "secureYourSeat": "Secure Your Seat",
       "enrollShort": "Enroll",
+      "closed": "Closed",
       "includes": {
         "dashboard": "12 Months Dashboard Access",
         "liveFeedback": "Live Feedback Sessions",
@@ -475,20 +544,36 @@
       "requirementsTitle": {
         "title": "Course Requirements"
       },
+      "prerequisitesTitle": {
+        "title": "Prerequisites"
+      },
+      "studyMode": {
+        "selfPaced": "Self-paced",
+        "cohortBased": "Cohort-based"
+      },
+      "scheduleInfo": {
+        "semesterLabel": "Semester",
+        "datesLabel": "Course Dates",
+        "scheduleLabel": "Class Schedule"
+      },
       "outcomesTitle": {
         "title": "Course Outcomes"
       },
       "contentsTitle": {
         "title": "Course Contents",
+        "lessonsTotal": "{count, plural, one {# lesson} other {# lessons}}",
+        "videosTotal": "{count, plural, one {# video} other {# videos}}",
         "hoursLectures": "{hours} hours of video lectures",
         "learnAtYourPace": "Learn at your own pace",
-        "quizSets": "{quizzes} sets of Quiz",
+        "quizSets": "{quizzes, plural, one {# quiz} other {# quizzes}}",
         "practiceWhatYouLearn": "Practice what you learn",
-        "liveSession": "{liveSessions} Live Session",
+        "liveSession": "{liveSessions, plural, one {# live class} other {# live classes}}",
         "interactiveSession": "Interactive session for maximum learning"
       },
       "curriculumTitle": {
         "title": "Curriculum Structure",
+        "availableLessons": "{count, plural, one {# lesson available} other {# lessons available}}",
+        "availableLiveClasses": "{count, plural, one {# live class} other {# live classes}}",
         "lessons": "lessons",
         "preview": "Preview",
         "freePreview": "Free preview",
@@ -524,7 +609,14 @@
       "filters": {
         "type": "Type",
         "studyMode": "Study Mode"
-      }
+      },
+      "types": {
+        "PACK": "Pack",
+        "TRACK": "Certificate",
+        "DIPLOMA": "Diploma",
+        "DEGREE": "Degree"
+      },
+      "courseCount": "{count, plural, one {# course} other {# courses}}"
     },
     "errors": {
       "loadFailed": "Failed to load courses. Please try again.",
@@ -668,7 +760,8 @@
     "settings": "Settings",
     "logout": "Logout",
     "loggingOut": "Logging out...",
-    "navigation": "Navigation menu"
+    "navigation": "Navigation menu",
+    "blog": "Blog"
   },
   "publicDetail": {
     "course": "Course",
@@ -685,7 +778,7 @@
   "featuresUnavailable": {
     "assignmentsTitle": "Assignments",
     "messagesTitle": "Messages",
-    "unavailable": "This feature is currently unavailable",
+    "unavailable": "This feature is not yet available",
     "assignmentsDescription": "Assignment submission is not available yet. Please follow the instructions provided in your course lessons.",
     "messagesDescription": "Direct messaging is not available yet. You can contact support through the contact page.",
     "contactSupport": "Contact support"
@@ -696,6 +789,7 @@
     "complete2": "% complete",
     "complete3": "% complete ·",
     "yearsExperience": "+ years experience",
+    "studentsCount": " students mentored",
     "about": "About",
     "accuracy": "Accuracy",
     "americaNewYorkGmt5": "America/New_York (GMT-5)",
@@ -1019,7 +1113,19 @@
     "performanceGood": "Good Performance",
     "performancePractice": "Keep Practicing",
     "performanceImprove": "Needs Improvement",
-    "courseAnnouncements": "Updates for students enrolled in your courses."
+    "courseAnnouncements": "Updates for students enrolled in your courses.",
+    "studentPreview": "Student preview",
+    "backToCourseManagement": "Back to course management",
+    "studentPreviewNotice": "Viewing as a newly enrolled student. Only published content is shown, with the normal release rules. This preview creates no enrollment and saves no progress, quiz attempts or attendance. Lesson completion, quiz submissions and live-class joining are disabled.",
+    "previewLoadError": "Unable to load this course. Check your access and try again.",
+    "previewLessonError": "This content could not be opened. It may be locked or no longer published.",
+    "noReleasedContent": "No published content is available to a newly enrolled student yet.",
+    "openLessonContent": "Open lesson content",
+    "noPreviewQuestions": "No questions are available yet.",
+    "backToBlueprint": "Back to course blueprint",
+    "blueprintPreview": "Blueprint preview",
+    "blueprintPreviewNotice": "Previewing starter content, including drafts. Future offerings receive independent copies. This view creates no enrollment and saves no progress, quiz attempts or attendance.",
+    "lessonContentUnavailable": "Lesson content is not yet available."
   },
   "faculty": {
     "experienceYears": "{count, plural, one {# year experience} other {# years experience}}",
@@ -1029,17 +1135,192 @@
     "specialties": "Specialties",
     "experience": "Experience",
     "yearsExperience": "{count, plural, one {# year} other {# years}}",
+    "studentsCount": "{count, plural, one {# student mentored} other {# students mentored}}",
     "previousProfiles": "Previous profiles",
     "nextProfiles": "Next profiles",
     "title": "Faculty",
-    "description": "Meet our teachers, staff and the boards supporting the institute.",
-    "viewProfile": "View teacher profile",
+    "description": "Meet our teachers and scholars.",
+    "viewProfile": "View profile",
     "viewAll": "Meet our faculty",
     "featuredTitle": "Our Scholars and Leaders",
     "groups": "Faculty groups",
     "loading": "Loading faculty profiles…",
     "error": "Faculty profiles could not be loaded. Please try again.",
     "retry": "Try again",
-    "empty": "Faculty profiles will be added soon."
+    "empty": "Faculty profiles will be added soon.",
+    "noPublicProfile": "No public profile"
+  },
+  "courseManagement": {
+    "back": "My courses",
+    "overview": "Overview",
+    "curriculum": "Curriculum",
+    "students": "Students",
+    "announcements": "Announcements",
+    "preview": "View public page",
+    "loadError": "Unable to load this offering. You may no longer be assigned to it.",
+    "retry": "Try again",
+    "loading": "Loading offering…",
+    "student": "Student",
+    "progress": "Progress",
+    "status": "Status",
+    "noStudents": "No students enrolled yet.",
+    "studentsError": "Unable to load students.",
+    "previous": "Previous",
+    "next": "Next",
+    "page": "Page {page} of {total}",
+    "noAnnouncements": "No announcements yet.",
+    "announcementTitle": "Announcement title",
+    "message": "Message",
+    "publish": "Publish announcement",
+    "publishing": "Publishing…",
+    "published": "Announcement published",
+    "announcementsError": "Unable to load announcements.",
+    "announcementIntro": "Publish a message to students enrolled in this offering.",
+    "lessons": "Lessons",
+    "quizzes": "Quizzes",
+    "liveClasses": "Live classes",
+    "completed": "Completed",
+    "availableOfferings": "Available offerings",
+    "noOfferings": "Unavailable",
+    "offeringDetails": "Details",
+    "notOpen": "Enrollment is not open",
+    "notRunning": "Not yet running",
+    "instructors": "Instructors",
+    "dates": "Dates",
+    "classTimes": "Class times",
+    "selfPaced": "Self-paced",
+    "schedulePending": "Class times have not been scheduled yet.",
+    "blueprint": "Course blueprint",
+    "blueprintNote": "The blueprint defines this course. Saving below changes the starting details and curriculum for future offerings. Existing offerings keep their own data.",
+    "saveBlueprint": "Save this offering as blueprint",
+    "blueprintSaved": "Blueprint updated. Existing offerings were unchanged.",
+    "blueprintConfirm": "Replace the blueprint with this offering’s details and curriculum? Existing offerings will stay unchanged.",
+    "blueprintError": "Unable to load the blueprint.",
+    "starterSections": "Starter sections",
+    "startEmpty": "Start with empty curriculum",
+    "fromBlueprint": "Copy blueprint curriculum",
+    "fromOffering": "Copy an existing offering",
+    "curriculumSource": "Curriculum starting point",
+    "sourceOffering": "Source offering",
+    "copyNote": "Copied sections, lessons and quizzes start unpublished. Meetings, students, progress and announcements are not copied.",
+    "studentPreview": "Preview"
+  },
+  "enrollment": {
+    "title": "Enrollment",
+    "intro": "Enroll in a semester, choose your courses, or request recognition of prior learning.",
+    "courseEnrollment": "Course enrollment",
+    "creditWaivers": "Credit waivers",
+    "loading": "Loading enrollment…",
+    "loadError": "Enrollment could not be loaded.",
+    "retry": "Try again",
+    "mySemesters": "My semesters",
+    "noEnrollment": "You have not enrolled in a semester yet.",
+    "availableSemesters": "Available semesters",
+    "noneOpen": "Semester enrollment is not yet available.",
+    "allowance": "Choose courses totaling up to {count} credits",
+    "semesterDetails": "View semester",
+    "individualIntro": "You can also enroll in individual courses.",
+    "browseCourses": "Browse courses",
+    "selectedCount": "{selected} of {limit} credits selected",
+    "remaining": "{count} credits remaining",
+    "accessNote": "Includes cohorts in this semester and self-paced courses. Each selected course keeps its normal access duration.",
+    "inactive": "This semester enrollment is inactive.",
+    "closed": "Registration has closed. Contact the institute to change your selections.",
+    "adminReason": "Reason for the change",
+    "reasonRequired": "Enter a reason for this administrator change.",
+    "removed": "Course removed from your semester selection.",
+    "registered": "Course selection saved.",
+    "saveError": "Your selection could not be saved.",
+    "selectedCourses": "Your selected courses",
+    "accessUntil": "Access until {date}",
+    "remove": "Remove",
+    "chooseCourses": "Choose courses",
+    "noCourses": "No eligible courses are published yet.",
+    "credits": "credits",
+    "selfPaced": "Self-paced",
+    "schedulePending": "Class times will be announced.",
+    "details": "Details",
+    "selected": "Selected",
+    "switchOffering": "Switch offering",
+    "register": "Register",
+    "academicRecord": "Academic record",
+    "certificates": "Certificates",
+    "semester": "Semester",
+    "fullProgram": "Full program",
+    "semesterFee": "Semester fee",
+    "programFee": "Program fee",
+    "enroll": "Enroll",
+    "enrollSemester": "Enroll in semester",
+    "selectSemester": "Choose a semester",
+    "registrationClosed": "Registration closed",
+    "registrationOpens": "Registration opens {date}",
+    "checkoutTitle": "Semester enrollment",
+    "checkoutIntro": "Pay once for your semester allowance, then choose your courses.",
+    "price": "Enrollment fee",
+    "termsRequired": "Accept the terms to continue.",
+    "loginRequired": "Sign in to enroll in this semester.",
+    "pay": "Pay with {provider}",
+    "processing": "Processing…",
+    "semesterUnavailable": "This semester is not available.",
+    "startSelecting": "Choose your courses",
+    "paymentSuccess": "Your semester enrollment is confirmed. Choose your courses in Enrollment.",
+    "semesters": "Semesters",
+    "backSemesters": "All semesters",
+    "teachingDates": "Teaching dates",
+    "registrationDates": "Registration dates",
+    "semesterCourses": "Included course options",
+    "normalAccess": "Your selected courses keep their normal access duration after the semester ends.",
+    "selectionWindow": "You can change your selections until registration closes.",
+    "studentAccountRequired": "Sign in with a student account to enroll in a semester.",
+    "fullShort": "Full",
+    "semesterShort": "Sem"
+  },
+  "aboutPage": {
+    "title": "About Us",
+    "loading": "Loading About Us…",
+    "error": "About Us could not be loaded."
+  },
+  "staffErrors": {
+    "heading": "Action needs attention",
+    "dismissAll": "Dismiss all",
+    "dismiss": "Dismiss error",
+    "reference": "Reference",
+    "copy": "Copy error details",
+    "copied": "Copied",
+    "unexpected": "An unexpected error interrupted this action.",
+    "noReference": "No server reference was received.",
+    "copyFailed": "Copy failed. Select the error text and copy it manually.",
+    "retry": "Try again"
+  },
+  "lessonReader": {
+    "reader": "Lesson reader",
+    "selectResource": "Choose a file",
+    "primary": "Main lesson",
+    "image": "Image",
+    "untitled": "Untitled file",
+    "openSeparate": "Open in new tab",
+    "unavailable": "This file is unavailable. Refresh the lesson and try again.",
+    "loading": "Loading document…",
+    "failed": "Unable to display this file. Try again, or open it in a new tab.",
+    "retry": "Try again",
+    "pdfControls": "PDF controls",
+    "imageControls": "Image controls",
+    "document": "Document reader",
+    "previousPage": "Previous page",
+    "nextPage": "Next page",
+    "page": "Page",
+    "pageNumber": "Page number",
+    "zoomOut": "Zoom out",
+    "zoomIn": "Zoom in",
+    "fitWidth": "Fit to width",
+    "zoom": "Zoom",
+    "readerControls": "Reader controls"
+  },
+  "learningView": {
+    "lessonNavigation": "Lesson navigation",
+    "content": "Course content",
+    "overview": "Overview",
+    "resources": "Resources",
+    "noResources": "No additional resources for this lesson."
   }
 }

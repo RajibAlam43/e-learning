@@ -13,6 +13,7 @@ import jakarta.persistence.FetchType;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
+import java.math.BigDecimal;
 import java.time.Instant;
 import java.util.UUID;
 import lombok.AccessLevel;
@@ -44,8 +45,8 @@ public class ProgramCourseRegistration extends BaseUuidEntity {
   @JoinColumn(name = "enrollment_id", nullable = false, updatable = false)
   private Enrollment enrollment;
 
-  @Column(nullable = false, updatable = false)
-  private Integer credits;
+  @Column(nullable = false, updatable = false, precision = 4, scale = 1)
+  private BigDecimal credits;
 
   @Column(nullable = false, updatable = false)
   private boolean mandatory;

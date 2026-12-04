@@ -21,11 +21,60 @@ Existing cohorts are not automatically assigned to an invented semester. They re
 usable; administrators can assign them through the course editor. Existing course
 credits default to 3, but old completions receive no automatic credit backfill.
 
-Use a course's **Cohorts** tab to create another batch that shares its course template,
-lessons, quizzes and credit identity. Teachers, enrollments, class meetings and capacity
-remain offering-specific. Curriculum changes affect all offerings sharing that template.
-The existing `/repeat` API still creates an independent curriculum copy and therefore
-an independent academic course identity; use `/offerings` for another cohort.
+## Blueprints and offerings
+
+A blueprint is the academic course definition: credits, prerequisite relationships and
+program recognition stay on `course_templates`. Every offering of that blueprint counts
+as the same course for these academic operations. Credit awards retain their existing
+immutable snapshots. No separate equivalence system or academic-change lock is added.
+
+An offering owns its bilingual descriptions, thumbnail, intro video, outcomes, requirements,
+categories, level/language, advertised totals and teaching curriculum. Creation copies
+these defaults once. Editing a blueprint never overwrites an existing offering's teaching
+data. Teachers, schedules, meetings, pricing, enrollment windows, capacity, access, students,
+progress, reviews and announcements are offering-specific.
+
+The admin **Blueprint** tab explicitly saves an offering's details and curriculum as the
+blueprint for future offerings. Starter curriculum can include unscheduled live-class slots.
+The **Offerings** tab can copy that blueprint, start with empty curriculum, or copy an
+existing offering of the same blueprint. Copied sections, lessons and quizzes start in draft;
+meetings, recordings, assignments, students, attempts, progress and announcements are not copied.
+The `/repeat` API still creates a separate academic course identity.
+
+Program details advertise each blueprint once and show its published offerings underneath,
+including instructors, delivery dates and scheduled class times. Students inspect or add a
+specific offering to their cart. Program eligibility continues to use blueprint identity.
+
+## Advertised course totals
+
+Admins and assigned teachers set lesson, video, quiz, live-class and recorded-hour totals
+for their offering. The public catalog, homepage and offering details show these values
+regardless of whether curriculum items have been published. Blueprint totals are independent
+starting defaults and are used in program advertising. Neither set of totals determines
+progress, completion, credits, capacity or access. Public curriculum sections describe the
+lessons and live-class items actually available; quizzes remain hidden from the public syllabus.
+Review badges use the offering's published reviews and are omitted when there are none.
+
+## Teacher course management
+
+Teacher dashboard and course-list links open `/instructor/courses/{courseId}`. Every assigned
+teacher, including assistants, has equal teaching-content access. They can create, edit,
+reorder, publish/unpublish and remove curriculum subject to existing student-history safeguards;
+upload videos and PDFs/resources; manage live-class slots and scheduling; and edit offering
+teaching details and advertised counts. Backend checks follow each resource to its owning
+offering. Unassigned offerings and blueprint curriculum are inaccessible to teachers.
+
+Students/progress are read-only. Pricing, enrollment/access settings, credits, academic
+prerequisites, instructor assignment, blueprint replacement and publishing the offering itself
+remain admin-only. Announcements are composed and listed inside the offering view; the former
+standalone announcements URL redirects to the teacher's course list.
+
+Apply V37 and V38 through the migration release process before deploying this API. V38 copies
+existing shared curriculum into independent offering records while remapping progress, quiz
+attempts/answers, preview lessons and live-class slots. Enrollment, payment, certificate and
+academic identities are retained. Finish in-flight video uploads before running V38; ready
+media/files can be referenced by the independent copies. This migration has local rehearsal
+coverage for two existing offerings with learner and meeting history.
 
 ## Credits
 
@@ -421,3 +470,42 @@ It adds only the requested-expiry audit column and preserves existing audit reco
 The read-only `deploy/db/academic-migration-review.sql` report supports review of historical
 completion-to-credit candidates on a restored copy. It does not apply a backfill.
 No hosted changes have been made.
+
+
+## Institution-wide semester enrollment
+
+Semester enrollment is purchased separately from programs. Admin → Semesters enables
+sales, sets the BDT fee and chooses an allowance of up to 18 academic credits
+(default 18). Existing semesters keep sales disabled until configured. These changes
+are stored by migrations V39–V40; hosted migrations and deployment remain separate steps.
+
+Students can browse `/semesters` or choose **Semester** in a program's purchase panel.
+That option uses the selected semester's fee; it never divides the program price.
+A confirmed payment (or a free semester order) activates the semester enrollment.
+The purchased fee and course allowance are snapshots and survive later configuration
+changes. Semester purchases use their own checkout endpoint, not a course/program
+cart line.
+
+**Student → Enrollment** combines course selection with credit-waiver requests. A
+semester allowance covers published cohorts assigned to that semester and published
+self-paced courses. Credits are reserved once per course definition, using the credit value when selected. Selecting another offering
+of the same definition replaces the previous selection atomically. Students can drop
+or switch unfinished courses until registration closes. Admin → Students → Program
+registrations → Semester enrollment allows later changes with a required audit reason.
+Prerequisites and capacity still apply to admin changes.
+
+Each selected course keeps its normal access duration after semester end. Refunding
+the semester revokes access provided by that semester while preserving separately
+purchased or program-based access. A replacement purchase after refund starts fresh
+selections and retains the old registration history. Concurrent selections are
+serialized so they cannot exceed the purchased credit allowance.
+
+Program progress stays in My Programs. Certificates contains a separate Academic
+record tab for earned credits; old academic-record and waiver URLs redirect to their
+new locations.
+
+Endpoints: `GET /public/semesters`, `GET /public/semesters/{semesterId}/courses`,
+`GET /student/semesters`, `POST /student/semesters/{semesterId}/orders`,
+`GET /student/semesters/{semesterId}/courses`, and `POST` / `DELETE` registrations
+under `/student/semesters/{semesterId}/registrations`. Admin reads and audited
+registration changes use `/admin/students/{userId}/semesters/...`.

@@ -1,5 +1,7 @@
 'use client'
 
+import { staffErrorMessage } from '@/lib/staff-errors'
+
 import { useState, useMemo } from 'react'
 import { toast } from 'sonner'
 import {
@@ -120,6 +122,8 @@ export function CreateLiveClassDialog() {
       resetForm()
       setOpen(false)
     } catch (err) {
+      staffErrorMessage(err)
+
       const e = err as { message?: string; status?: number }
       setSubmitError(e?.message || 'Failed to create live class')
       toast.error(e?.message || 'Failed to create live class')

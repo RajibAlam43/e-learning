@@ -1,4 +1,6 @@
 'use client'
+
+import { staffErrorMessage } from '@/lib/staff-errors'
 import { useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { apiClient } from '@/lib/api-client'
@@ -7,7 +9,7 @@ import type { AdminCourseSummary } from '@/types'
 import { toast } from 'sonner'
 export function CoursePrerequisiteEditor({ courseId, templateId }: { courseId: string; templateId: string }) {
  const query = usePrerequisites(courseId)
- const options = useQuery({ queryKey: ['admin', 'prerequisite-options'], queryFn: async () => (await apiClient.get<AdminCourseSummary[]>('/admin/courses')).data })
+ const options = useQuery({ queryKey: ['admin', 'prerequisite-options'], queryFn: async () => (await apiClient.get<AdminCourseSummary[]>('/admin/course-blueprints')).data })
  const save = useSavePrerequisites(courseId)
  const [selection, setSelection] = useState<string[]>()
  const [error, setError] = useState('')
@@ -16,7 +18,9 @@ export function CoursePrerequisiteEditor({ courseId, templateId }: { courseId: s
  async function submit(event: React.FormEvent) {
   event.preventDefault(); setError('')
   try { await save.mutateAsync(selected); setSelection(undefined); toast.success('Prerequisites saved.') }
-  catch (cause) { setError(cause instanceof Error ? cause.message : 'Unable to save prerequisites.') }
+  catch (cause) {
+      staffErrorMessage(cause)
+ setError(cause instanceof Error ? cause.message : 'Unable to save prerequisites.') }
  }
  return <form onSubmit={submit} className="rounded-xl bg-white p-6">
   <h2 className="font-heading text-xl text-[#1c3873]">Required courses</h2>

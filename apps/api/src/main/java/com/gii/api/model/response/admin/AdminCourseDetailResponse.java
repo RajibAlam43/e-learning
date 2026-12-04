@@ -15,6 +15,7 @@ import lombok.Builder;
 @Builder
 public record AdminCourseDetailResponse(
     UUID courseId,
+    boolean blueprint,
     String title,
     String titleEn,
     String slug,
@@ -41,6 +42,8 @@ public record AdminCourseDetailResponse(
     Integer featuredPosition,
     Instant featuredAt,
     Boolean isFree,
+    Integer lessonCount,
+    Integer videoCount,
     Integer liveSessionCount,
     Integer quizCount,
     Integer recordedHoursCount,
@@ -63,5 +66,5 @@ public record AdminCourseDetailResponse(
     List<AdminCourseSectionResponse> sections,
     List<AdminInstructorSummaryResponse> instructors,
     UUID courseTemplateId,
-    Integer credits,
+    BigDecimal credits,
     SemesterResponse semester) {}

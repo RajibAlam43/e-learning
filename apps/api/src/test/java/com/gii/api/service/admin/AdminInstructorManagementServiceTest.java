@@ -44,12 +44,11 @@ class AdminInstructorManagementServiceTest {
     when(userRepository.findByEmail("new-instructor@example.com")).thenReturn(Optional.empty());
     when(passwordEncoder.encode(any(String.class))).thenReturn("encoded-password");
     when(userRepository.save(any(User.class)))
-        .thenAnswer(
-            invocation -> {
-              User user = invocation.getArgument(0);
-              user.setId(userId);
-              return user;
-            });
+        .thenAnswer(invocation -> {
+          User user = invocation.getArgument(0);
+          user.setId(userId);
+          return user;
+        });
     when(roleRepository.findByName("INSTRUCTOR"))
         .thenReturn(Optional.of(Role.builder().id(1L).name("INSTRUCTOR").build()));
     when(instructorProfileRepository.save(any(InstructorProfile.class)))

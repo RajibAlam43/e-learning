@@ -28,8 +28,8 @@ import com.gii.common.repository.collection.CollectionEnrollmentRepository;
 import com.gii.common.repository.collection.CollectionRepository;
 import com.gii.common.repository.course.CourseInstructorRepository;
 import com.gii.common.repository.course.CourseRepository;
-import com.gii.common.repository.course.CourseTemplateRepository;
 import com.gii.common.repository.course.CourseSectionRepository;
+import com.gii.common.repository.course.CourseTemplateRepository;
 import com.gii.common.repository.course.LessonRepository;
 import com.gii.common.repository.enrollment.EnrollmentRepository;
 import com.gii.common.repository.enrollment.LessonProgressRepository;
@@ -141,7 +141,7 @@ abstract class CertificateApiTestSupport {
   protected CourseSection section(Course course, int position, PublishStatus status) {
     return courseSectionRepository.save(
         CourseSection.builder()
-            .template(course.getTemplate())
+            .course(course)
             .title("Section " + position)
             .slug("section-" + position + "-" + UUID.randomUUID().toString().substring(0, 6))
             .position(position)
@@ -178,19 +178,18 @@ abstract class CertificateApiTestSupport {
   protected LessonProgress completedProgress(User user, Lesson lesson) {
     Enrollment enrollment =
         enrollmentRepository
-            .findByUserIdAndTemplateIdAndStatus(
-                user.getId(), lesson.getSection().getTemplate().getId(), EnrollmentStatus.ACTIVE)
+            .findByUserIdAndContentCourseIdAndStatus(
+                user.getId(), lesson.getSection().getCourse().getId(), EnrollmentStatus.ACTIVE)
             .stream()
             .findFirst()
-            .orElseGet(
-                () ->
-                    enrollment(
-                        user,
-                        courseRepository
-                            .findByTemplateId(lesson.getSection().getTemplate().getId())
-                            .getFirst(),
-                        EnrollmentStatus.ACTIVE,
-                        null));
+            .orElseGet(() ->
+                enrollment(
+                    user,
+                    courseRepository
+                        .findAllById(java.util.List.of(lesson.getSection().getCourse().getId()))
+                        .getFirst(),
+                    EnrollmentStatus.ACTIVE,
+                    null));
     return lessonProgressRepository.save(
         LessonProgress.builder()
             .id(

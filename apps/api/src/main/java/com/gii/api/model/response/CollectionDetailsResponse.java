@@ -17,8 +17,12 @@ public record CollectionDetailsResponse(
     String thumbnailUrl,
     String shortDescription,
     String description,
+    List<String> outcomes,
+    List<String> requirements,
     BigDecimal priceBdt,
     Instant publishedAt,
     Integer courseCount,
     List<String> instructorNames,
+    List<InstructorSummaryResponse> instructors,
+    List<InstructorSummaryResponse> featuredInstructors,
     List<CollectionCourseSummaryResponse> courses) {}

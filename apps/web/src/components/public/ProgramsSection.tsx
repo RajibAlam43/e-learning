@@ -72,7 +72,7 @@ export function ProgramsSection() {
     title: c.title ?? '',
     description: c.shortDescription ?? '',
     ctaText: t('learnMore'),
-    href: `/collections/${c.slug ?? c.id}`,
+    href: `/programs/${c.slug ?? c.id}`,
   }))
 
   if (!isLoading && !isError && programs.length === 0) return null

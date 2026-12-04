@@ -1,10 +1,13 @@
 'use client'
 
+import type { ReactNode } from 'react'
 import { useTranslations } from 'next-intl'
-
-import { FileText, Image as ImageIcon, Download } from 'lucide-react'
-import VideoPlayer from './VideoPlayer'
+import { CircleCheck, Check, Loader2 } from 'lucide-react'
+import { useStudentPreview } from './StudentPreviewContext'
+import { LessonResourceReader } from './LessonResourceReader'
 import { Breadcrumb } from '@/components/shared/Breadcrumb'
+import { LearningTabs } from './LearningTabs'
+import VideoPlayer from './VideoPlayer'
 import LessonInfoCard from './LessonInfoCard'
 import type { components } from '@/types/api'
 
@@ -12,126 +15,29 @@ type StudentCourseHome = components['schemas']['StudentCourseHomeResponse']
 type LessonContent = components['schemas']['LessonContentResponse']
 type MediaPlayback = components['schemas']['MediaPlaybackResponse']
 
-interface LessonOverviewSectionProps {
-  course: StudentCourseHome
-  lesson: LessonContent | undefined
-  playback: MediaPlayback | undefined
-  isLoading: boolean
-  isMarkingComplete: boolean
-  onMarkComplete: () => void
-  isExpanded?: boolean
-  onToggleExpand?: () => void
-  instructorName?: string
-  instructorBio?: string
-  level?: string
-}
-
-const LessonOverviewSection = ({
-  course,
-  lesson,
-  playback,
-  isLoading,
-  isMarkingComplete,
-  onMarkComplete,
-  isExpanded,
-  onToggleExpand,
-  instructorName,
-  instructorBio,
-  level,
-}: LessonOverviewSectionProps) => {
+export default function LessonOverviewSection({ course, lesson, playback, isLoading, isMarkingComplete, onMarkComplete, onRefreshResources, instructorName, instructorBio, courseContent, showContentTab }: {
+  course: StudentCourseHome; lesson?: LessonContent; playback?: MediaPlayback; isLoading: boolean; isMarkingComplete: boolean; onMarkComplete: () => void; onRefreshResources?: () => void; instructorName?: string; instructorBio?: string; courseContent: ReactNode; showContentTab: boolean
+}) {
   const ui = useTranslations('privateUi')
-
-  const isCompleted = lesson?.userProgress?.completed ?? false
-
-  const section = lesson?.sectionId
-    ? course.sections?.find(item => item.sectionId === lesson.sectionId)
-    : undefined
+  const t = useTranslations('learningView')
+  const preview = useStudentPreview()
+  const isVideo = !lesson || lesson.lessonType === 'VIDEO'
+  const attachments = [...(lesson?.resources ?? [])].sort((a,b) => (a.position ?? 0) - (b.position ?? 0))
+  const readerResources = lesson?.primaryResource ? [lesson.primaryResource,...attachments.filter(resource => resource.resourceId !== lesson.primaryResource?.resourceId)] : attachments
+  const completed = lesson?.userProgress?.completed ?? false
+  const section = course.sections?.find(item => item.sectionId === lesson?.sectionId)
   const moduleName = section ? `Module ${section.position}` : undefined
-
-  return (
-    <div className='flex flex-col gap-6'>
-      {/* Breadcrumb */}
-      <Breadcrumb items={[
-        { label: ui('myCourses'), href: '/student/courses' },
-        { label: course.courseName ?? '' },
-        ...(lesson?.sectionId ? [{ label: ui('currentLesson') }] : []),
-      ]} />
-
-      {/* Lesson title */}
-      {isLoading ? (
-        <div className='h-9 w-64 md:w-80 bg-gray-100 rounded animate-pulse' />
-      ) : (
-        <h1 className='text-2xl font-heading font-medium text-[#1c3873]'>
-          {lesson?.title ?? ui('loadingLesson')}
-        </h1>
-      )}
-
-      {/* Video Player */}
-      <VideoPlayer
-        key={lesson?.lessonId}
-        courseId={course.courseId}
-        lessonId={lesson?.lessonId}
-        initialPosition={lesson?.userProgress?.lastPositionSec}
-        playback={playback}
-        courseLabel={moduleName ? `${course.courseName} : ${moduleName}` : course.courseName}
-        isAccessible={lesson?.isAccessible}
-        isLoading={isLoading}
-        isExpanded={isExpanded}
-        onToggleExpand={onToggleExpand}
-      />
-
-      {/* Lesson Info Card */}
-      <LessonInfoCard
-        lesson={lesson}
-        isLoading={isLoading}
-        isMarkingComplete={isMarkingComplete}
-        isCompleted={isCompleted}
-        onMarkComplete={onMarkComplete}
-        moduleName={moduleName}
-        level={level}
-        instructorName={instructorName}
-        instructorBio={instructorBio}
-      />
-
-      {/* Lesson Resources — only render when the lesson has any */}
-      {lesson?.resources && lesson.resources.length > 0 && (
-        <section className='flex flex-col gap-3'>
-          <h2 className='text-lg font-heading font-medium text-[#1c3873]'>{ui('lessonResources')}</h2>
-          <ul className='flex flex-col gap-2'>
-            {lesson.resources
-              .slice()
-              .sort((a, b) => (a.position ?? 0) - (b.position ?? 0))
-              .map((r) => {
-                const Icon = r.resourceType === 'IMAGE' ? ImageIcon : FileText
-                return (
-                  <li key={r.resourceId}>
-                    <a
-                      href={r.downloadUrl || '#'}
-                      target='_blank'
-                      rel='noopener noreferrer'
-                      className='flex items-center gap-3 p-3 bg-white rounded-xl border border-blue-100 hover:border-blue-200 hover:bg-blue-50/50 transition-colors'
-                    >
-                      <span className='w-9 h-9 rounded-lg bg-blue-50 flex items-center justify-center shrink-0'>
-                        <Icon className='w-4 h-4 text-[#3b82f6]' />
-                      </span>
-                      <span className='flex-1 min-w-0'>
-                        <span className='block text-sm font-medium text-[#1b1c1a] truncate'>
-                          {r.title || ui('untitledResource')}
-                        </span>
-                        <span className='block text-xs text-[#5e5f5c]'>
-                          {r.mimeType || r.resourceType || ui('file')}
-                        </span>
-                      </span>
-                      <Download className='w-4 h-4 text-[#5e5f5c] shrink-0' />
-                    </a>
-                  </li>
-                )
-              })}
-          </ul>
-        </section>
-      )}
-    </div>
-  )
+  const completionLabel = completed ? ui('lessonMarkedAsComplete') : isMarkingComplete ? ui('completing') : ui('markLessonAsComplete')
+  const completion = <button type='button' onClick={onMarkComplete} disabled={!!preview || isLoading || isMarkingComplete || completed || !lesson} aria-label={completionLabel} title={completionLabel} aria-pressed={completed} className={`ml-1 inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 disabled:cursor-default ${completed ? 'bg-blue-50 text-blue-700' : 'text-slate-600 hover:bg-blue-50 hover:text-[#1c3873] disabled:opacity-40'}`}>
+    {isMarkingComplete ? <Loader2 className='h-5 w-5 animate-spin' aria-hidden /> : completed ? <CircleCheck className='h-6 w-6' aria-hidden /> : <Check className='h-6 w-6' aria-hidden />}
+  </button>
+  const heading = <h1 className='font-heading text-2xl font-medium leading-8 text-[#1c3873]'>{lesson?.title ?? ui('loadingLesson')}</h1>
+  return <div className='flex min-w-0 flex-col gap-6'>
+    <Breadcrumb items={[{label:ui('myCourses'),href:preview ? undefined : '/student/courses'},{label:course.courseName ?? ''},...(lesson?.sectionId ? [{label:ui('currentLesson')}] : [])]} />
+    {heading}
+    {isVideo ? <VideoPlayer key={lesson?.lessonId} courseId={preview ? undefined : course.courseId} lessonId={preview ? undefined : lesson?.lessonId} initialPosition={lesson?.userProgress?.lastPositionSec} playback={playback} isAccessible={lesson?.isAccessible} isLoading={isLoading} /> : readerResources.length ? <LessonResourceReader key={lesson?.lessonId} resources={readerResources} primaryId={lesson?.primaryResource?.resourceId} onRefresh={onRefreshResources} /> : <p role='status' className='p-6 text-sm text-slate-600'>{ui('lessonContentUnavailable')}</p>}
+    <LearningTabs key={lesson?.lessonId ?? 'loading'} showContentTab={showContentTab} courseContent={courseContent} completion={completion}
+      overview={<LessonInfoCard lesson={lesson} isLoading={isLoading} moduleName={moduleName} instructorName={instructorName} instructorBio={instructorBio} />}
+      resources={attachments.length ? <div className='p-3 sm:p-4'><LessonResourceReader key={lesson?.lessonId} resources={attachments} onRefresh={onRefreshResources} secondary={isVideo} /></div> : <p className='px-4 py-6 text-sm text-slate-600'>{t('noResources')}</p>} />
+  </div>
 }
-
-export default LessonOverviewSection

@@ -58,21 +58,29 @@ public class LessonContentService {
     return buildResponse(lesson, enrollment);
   }
 
+  public LessonContentResponse preview(Lesson lesson, Enrollment enrollment) {
+    return buildResponse(lesson, enrollment);
+  }
+
   private LessonContentResponse buildResponse(Lesson lesson, Enrollment enrollment) {
     Instant now = Instant.now();
-    boolean accessible = lessonAccessService.isLessonAccessible(lesson, enrollment, now);
+    boolean accessible =
+        lesson.getSection().getCourse() == null
+            || lessonAccessService.isLessonAccessible(lesson, enrollment, now);
     if (!accessible) {
       throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Lesson is not available yet");
     }
 
     LessonProgress progress =
-        lessonProgressRepository
-            .findById(
-                com.gii.common.entity.enrollment.LessonProgressId.builder()
-                    .enrollmentId(enrollment.getId())
-                    .lessonId(lesson.getId())
-                    .build())
-            .orElse(null);
+        enrollment.getId() == null
+            ? null
+            : lessonProgressRepository
+                .findById(
+                    com.gii.common.entity.enrollment.LessonProgressId.builder()
+                        .enrollmentId(enrollment.getId())
+                        .lessonId(lesson.getId())
+                        .build())
+                .orElse(null);
 
     String courseThumbnailUrl =
         assetUrlService.publicUrl(enrollment.getCourse().getThumbnailObjectKey());
@@ -124,7 +132,8 @@ public class LessonContentService {
         .build();
   }
 
-  private LessonResourceResponse toResourceResponse(com.gii.common.entity.course.LessonResource resource) {
+  private LessonResourceResponse toResourceResponse(
+      com.gii.common.entity.course.LessonResource resource) {
     String title = localizedContentService.text(resource.getTitle(), resource.getTitleEn());
     String viewUrl =
         r2PresignedUrlService

@@ -39,6 +39,7 @@ class RefundedOrderEnrollmentServiceTest {
   @Mock private com.gii.common.service.payment.ProgramCourseAccessService programAccess;
   @Mock private com.gii.common.service.payment.CourseEnrollmentPolicyService commonPolicy;
 
+  @Mock private com.gii.common.service.payment.SemesterOrderEntitlementService semesterAccess;
   @InjectMocks private RefundedOrderEnrollmentService service;
 
   @Test

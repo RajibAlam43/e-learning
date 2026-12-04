@@ -104,14 +104,13 @@ class CertificateIssueApiIt extends AbstractCertificateApiIntegrationTest {
     verify(objectStorageService)
         .put(
             eq(savedCertificate.getPdfObjectKey()),
-            argThat(
-                pdf ->
-                    pdf != null
-                        && pdf.length > 5
-                        && pdf[0] == '%'
-                        && pdf[1] == 'P'
-                        && pdf[2] == 'D'
-                        && pdf[3] == 'F'),
+            argThat(pdf ->
+                pdf != null
+                    && pdf.length > 5
+                    && pdf[0] == '%'
+                    && pdf[1] == 'P'
+                    && pdf[2] == 'D'
+                    && pdf[3] == 'F'),
             eq("application/pdf"));
 
     instructor.setFullName("Renamed Instructor");

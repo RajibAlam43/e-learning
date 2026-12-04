@@ -7,6 +7,7 @@ import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;
 import jakarta.persistence.Table;
+import java.math.BigDecimal;
 import java.time.Instant;
 import java.util.UUID;
 import lombok.AccessLevel;
@@ -31,8 +32,8 @@ public class CourseWaiverRequest extends BaseUuidEntity {
   @Column(nullable = false, updatable = false)
   private String courseTitle;
 
-  @Column(nullable = false, updatable = false)
-  private Integer requestedCredits;
+  @Column(nullable = false, updatable = false, precision = 4, scale = 1)
+  private BigDecimal requestedCredits;
 
   @Column(nullable = false, updatable = false)
   private String reason;

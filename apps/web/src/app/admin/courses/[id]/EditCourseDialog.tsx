@@ -1,5 +1,7 @@
 'use client'
 
+import { staffErrorMessage } from '@/lib/staff-errors'
+
 import { useState, useEffect, useMemo } from 'react'
 import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
@@ -19,16 +21,18 @@ import { courseEditValues } from '@/lib/course-edit-values'
 
 interface EditCourseDialogProps {
   course: AdminCourseDetail
+  teacherMode?: boolean
   open: boolean
   onOpenChange: (open: boolean) => void
 }
 
 export function EditCourseDialog({
   course,
+  teacherMode = false,
   open,
   onOpenChange,
 }: EditCourseDialogProps) {
-  const updateCourse = useUpdateCourse()
+  const updateCourse = useUpdateCourse(teacherMode, course.blueprint)
   const categories = useAdminCategories()
 
   const initialForm = useMemo(() => courseEditValues(course), [course])
@@ -91,7 +95,7 @@ export function EditCourseDialog({
 
     try {
       setSubmitError('')
-      await updateCourse.mutateAsync({
+      const payload: { id: string; data: import('@/types').UpdateCourseRequest } = {
         id: course.courseId,
         data: {
           title: form.title || undefined,
@@ -112,6 +116,11 @@ export function EditCourseDialog({
           level: form.level || undefined,
           language: form.language || undefined,
           studyMode: form.studyMode || undefined,
+          lessonCount: form.lessonCount,
+          videoCount: form.videoCount,
+          quizCount: form.quizCount,
+          liveSessionCount: form.liveSessionCount,
+          recordedHoursCount: form.recordedHoursCount,
           credits: form.credits,
           semesterId: form.semesterId || undefined,
           estimatedDurationMinutes: form.estimatedDurationMinutes || undefined,
@@ -133,10 +142,22 @@ export function EditCourseDialog({
           prerequisites: form.prerequisites || undefined,
           prerequisitesEn: form.prerequisitesEn || undefined,
         },
-      })
+      }
+      if (course.blueprint) {
+        for (const key of ['semesterId', 'priceBdt', 'isFree', 'timezone', 'enrollmentStartsAt', 'enrollmentEndsAt', 'startsAt', 'endsAt', 'capacity', 'accessDurationDays'] as const) delete payload.data[key]
+      } else {
+        delete payload.data.credits
+        if (course.studyMode === 'SELF_PACED') for (const key of ['semesterId', 'timezone', 'enrollmentStartsAt', 'enrollmentEndsAt', 'startsAt', 'endsAt', 'capacity'] as const) delete payload.data[key]
+      }
+      if (teacherMode) {
+        for (const key of ['credits', 'semesterId', 'priceBdt', 'isFree', 'studyMode', 'timezone', 'enrollmentStartsAt', 'enrollmentEndsAt', 'startsAt', 'endsAt', 'capacity', 'accessDurationDays'] as const) delete payload.data[key]
+      }
+      await updateCourse.mutateAsync(payload)
       toast.success('Course updated successfully')
       onOpenChange(false)
     } catch (cause) {
+      staffErrorMessage(cause)
+
       const message = cause && typeof cause === 'object' && 'message' in cause && typeof cause.message === 'string'
         ? cause.message
         : 'Failed to update course'
@@ -153,7 +174,7 @@ export function EditCourseDialog({
         </DialogHeader>
         {submitError && <div role="alert" className="rounded-md border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-800">{submitError}</div>}
         <form onSubmit={handleSubmit} className="flex flex-col gap-4">
-          <EditCourseFields form={form} setForm={setForm} categories={categories} handleChange={handleChange} />
+          <EditCourseFields blueprintMode={course.blueprint} teacherMode={teacherMode} form={form} setForm={setForm} categories={categories} handleChange={handleChange} />
 
           <DialogFooter>
             <Button

@@ -1,2 +1,2 @@
-import { FacultyAdmin } from '@/components/admin/faculty/FacultyAdmin'
-export default function FacultyAdminPage() { return <FacultyAdmin /> }
+import { redirect } from 'next/navigation'
+export default function Page(){redirect('/admin/about')}

@@ -28,9 +28,9 @@ public class CourseCategory {
 
   @JsonIgnore
   @ManyToOne(fetch = FetchType.LAZY, optional = false)
-  @MapsId("courseTemplateId")
-  @JoinColumn(name = "course_template_id", nullable = false)
-  private CourseTemplate template;
+  @MapsId("courseId")
+  @JoinColumn(name = "course_offering_id", nullable = false)
+  private Course course;
 
   @JsonIgnore
   @ManyToOne(fetch = FetchType.LAZY, optional = false)

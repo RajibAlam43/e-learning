@@ -47,6 +47,7 @@ import org.springframework.web.server.ResponseStatusException;
 public class AdminSectionManagementService {
 
   private final CourseRepository courseRepository;
+  private final com.gii.common.repository.course.CourseTemplateRepository templates;
   private final CourseSectionRepository sectionRepository;
   private final LessonRepository lessonRepository;
   private final LessonResourceRepository lessonResourceRepository;
@@ -58,14 +59,19 @@ public class AdminSectionManagementService {
   private final com.gii.common.repository.quiz.QuizAttemptRepository quizAttemptRepository;
 
   public AdminCourseSectionResponse create(UUID courseId, CreateSectionRequest request) {
-    Course course =
-        courseRepository
-            .findById(courseId)
-            .orElseThrow(
-                () -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Course not found"));
+    Course course = courseRepository.findById(courseId).orElse(null);
+    var template =
+        course == null
+            ? templates
+                .findById(courseId)
+                .orElseThrow(() ->
+                    new ResponseStatusException(
+                        HttpStatus.NOT_FOUND, "Course blueprint or offering not found"))
+            : course.getTemplate();
     CourseSection section =
         CourseSection.builder()
-            .template(course.getTemplate())
+            .course(course)
+            .template(template)
             .title(request.title().trim())
             .titleEn(request.titleEn())
             .slug(request.slug().trim())
@@ -128,7 +134,7 @@ public class AdminSectionManagementService {
     CourseSection saved = sectionRepository.save(section);
     if (demotedFromMandatory) {
       sectionRepository.flush();
-      enrollmentCompletionService.refreshCoursesForTemplate(saved.getTemplate().getId());
+      enrollmentCompletionService.refreshCourse(saved.getOwnerId());
     }
     return toResponse(saved);
   }
@@ -146,13 +152,13 @@ public class AdminSectionManagementService {
           "This section has meeting or quiz-attempt history. Unpublish it to hide it, "
               + "or remove unused items individually");
     }
-    final UUID templateId = section.getTemplate().getId();
+    final UUID courseId = section.getOwnerId();
     // Versioned curriculum no longer has section foreign keys for lessons/quizzes.
     // Delete those explicitly; remaining child records use database cascades.
     lessonRepository.deleteCurriculumForSection(sectionId);
     quizRepository.deleteCurriculumForSection(sectionId);
     sectionRepository.deleteCurriculumById(sectionId);
-    enrollmentCompletionService.refreshCoursesForTemplate(templateId);
+    enrollmentCompletionService.refreshCourse(courseId);
   }
 
   public void publish(UUID sectionId) {
@@ -176,12 +182,11 @@ public class AdminSectionManagementService {
                 () -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Section not found"));
     section.setStatus(PublishStatus.DRAFT);
     sectionRepository.saveAndFlush(section);
-    enrollmentCompletionService.refreshCoursesForTemplate(section.getTemplate().getId());
+    enrollmentCompletionService.refreshCourse(section.getOwnerId());
   }
 
   AdminCourseSectionResponse toResponse(CourseSection section) {
-    List<Course> courses = courseRepository.findByTemplateId(section.getTemplate().getId());
-    return toResponse(section, courses.size() == 1 ? courses.getFirst().getId() : null);
+    return toResponse(section, section.getCourse() == null ? null : section.getOwnerId());
   }
 
   AdminCourseSectionResponse toResponse(CourseSection section, UUID courseId) {

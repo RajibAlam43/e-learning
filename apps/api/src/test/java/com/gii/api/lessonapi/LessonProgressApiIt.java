@@ -106,7 +106,7 @@ class LessonProgressApiIt extends AbstractLessonApiIntegrationTest {
 
   @Test
   @Transactional
-  void courseScopedProgressIsIsolatedAcrossRepeatedCoursesAndLegacyRouteRejectsAmbiguity()
+  void courseScopedProgressRejectsAnotherOfferingLessonAndLegacyRouteHasAnUnambiguousOwner()
       throws Exception {
     var creator = user("Creator", "creator-repeated-progress@example.com");
     var student = user("Student", "student-repeated-progress@example.com");
@@ -117,6 +117,17 @@ class LessonProgressApiIt extends AbstractLessonApiIntegrationTest {
     var lesson =
         lesson(
             firstCourse, sec, 1, PublishStatus.PUBLISHED, false, ReleaseType.IMMEDIATE, null, null);
+    var secondSection = section(secondCourse, 1, PublishStatus.PUBLISHED);
+    var secondLesson =
+        lesson(
+            secondCourse,
+            secondSection,
+            1,
+            PublishStatus.PUBLISHED,
+            false,
+            ReleaseType.IMMEDIATE,
+            null,
+            null);
     var firstEnrollment =
         enrollment(student, firstCourse, EnrollmentStatus.ACTIVE, Instant.now().plusSeconds(3600));
     var secondEnrollment =
@@ -155,6 +166,16 @@ class LessonProgressApiIt extends AbstractLessonApiIntegrationTest {
                 .with(authentication(studentAuth(student.getId())))
                 .contentType(MediaType.APPLICATION_JSON)
                 .content("{\"completed\":false,\"lastPositionSec\":55}"))
+        .andExpect(status().isNotFound());
+    mockMvc
+        .perform(
+            post(
+                    "/learn/courses/{courseId}/lessons/{lessonId}/progress",
+                    secondCourse.getId(),
+                    secondLesson.getId())
+                .with(authentication(studentAuth(student.getId())))
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("{\"completed\":false,\"lastPositionSec\":55}"))
         .andExpect(status().isOk());
 
     assertThat(
@@ -162,7 +183,7 @@ class LessonProgressApiIt extends AbstractLessonApiIntegrationTest {
                 .findById(
                     LessonProgressId.builder()
                         .enrollmentId(secondEnrollment.getId())
-                        .lessonId(lesson.getId())
+                        .lessonId(secondLesson.getId())
                         .build())
                 .orElseThrow()
                 .getLastPositionSec())
@@ -172,6 +193,6 @@ class LessonProgressApiIt extends AbstractLessonApiIntegrationTest {
         .perform(
             post("/learn/lessons/{lessonId}/complete", lesson.getId())
                 .with(authentication(studentAuth(student.getId()))))
-        .andExpect(status().isConflict());
+        .andExpect(status().isOk());
   }
 }

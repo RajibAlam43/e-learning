@@ -30,6 +30,14 @@ async page => {
   async function home() { const loaded = page.waitForResponse(r => new URL(r.url()).pathname === '/public/settings'); await page.goto(origin + '/'); await loaded; await page.getByRole('heading', { name: 'Why Learn With Us?', exact: true }).waitFor(); }
   async function settings() { await page.goto(origin + '/admin/settings'); await page.getByRole('tab', { name: 'Homepage', exact: true }).click(); await page.getByRole('switch', { name: 'Show Courses count', exact: true }).waitFor(); }
   async function save() { const saved = page.waitForResponse(r => new URL(r.url()).pathname === '/admin/settings/site.homepage' && r.request().method() === 'PUT'); await page.getByRole('button', { name: 'Save changes', exact: true }).click(); await saved; await page.getByText('Saved', { exact: true }).waitFor(); }
+  async function reloadWithoutCatalogCache() {
+    // Changed API fixtures need a fresh fetch rather than restored public query data.
+    const session = await page.context().newCDPSession(page);
+    await page.goto('about:blank');
+    await session.send('Storage.clearDataForOrigin', { origin, storageTypes: 'indexeddb' });
+    await session.detach();
+    await page.goto(origin);
+  }
   await home();
   await page.getByRole('heading', { name: 'Regular course fixture', exact: true }).waitFor();
   const regularSection = page.locator('section').filter({ has: page.getByRole('heading', { name: 'Courses', exact: true }) });
@@ -60,9 +68,9 @@ async page => {
   const layouts = [];
   for (const width of [1280, 390]) { await page.setViewportSize({ width, height: 900 }); if (await page.evaluate(() => document.documentElement.scrollWidth > innerWidth)) throw Error('Homepage overflow at ' + width); await settings(); if (await page.locator('main').evaluate(el => el.scrollWidth > el.clientWidth)) throw Error('Homepage settings overflow at ' + width); await page.screenshot({ path: `/tmp/gii-homepage-settings-${width}.png`, fullPage: true }); layouts.push(width); }
   await page.getByRole('button', { name: 'Remove partner 1', exact: true }).click(); await save(); await home(); if (await page.getByRole('heading', { name: 'Our Partners', exact: true }).count()) throw Error('Removing final partner did not hide the section');
-  regular = false; featured = false; programs = false; await page.reload();
+  regular = false; featured = false; programs = false; await reloadWithoutCatalogCache();
   for (const name of ['Courses', 'Programs', 'Special Courses']) { await page.getByRole('heading', { name, exact: true }).waitFor({ state: 'hidden' }); }
-  failFeatured = true; await page.reload(); await page.getByRole('alert').filter({ hasText: 'Special courses could not be loaded' }).waitFor({ timeout: 20000 });
+  failFeatured = true; await reloadWithoutCatalogCache(); await page.getByRole('alert').filter({ hasText: 'Special courses could not be loaded' }).waitFor({ timeout: 20000 });
   if (errors.length) throw Error(errors.join('\n'));
   return { independentSwitches: 4, saves: puts.length, checked: ['feed mapping', 'all-off and single-card layouts', 'partner validation and persistence', 'removing the final partner', 'empty sections hidden', 'errors remain recoverable'], layouts, browserErrors: errors };
 }

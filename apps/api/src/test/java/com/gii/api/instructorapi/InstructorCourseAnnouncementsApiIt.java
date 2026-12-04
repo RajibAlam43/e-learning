@@ -73,6 +73,33 @@ class InstructorCourseAnnouncementsApiIt extends AbstractInstructorApiIntegratio
   }
 
   @Test
+  void superAdminCanPublishAndReadCourseAnnouncementsWithoutAssignment() throws Exception {
+    var admin = user("Super Admin", "announcement-super-admin@example.com");
+    var course = course("Course", "super-admin-notice", admin, PublishStatus.PUBLISHED);
+    var authentication =
+        new org.springframework.security.authentication.UsernamePasswordAuthenticationToken(
+            admin.getId(),
+            null,
+            java.util.List.of(
+                new org.springframework.security.core.authority.SimpleGrantedAuthority(
+                    "ROLE_SUPER_ADMIN")));
+    mockMvc
+        .perform(
+            post("/instructor/courses/{courseId}/announcements", course.getId())
+                .with(authentication(authentication))
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("{\"title\":\"Notice\",\"content\":\"Course schedule updated\"}"))
+        .andExpect(status().isCreated());
+    mockMvc
+        .perform(
+            org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get(
+                    "/instructor/courses/{courseId}/announcements", course.getId())
+                .with(authentication(authentication)))
+        .andExpect(status().isOk())
+        .andExpect(jsonPath("$.content[0].title").value("Notice"));
+  }
+
+  @Test
   void rejectsBlankAnnouncementFields() throws Exception {
     var instructor = user("Instructor", "announcement-validation@example.com");
     var course = course("Course C", "announcement-course-c", instructor, PublishStatus.PUBLISHED);

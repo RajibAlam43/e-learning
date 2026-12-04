@@ -122,7 +122,11 @@ public class AcademicProgressService {
         e.getProgramSnapshot(),
         progress,
         breakdown == null ? List.of() : breakdown.courses(),
-        progress == null ? 0 : Math.max(0, progress.requiredCredits() - progress.earnedCredits()),
+        progress == null
+            ? java.math.BigDecimal.ZERO
+            : java.math.BigDecimal.valueOf(progress.requiredCredits())
+                .subtract(progress.earnedCredits())
+                .max(java.math.BigDecimal.ZERO),
         certificate == null ? null : certificate.getId(),
         certificate == null ? null : certificate.getCertificateCode(),
         revoked);

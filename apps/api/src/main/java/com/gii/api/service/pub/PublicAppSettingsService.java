@@ -16,13 +16,12 @@ public class PublicAppSettingsService {
 
   public List<PublicAppSettingResponse> execute() {
     return appSettingRepository.findByIsPublicTrueOrderBySettingKeyAsc().stream()
-        .map(
-            setting ->
-                PublicAppSettingResponse.builder()
-                    .key(setting.getSettingKey())
-                    .value(setting.getValueJson())
-                    .updatedAt(setting.getUpdatedAt())
-                    .build())
+        .map(setting ->
+            PublicAppSettingResponse.builder()
+                .key(setting.getSettingKey())
+                .value(setting.getValueJson())
+                .updatedAt(setting.getUpdatedAt())
+                .build())
         .toList();
   }
 }

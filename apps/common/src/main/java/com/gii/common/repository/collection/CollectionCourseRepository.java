@@ -23,7 +23,7 @@ public interface CollectionCourseRepository
       SELECT cc
       FROM CollectionCourse cc
       JOIN FETCH cc.collection
-      JOIN FETCH cc.course
+      LEFT JOIN FETCH cc.course
       WHERE cc.collection.id = :collectionId
       ORDER BY cc.position ASC
       """)
@@ -35,7 +35,7 @@ public interface CollectionCourseRepository
       SELECT cc
       FROM CollectionCourse cc
       JOIN FETCH cc.collection
-      JOIN FETCH cc.course
+      LEFT JOIN FETCH cc.course
       WHERE cc.collection.id IN :collectionIds
       """)
   List<CollectionCourse> findByCollection_IdInWithCourse(
@@ -46,7 +46,7 @@ public interface CollectionCourseRepository
       SELECT cc
       FROM CollectionCourse cc
       JOIN FETCH cc.collection
-      JOIN FETCH cc.course
+      LEFT JOIN FETCH cc.course
       WHERE cc.course.id IN :courseIds
       """)
   List<CollectionCourse> findByCourse_IdInWithCollectionAndCourse(
@@ -57,7 +57,7 @@ public interface CollectionCourseRepository
       SELECT cc
       FROM CollectionCourse cc
       JOIN FETCH cc.collection
-      JOIN FETCH cc.course c
+      LEFT JOIN FETCH cc.course c
       WHERE cc.collection.id = :collectionId
       AND c.status = :status
       ORDER BY cc.position ASC
@@ -70,7 +70,7 @@ public interface CollectionCourseRepository
       SELECT cc
       FROM CollectionCourse cc
       JOIN FETCH cc.collection
-      JOIN FETCH cc.course c
+      LEFT JOIN FETCH cc.course c
       WHERE cc.collection.id IN :collectionIds
       AND c.status = :status
       """)
@@ -86,4 +86,22 @@ public interface CollectionCourseRepository
       """)
   boolean existsByCourseIdAndCollectionStatus(
       @Param("courseId") UUID courseId, @Param("status") PublishStatus status);
+
+  @Query(
+      """
+      SELECT cc
+      FROM CollectionCourse cc
+      JOIN FETCH cc.collection
+      WHERE cc.course.id IN :courseIds
+      AND cc.collection.status = :status
+      """)
+  List<CollectionCourse> findByCourse_IdInAndCollection_StatusWithCollection(
+      @Param("courseIds") List<UUID> courseIds, @Param("status") PublishStatus status);
+
+  @Query(
+      "SELECT cc FROM CollectionCourse cc JOIN FETCH cc.collection JOIN "
+          + "FETCH cc.template WHERE cc.template.id IN :templateIds AND c"
+          + "c.collection.status = :status")
+  List<CollectionCourse> findPublishedByTemplateIds(
+      @Param("templateIds") List<UUID> templateIds, @Param("status") PublishStatus status);
 }

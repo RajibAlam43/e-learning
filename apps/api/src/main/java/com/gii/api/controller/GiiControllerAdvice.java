@@ -83,11 +83,10 @@ public class GiiControllerAdvice {
     logException("ConstraintViolationException", ex, request);
     List<Map<String, String>> errors =
         ex.getConstraintViolations().stream()
-            .map(
-                violation ->
-                    Map.of(
-                        "field", violation.getPropertyPath().toString(),
-                        "message", violation.getMessage()))
+            .map(violation ->
+                Map.of(
+                    "field", violation.getPropertyPath().toString(),
+                    "message", violation.getMessage()))
             .toList();
 
     ProblemDetail problem =
@@ -170,13 +169,17 @@ public class GiiControllerAdvice {
     problem.setType(URI.create("https://api.gii.com/problems/" + status.value()));
     problem.setInstance(URI.create(request.getRequestURI()));
     problem.setProperty("timestamp", Instant.now());
+    problem.setProperty(
+        "requestId", request.getAttribute(com.gii.api.config.RequestReferenceFilter.ATTRIBUTE));
+    problem.setProperty("method", request.getMethod());
     return problem;
   }
 
   private void logException(String handler, Exception ex, HttpServletRequest request) {
     log.error(
-        "[{}] {} {} failed: {}",
+        "[{}] requestId={} {} {} failed: {}",
         handler,
+        request.getAttribute(com.gii.api.config.RequestReferenceFilter.ATTRIBUTE),
         request.getMethod(),
         request.getRequestURI(),
         ex.getMessage(),

@@ -2,6 +2,7 @@ package com.gii.api.model.response.academic;
 
 import com.gii.common.dto.academic.ProgramSnapshot;
 import com.gii.common.enums.PublishStatus;
+import java.math.BigDecimal;
 import java.time.Instant;
 import java.util.List;
 import java.util.UUID;
@@ -18,11 +19,11 @@ public record StudentProgramCurriculumResponse(
       UUID courseTemplateId,
       String title,
       String slug,
-      int credits,
+      BigDecimal credits,
       PublishStatus status,
       boolean mandatoryForGraduation,
       boolean enrolled,
-      Integer earnedCredits,
+      BigDecimal earnedCredits,
       ProgramRegistrationResponse registration,
       List<ProgramOfferingResponse> offerings) {}
 }

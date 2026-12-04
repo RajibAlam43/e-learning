@@ -16,6 +16,7 @@ import java.util.HashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
 import java.util.stream.Collectors;
 import lombok.RequiredArgsConstructor;
@@ -61,20 +62,29 @@ public class AllCollectionsService {
             : collectionCourseRepository.findByCollection_IdInWithCourse(collectionIds).stream()
                 .filter(c ->
                     c.getCollection().isCreditBased()
-                        || c.getCourse().getStatus() == PublishStatus.PUBLISHED)
+                        || (c.getCourse() != null
+                            && c.getCourse().getStatus() == PublishStatus.PUBLISHED))
                 .toList();
 
+    Map<UUID, Set<UUID>> templateIdsByCollectionId = new HashMap<>();
     Map<UUID, List<UUID>> courseIdsByCollectionId = new HashMap<>();
     for (CollectionCourse collectionCourse : collectionCourses) {
-      courseIdsByCollectionId
+      templateIdsByCollectionId
           .computeIfAbsent(
-              collectionCourse.getCollection().getId(), ignored -> new java.util.ArrayList<>())
-          .add(collectionCourse.getCourse().getId());
+              collectionCourse.getCollection().getId(), ignored -> new LinkedHashSet<>())
+          .add(collectionCourse.getTemplate().getId());
+      if (collectionCourse.getCourse() != null) {
+        courseIdsByCollectionId
+            .computeIfAbsent(
+                collectionCourse.getCollection().getId(), ignored -> new java.util.ArrayList<>())
+            .add(collectionCourse.getCourse().getId());
+      }
     }
 
     List<UUID> allCourseIds =
         collectionCourses.stream()
-            .filter(c -> c.getCourse().getStatus() == PublishStatus.PUBLISHED)
+            .filter(
+                c -> c.getCourse() != null && c.getCourse().getStatus() == PublishStatus.PUBLISHED)
             .map(collectionCourse -> collectionCourse.getCourse().getId())
             .distinct()
             .toList();
@@ -101,7 +111,8 @@ public class AllCollectionsService {
                   .thumbnailUrl(assetUrlService.publicUrl(collection.getThumbnailObjectKey()))
                   .priceBdt(collection.getPriceBdt())
                   .publishedAt(collection.getPublishedAt())
-                  .courseCount(courseIds.size())
+                  .courseCount(
+                      templateIdsByCollectionId.getOrDefault(collection.getId(), Set.of()).size())
                   .instructorNames(instructorNames.stream().sorted().toList())
                   .build();
             })

@@ -28,5 +28,11 @@ public record CourseSummaryResponse(
     List<String> instructorNames,
     Double averageRating,
     Long totalReviews,
-    Integer credits,
-    SemesterResponse semester) {}
+    BigDecimal credits,
+    SemesterResponse semester,
+    List<CourseProgramRef> programs,
+    Integer lessonCount,
+    Integer videoCount,
+    Integer quizCount,
+    Integer liveSessionCount,
+    Integer recordedHoursCount) {}

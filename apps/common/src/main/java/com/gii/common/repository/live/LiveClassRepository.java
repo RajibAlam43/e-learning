@@ -189,7 +189,7 @@ public interface LiveClassRepository extends JpaRepository<LiveClass, UUID> {
         AND lc.slot.section.isMandatory = true
         AND lc.slot.isMandatory = true
         AND lc.status = :liveClassStatus
-        AND lc.slot.section.template.id = lc.course.template.id
+        AND lc.slot.section.course.id = lc.course.id
         GROUP BY lc.course.id
       """)
   List<Object[]> countByCourseIdsAndSectionStatusAndLiveClassStatus(
@@ -211,4 +211,7 @@ public interface LiveClassRepository extends JpaRepository<LiveClass, UUID> {
       @Param("statuses") List<LiveClassStatus> statuses,
       @Param("startsAt") Instant startsAt,
       @Param("endsAt") Instant endsAt);
+
+  List<LiveClass> findByCourseIdInAndStatusInOrderByStartsAtAsc(
+      List<UUID> courseIds, List<LiveClassStatus> statuses);
 }

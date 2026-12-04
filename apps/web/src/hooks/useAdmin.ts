@@ -2,10 +2,10 @@
 
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { adminService } from '@/services/admin.service'
+import { instructorService } from '@/services/instructor.service'
 import { QUERY_KEYS } from '@/constants/queryKeys'
 import type {
   AdminUsersParams,
-  CreateCourseRequest,
   UpdateCourseRequest,
   CreateInstructorRequest,
   UpdateInstructorRequest,
@@ -43,6 +43,13 @@ export function useAdminUsers(params: AdminUsersParams) {
 
 // ─── Courses ───
 
+export function useAdminBlueprints() {
+  return useQuery({ queryKey: ['admin', 'blueprints'], queryFn: adminService.getBlueprints })
+}
+export function useAdminBlueprint(id: string) {
+  return useQuery({ queryKey: QUERY_KEYS.adminCourse(id), queryFn: () => adminService.getBlueprint(id), enabled: !!id })
+}
+
 export function useAdminCourses() {
   return useQuery({
     queryKey: QUERY_KEYS.adminCourses(),
@@ -61,19 +68,20 @@ export function useAdminCourse(id: string) {
 export function useCreateCourse() {
   const qc = useQueryClient()
   return useMutation({
-    mutationFn: (data: CreateCourseRequest) => adminService.createCourse(data),
-    onSuccess: () => { qc.invalidateQueries({ queryKey: QUERY_KEYS.adminCourses() }) },
+    mutationFn: (data: import('@/types/api').components['schemas']['CreateBlueprintRequest']) => adminService.createCourse(data),
+    onSuccess: () => { qc.invalidateQueries({ queryKey: ['admin'] }) },
   })
 }
 
-export function useUpdateCourse() {
+export function useUpdateCourse(teacherMode = false, blueprint = false) {
   const qc = useQueryClient()
   return useMutation({
     mutationFn: ({ id, data }: { id: string; data: UpdateCourseRequest }) =>
-      adminService.updateCourse(id, data),
+      teacherMode ? instructorService.updateCourse(id, data) : blueprint ? adminService.updateBlueprint(id, data) : adminService.updateCourse(id, data),
     onSuccess: (_, { id }) => {
-      qc.invalidateQueries({ queryKey: QUERY_KEYS.adminCourses() })
+      qc.invalidateQueries({ queryKey: ['admin'] })
       qc.invalidateQueries({ queryKey: QUERY_KEYS.adminCourse(id) })
+      qc.invalidateQueries({ queryKey: ['courses'] })
     },
   })
 }
@@ -82,7 +90,7 @@ export function usePublishCourse() {
   const qc = useQueryClient()
   return useMutation({
     mutationFn: (id: string) => adminService.publishCourse(id),
-    onSuccess: () => { qc.invalidateQueries({ queryKey: QUERY_KEYS.adminCourses() }) },
+    onSuccess: () => { qc.invalidateQueries({ queryKey: ['admin'] }) },
   })
 }
 
@@ -90,7 +98,7 @@ export function useUnpublishCourse() {
   const qc = useQueryClient()
   return useMutation({
     mutationFn: (id: string) => adminService.unpublishCourse(id),
-    onSuccess: () => { qc.invalidateQueries({ queryKey: QUERY_KEYS.adminCourses() }) },
+    onSuccess: () => { qc.invalidateQueries({ queryKey: ['admin'] }) },
   })
 }
 
@@ -178,7 +186,7 @@ export function useUpdateLiveClass() {
   return useMutation({
     mutationFn: ({ id, data }: { id: string; data: UpdateLiveClassRequest }) =>
       adminService.updateLiveClass(id, data),
-    onSuccess: () => { qc.invalidateQueries({ queryKey: QUERY_KEYS.adminLiveClasses() }); qc.invalidateQueries({ queryKey: QUERY_KEYS.adminCourses() }) },
+    onSuccess: () => { qc.invalidateQueries({ queryKey: QUERY_KEYS.adminLiveClasses() }); qc.invalidateQueries({ queryKey: ['admin'] }) },
   })
 }
 
@@ -210,7 +218,7 @@ export function useRepeatCourse() {
   const qc = useQueryClient()
   return useMutation({
     mutationFn: ({ courseId, data }: { courseId: string; data: RepeatCourseRequest }) => adminService.repeatCourse(courseId, data),
-    onSuccess: () => qc.invalidateQueries({ queryKey: QUERY_KEYS.adminCourses() }),
+    onSuccess: () => qc.invalidateQueries({ queryKey: ['admin'] }),
   })
 }
 
@@ -218,7 +226,7 @@ export function useCreateLiveClassItem() {
   const qc = useQueryClient()
   return useMutation({
     mutationFn: ({ courseId, data }: { courseId: string; data: CreateLiveClassItemRequest }) => adminService.createLiveClassItem(courseId, data),
-    onSuccess: () => qc.invalidateQueries({ queryKey: QUERY_KEYS.adminCourses() }),
+    onSuccess: () => qc.invalidateQueries({ queryKey: ['admin'] }),
   })
 }
 
@@ -226,7 +234,7 @@ export function useScheduleLiveClass() {
   const qc = useQueryClient()
   return useMutation({
     mutationFn: ({ courseId, liveClassId, data }: { courseId: string; liveClassId: string; data: ScheduleLiveClassRequest }) => adminService.scheduleLiveClass(courseId, liveClassId, data),
-    onSuccess: () => qc.invalidateQueries({ queryKey: QUERY_KEYS.adminCourses() }),
+    onSuccess: () => qc.invalidateQueries({ queryKey: ['admin'] }),
   })
 }
 
@@ -234,7 +242,7 @@ export function useScheduleExternalLiveClass() {
   const qc = useQueryClient()
   return useMutation({
     mutationFn: ({ courseId, liveClassId, data }: { courseId: string; liveClassId: string; data: ScheduleExternalLiveClassRequest }) => adminService.scheduleExternalLiveClass(courseId, liveClassId, data),
-    onSuccess: () => qc.invalidateQueries({ queryKey: QUERY_KEYS.adminCourses() }),
+    onSuccess: () => qc.invalidateQueries({ queryKey: ['admin'] }),
   })
 }
 
@@ -242,7 +250,7 @@ export function useDeleteLiveClass() {
   const qc = useQueryClient()
   return useMutation({
     mutationFn: (id: string) => adminService.deleteLiveClass(id),
-    onSuccess: () => qc.invalidateQueries({ queryKey: QUERY_KEYS.adminCourses() }),
+    onSuccess: () => qc.invalidateQueries({ queryKey: ['admin'] }),
   })
 }
 
@@ -269,7 +277,7 @@ export function useCreateSection() {
   return useMutation({
     mutationFn: ({ courseId, data }: { courseId: string; data: CreateSectionRequest }) =>
       adminService.createSection(courseId, data),
-    onSuccess: () => { qc.invalidateQueries({ queryKey: QUERY_KEYS.adminCourses() }) },
+    onSuccess: () => { qc.invalidateQueries({ queryKey: ['admin'] }) },
   })
 }
 
@@ -278,7 +286,7 @@ export function useUpdateSection() {
   return useMutation({
     mutationFn: ({ id, data }: { id: string; data: UpdateSectionRequest }) =>
       adminService.updateSection(id, data),
-    onSuccess: () => { qc.invalidateQueries({ queryKey: QUERY_KEYS.adminCourses() }) },
+    onSuccess: () => { qc.invalidateQueries({ queryKey: ['admin'] }) },
   })
 }
 
@@ -286,7 +294,7 @@ export function useDeleteSection() {
   const qc = useQueryClient()
   return useMutation({
     mutationFn: (id: string) => adminService.deleteSection(id),
-    onSuccess: () => { qc.invalidateQueries({ queryKey: QUERY_KEYS.adminCourses() }) },
+    onSuccess: () => { qc.invalidateQueries({ queryKey: ['admin'] }) },
   })
 }
 export function usePublishSection() { const qc=useQueryClient(); return useMutation({ mutationFn:(id:string)=>adminService.publishSection(id), onSuccess:()=>qc.invalidateQueries({queryKey:QUERY_KEYS.adminCourses()}) }) }
@@ -297,7 +305,7 @@ export function useCreateLesson() {
   return useMutation({
     mutationFn: ({ sectionId, data }: { sectionId: string; data: CreateLessonRequest }) =>
       adminService.createLesson(sectionId, data),
-    onSuccess: () => { qc.invalidateQueries({ queryKey: QUERY_KEYS.adminCourses() }) },
+    onSuccess: () => { qc.invalidateQueries({ queryKey: ['admin'] }) },
   })
 }
 
@@ -306,7 +314,7 @@ export function useUpdateLesson() {
   return useMutation({
     mutationFn: ({ id, data }: { id: string; data: UpdateLessonRequest }) =>
       adminService.updateLesson(id, data),
-    onSuccess: () => { qc.invalidateQueries({ queryKey: QUERY_KEYS.adminCourses() }) },
+    onSuccess: () => { qc.invalidateQueries({ queryKey: ['admin'] }) },
   })
 }
 
@@ -314,7 +322,7 @@ export function useDeleteLesson() {
   const qc = useQueryClient()
   return useMutation({
     mutationFn: (id: string) => adminService.deleteLesson(id),
-    onSuccess: () => { qc.invalidateQueries({ queryKey: QUERY_KEYS.adminCourses() }) },
+    onSuccess: () => { qc.invalidateQueries({ queryKey: ['admin'] }) },
   })
 }
 export function usePublishLesson() { const qc=useQueryClient(); return useMutation({ mutationFn:(id:string)=>adminService.publishLesson(id), onSuccess:()=>qc.invalidateQueries({queryKey:QUERY_KEYS.adminCourses()}) }) }
@@ -325,7 +333,7 @@ export function useCreateQuiz() {
   return useMutation({
     mutationFn: ({ sectionId, data }: { sectionId: string; data: CreateQuizRequest }) =>
       adminService.createQuiz(sectionId, data),
-    onSuccess: () => { qc.invalidateQueries({ queryKey: QUERY_KEYS.adminCourses() }) },
+    onSuccess: () => { qc.invalidateQueries({ queryKey: ['admin'] }) },
   })
 }
 
@@ -334,7 +342,7 @@ export function useUpdateQuiz() {
   return useMutation({
     mutationFn: ({ id, data }: { id: string; data: UpdateQuizRequest }) =>
       adminService.updateQuiz(id, data),
-    onSuccess: () => { qc.invalidateQueries({ queryKey: QUERY_KEYS.adminCourses() }) },
+    onSuccess: () => { qc.invalidateQueries({ queryKey: ['admin'] }) },
   })
 }
 export function usePublishQuiz() { const qc=useQueryClient(); return useMutation({ mutationFn:(id:string)=>adminService.publishQuiz(id), onSuccess:()=>qc.invalidateQueries({queryKey:QUERY_KEYS.adminCourses()}) }) }
@@ -345,7 +353,7 @@ export function useAssignInstructor() {
   return useMutation({
     mutationFn: ({ courseId, data }: { courseId: string; data: AssignInstructorRequest }) =>
       adminService.assignInstructor(courseId, data),
-    onSuccess: () => { qc.invalidateQueries({ queryKey: QUERY_KEYS.adminCourses() }) },
+    onSuccess: () => { qc.invalidateQueries({ queryKey: ['admin'] }) },
   })
 }
 
@@ -362,7 +370,7 @@ export function useCreateMediaAsset() {
   const qc = useQueryClient()
   return useMutation({
     mutationFn: (data: CreateMediaAssetRequest) => adminService.createMediaAsset(data),
-    onSuccess: () => qc.invalidateQueries({ queryKey: QUERY_KEYS.adminCourses() }),
+    onSuccess: () => qc.invalidateQueries({ queryKey: ['admin'] }),
   })
 }
 
@@ -374,7 +382,19 @@ export function useUnfeatureCourse() { const qc=useQueryClient(); return useMuta
 export function useDeleteQuiz() { const qc=useQueryClient(); return useMutation({ mutationFn:(id:string)=>adminService.deleteQuiz(id), onSuccess:()=>qc.invalidateQueries({queryKey:QUERY_KEYS.adminCourses()}) }) }
 export function useDeleteInstructor() { const qc=useQueryClient(); return useMutation({ mutationFn:(id:string)=>adminService.deleteInstructor(id), onSuccess:()=>qc.invalidateQueries({queryKey:QUERY_KEYS.adminInstructors()}) }) }
 export function useAdminReviews(pending?:boolean) { return useQuery({ queryKey:QUERY_KEYS.adminReviews(pending), queryFn:()=>adminService.listReviews(pending) }) }
-export function useReviewAction() { const qc=useQueryClient(); return { publish:useMutation({mutationFn:adminService.publishReview,onSuccess:()=>qc.invalidateQueries({queryKey:['admin','reviews']})}), unpublish:useMutation({mutationFn:adminService.unpublishReview,onSuccess:()=>qc.invalidateQueries({queryKey:['admin','reviews']})}), remove:useMutation({mutationFn:adminService.deleteReview,onSuccess:()=>qc.invalidateQueries({queryKey:['admin','reviews']})}) } }
+export function useReviewAction() {
+  const qc = useQueryClient()
+  const refreshReviews = () => {
+    void qc.invalidateQueries({ queryKey: ['admin', 'reviews'] })
+    void qc.invalidateQueries({ queryKey: ['courses'] })
+    void qc.invalidateQueries({ queryKey: ['public', 'reviews'] })
+  }
+  return {
+    publish: useMutation({ mutationFn: adminService.publishReview, onSuccess: refreshReviews }),
+    unpublish: useMutation({ mutationFn: adminService.unpublishReview, onSuccess: refreshReviews }),
+    remove: useMutation({ mutationFn: adminService.deleteReview, onSuccess: refreshReviews }),
+  }
+}
 export function useAdminSupportTickets() { return useQuery({queryKey:QUERY_KEYS.adminSupportTickets(),queryFn:adminService.listSupportTickets}) }
 export function useUpdateSupportTicket() { const qc=useQueryClient(); return useMutation({mutationFn:({id,data}:{id:string;data:UpdateSupportTicketRequest})=>adminService.updateSupportTicket(id,data),onSuccess:()=>qc.invalidateQueries({queryKey:QUERY_KEYS.adminSupportTickets()})}) }
 export function useAdminSettings() { return useQuery({queryKey:QUERY_KEYS.adminSettings(),queryFn:adminService.listSettings}) }
@@ -385,12 +405,12 @@ export function useLessonResourceUpload() { return useMutation({mutationFn:({les
 export function useUpdateLessonResource() { const qc=useQueryClient(); return useMutation({mutationFn:({id,data}:{id:string;data:UpdateLessonResourceRequest})=>adminService.updateLessonResource(id,data),onSuccess:()=>qc.invalidateQueries({queryKey:QUERY_KEYS.adminCourses()})}) }
 export function useDeleteLessonResource() { const qc=useQueryClient(); return useMutation({mutationFn:adminService.deleteLessonResource,onSuccess:()=>{qc.invalidateQueries({queryKey:QUERY_KEYS.adminCourses()});qc.invalidateQueries({queryKey:['admin','lessons']})}}) }
 export function useLessonResourceDownload() { return useMutation({ mutationFn: adminService.getLessonResourceDownloadUrl }) }
-export function useAdminLesson(id: string | null, pollMedia = false) { return useQuery({ queryKey: ['admin','lessons',id], queryFn: () => adminService.getLesson(id!), enabled: !!id, refetchOnMount: 'always', refetchInterval: pollMedia ? query => { const status = (query.state.data as AdminLessonDetail | undefined)?.mediaAsset?.status?.toUpperCase(); return status === 'UPLOADING' || status === 'PROCESSING' ? 3000 : false } : false }) }
+export function useAdminLesson(id: string | null, pollMedia = false) { return useQuery({ queryKey: ['admin','lessons',id], queryFn: () => adminService.getLesson(id!), enabled: !!id, refetchOnMount: 'always', refetchInterval: pollMedia ? query => { const lesson = query.state.data as AdminLessonDetail | undefined; const status = lesson?.mediaAsset?.status?.toUpperCase(); const uploadStatus = lesson?.videoUpload?.status; return status === 'UPLOADING' || status === 'PROCESSING' || uploadStatus === 'WAITING' || uploadStatus === 'PROCESSING' ? 3000 : false } : false }) }
 
 export function useUpdateMediaAsset() {
   const qc = useQueryClient()
   return useMutation({
     mutationFn: ({ id, data }: { id: string; data: UpdateMediaAssetRequest }) => adminService.updateMediaAsset(id, data),
-    onSuccess: () => qc.invalidateQueries({ queryKey: QUERY_KEYS.adminCourses() }),
+    onSuccess: () => qc.invalidateQueries({ queryKey: ['admin'] }),
   })
 }

@@ -54,6 +54,7 @@ public class PendingCartOrderService {
 
   private static final long ORDER_EXPIRY_SECONDS = Duration.ofMinutes(30).getSeconds();
 
+  private final CheckoutCourseSelectionService courseSelectionService;
   private final CurrentUserService currentUserService;
   private final CourseRepository courseRepository;
   private final CollectionRepository collectionRepository;
@@ -121,6 +122,14 @@ public class PendingCartOrderService {
           HttpStatus.CONFLICT, "A selected collection contains an unavailable course");
     }
 
+    courseSelectionService.validate(
+        java.util.stream.Stream.concat(
+                coursesById.values().stream(),
+                collectionCoursesForCart.stream()
+                    .filter(row -> !row.getCollection().isCreditBased())
+                    .map(CollectionCourse::getCourse))
+            .toList());
+
     Set<UUID> collectionCourseIdsInCart = new HashSet<>();
     for (CollectionCourse cc : collectionCoursesForCart) {
       if (!cc.getCollection().isCreditBased()) {
@@ -148,9 +157,12 @@ public class PendingCartOrderService {
       for (var row : collectionCoursesForCart) {
         var program = row.getCollection();
         if (program.isCreditBased()
-            && row.getCourse().getTemplate().getId().equals(course.getTemplate().getId())
+            && row.getTemplate().getId().equals(course.getTemplate().getId())
             && (!Boolean.FALSE.equals(row.getIsMandatory())
-                || course.getCredits() <= program.getElectiveCreditLimit())) {
+                || course
+                        .getCredits()
+                        .compareTo(BigDecimal.valueOf(program.getElectiveCreditLimit()))
+                    <= 0)) {
           throw new ResponseStatusException(
               HttpStatus.CONFLICT,
               "This course can be registered through the selected program; "
@@ -208,8 +220,9 @@ public class PendingCartOrderService {
               && (item.mandatory()
                   || budget.remaining() == null
                   || com.gii.common.service.payment.ProgramSnapshotService.courseCredits(
-                          entitlement, course)
-                      <= budget.remaining())) {
+                              entitlement, course)
+                          .compareTo(budget.remaining())
+                      <= 0)) {
             throw new ResponseStatusException(
                 HttpStatus.CONFLICT,
                 "Open My Programs to register for this course using your program access");
@@ -446,6 +459,9 @@ public class PendingCartOrderService {
           throw new ResponseStatusException(
               HttpStatus.BAD_REQUEST, "Duplicate collection found in cart");
         }
+      } else {
+        throw new ResponseStatusException(
+            HttpStatus.BAD_REQUEST, "Use semester enrollment checkout for a semester purchase");
       }
     }
   }

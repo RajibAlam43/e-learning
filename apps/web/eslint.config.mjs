@@ -5,5 +5,6 @@ import nextTypeScript from 'eslint-config-next/typescript'
 export default defineConfig([
   ...nextVitals,
   ...nextTypeScript,
-  globalIgnores(['.next/**', 'node_modules/**', 'src/types/api.ts', 'next-env.d.ts']),
+  globalIgnores([
+    "public/pdfjs/**",'.next/**', 'node_modules/**', 'src/types/api.ts', 'next-env.d.ts']),
 ])

@@ -32,6 +32,7 @@ import com.gii.common.enums.WaiverStatus;
 import com.gii.common.repository.academic.AcademicAchievementRepository;
 import com.gii.common.repository.collection.CollectionEnrollmentRepository;
 import com.gii.common.service.payment.ProgramSnapshotService;
+import java.math.BigDecimal;
 import java.time.Instant;
 import java.util.List;
 import java.util.UUID;
@@ -108,7 +109,8 @@ class GraduationApiIt extends AbstractAdminApiIntegrationTest {
     waivers.review(
         w.id(),
         admin.getId(),
-        new ReviewWaiverRequest(WaiverStatus.APPROVED, "Evidence verified", 3, null));
+        new ReviewWaiverRequest(
+            WaiverStatus.APPROVED, "Evidence verified", BigDecimal.valueOf(3), null));
   }
 
   @Test
@@ -142,19 +144,19 @@ class GraduationApiIt extends AbstractAdminApiIntegrationTest {
     final var elective =
         course("Elective", "graduation-cap-elective", admin, PublishStatus.PUBLISHED);
     final var unrelated = course("Other", "graduation-unrelated", admin, PublishStatus.PUBLISHED);
-    elective.getTemplate().setCredits(2);
+    elective.getTemplate().setCredits(BigDecimal.valueOf(2));
     courseTemplateRepository.saveAndFlush(elective.getTemplate());
     final var p = program(admin, "graduation-cap-program", 5, 2, core, elective);
     join(learner, p);
-    elective.getTemplate().setCredits(3);
+    elective.getTemplate().setCredits(BigDecimal.valueOf(3));
     courseTemplateRepository.saveAndFlush(elective.getTemplate());
     award(learner, core);
     award(learner, elective);
     award(learner, unrelated);
     final var r = progress.get(learner.getId());
-    assertThat(r.academicRecord().totalCredits()).isEqualTo(9);
+    assertThat(r.academicRecord().totalCredits()).isEqualByComparingTo("9");
     final var report = r.programs().getFirst();
-    assertThat(report.creditProgress().earnedCredits()).isEqualTo(5);
+    assertThat(report.creditProgress().earnedCredits()).isEqualByComparingTo("5");
     assertThat(report.courses()).hasSize(2);
     assertThat(
             report.courses().stream()
@@ -162,7 +164,7 @@ class GraduationApiIt extends AbstractAdminApiIntegrationTest {
                 .findFirst()
                 .orElseThrow()
                 .countedCredits())
-        .isEqualTo(2);
+        .isEqualByComparingTo("2");
     assertThat(report.canRequestCertificate()).isTrue();
   }
 
@@ -185,7 +187,7 @@ class GraduationApiIt extends AbstractAdminApiIntegrationTest {
                 .build());
     award(learner, cohort);
     final var r = progress.get(learner.getId());
-    assertThat(r.academicRecord().totalCredits()).isEqualTo(3);
+    assertThat(r.academicRecord().totalCredits()).isEqualByComparingTo("3");
     assertThat(r.programs()).allSatisfy(p -> assertThat(p.requirementsMet()).isTrue());
   }
 
@@ -287,7 +289,8 @@ class GraduationApiIt extends AbstractAdminApiIntegrationTest {
     final var r = progress.getProgram(learner.getId(), p.getId());
     assertThat(r.requirementsMet()).isTrue();
     assertThat(r.canRequestCertificate()).isFalse();
-    assertThat(progress.get(learner.getId()).academicRecord().totalCredits()).isEqualTo(3);
+    assertThat(progress.get(learner.getId()).academicRecord().totalCredits())
+        .isEqualByComparingTo("3");
     e.setCompletedAt(Instant.now().minusSeconds(60));
     enrollments.saveAndFlush(e);
     // Exercise the backfill method against this test's transaction-visible fixture.

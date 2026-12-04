@@ -42,7 +42,8 @@ public class QuizAccessService {
         quizRepository
             .findByIdAndStatus(quizId, PublishStatus.PUBLISHED)
             .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Quiz not found"));
-    if (quiz.getSection().getStatus() != PublishStatus.PUBLISHED) {
+    if (quiz.getSection().getCourse() == null
+        || quiz.getSection().getStatus() != PublishStatus.PUBLISHED) {
       throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Quiz not found");
     }
     return quiz;
@@ -52,11 +53,10 @@ public class QuizAccessService {
     Enrollment enrollment =
         enrollmentRepository
             .findByUserIdAndCourseIdAndStatus(userId, courseId, EnrollmentStatus.ACTIVE)
-            .orElseThrow(
-                () ->
-                    new ResponseStatusException(
-                        HttpStatus.FORBIDDEN, "You do not have access to this quiz"));
-    if (!enrollment.getCourse().getTemplate().getId().equals(quiz.getSection().getTemplate().getId())) {
+            .orElseThrow(() ->
+                new ResponseStatusException(
+                    HttpStatus.FORBIDDEN, "You do not have access to this quiz"));
+    if (!enrollment.getCourse().getId().equals(quiz.getSection().getCourse().getId())) {
       throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Quiz not found in course");
     }
     curriculumAccessService.requireSectionAccess(
@@ -67,8 +67,8 @@ public class QuizAccessService {
   public Enrollment requireActiveEnrollment(UUID userId, Quiz quiz) {
     var enrollments =
         enrollmentRepository
-            .findByUserIdAndTemplateIdAndStatus(
-                userId, quiz.getSection().getTemplate().getId(), EnrollmentStatus.ACTIVE)
+            .findByUserIdAndContentCourseIdAndStatus(
+                userId, quiz.getSection().getCourse().getId(), EnrollmentStatus.ACTIVE)
             .stream()
             .filter(e -> !curriculumAccessService.isEnrollmentExpired(e, Instant.now()))
             .toList();
@@ -80,10 +80,9 @@ public class QuizAccessService {
     Enrollment enrollment =
         enrollments.stream()
             .findFirst()
-            .orElseThrow(
-                () ->
-                    new ResponseStatusException(
-                        HttpStatus.FORBIDDEN, "You do not have access to this quiz"));
+            .orElseThrow(() ->
+                new ResponseStatusException(
+                    HttpStatus.FORBIDDEN, "You do not have access to this quiz"));
     curriculumAccessService.requireSectionAccess(
         quiz.getSection(), enrollment, Instant.now(), "Quiz");
     return enrollment;
@@ -93,11 +92,7 @@ public class QuizAccessService {
     Enrollment enrollment = attempt.getEnrollment();
     boolean matchesUser = enrollment.getUser().getId().equals(userId);
     boolean matchesTemplate =
-        enrollment
-            .getCourse()
-            .getTemplate()
-            .getId()
-            .equals(attempt.getQuiz().getSection().getTemplate().getId());
+        enrollment.getCourse().getId().equals(attempt.getQuiz().getSection().getCourse().getId());
     if (!matchesUser
         || !matchesTemplate
         || enrollment.getStatus() != EnrollmentStatus.ACTIVE

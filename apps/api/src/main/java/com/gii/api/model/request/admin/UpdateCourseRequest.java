@@ -6,6 +6,7 @@ import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Positive;
+import jakarta.validation.constraints.PositiveOrZero;
 import jakarta.validation.constraints.Size;
 import java.math.BigDecimal;
 import java.time.Instant;
@@ -20,7 +21,13 @@ import lombok.Setter;
 @Setter
 @NoArgsConstructor
 public class UpdateCourseRequest {
-  @Positive private Integer credits;
+  @Positive private BigDecimal credits;
+
+  @PositiveOrZero private Integer lessonCount;
+  @PositiveOrZero private Integer videoCount;
+  @PositiveOrZero private Integer quizCount;
+  @PositiveOrZero private Integer liveSessionCount;
+  @PositiveOrZero private Integer recordedHoursCount;
 
   @Setter(AccessLevel.NONE)
   private UUID semesterId;

@@ -47,6 +47,10 @@ public class QuizQuestionsService {
     return buildResponse(quiz, enrollment);
   }
 
+  public QuizQuestionsResponse preview(Quiz quiz) {
+    return buildResponse(quiz, null);
+  }
+
   private QuizQuestionsResponse buildResponse(Quiz quiz, Enrollment enrollment) {
     List<QuizQuestion> questions = questionRepository.findByQuizIdOrderByPositionAsc(quiz.getId());
     Map<UUID, List<QuizChoice>> choicesByQuestion =
@@ -56,8 +60,10 @@ public class QuizQuestionsService {
             .collect(Collectors.groupingBy(choice -> choice.getQuestion().getId()));
 
     List<QuizAttempt> attempts =
-        attemptRepository.findByQuizIdAndEnrollmentIdOrderByAttemptNoDesc(
-            quiz.getId(), enrollment.getId());
+        enrollment == null
+            ? List.of()
+            : attemptRepository.findByQuizIdAndEnrollmentIdOrderByAttemptNoDesc(
+                quiz.getId(), enrollment.getId());
     int totalAttempts = attempts.size();
     int remainingAttempts = Math.max(quiz.getMaxAttempts() - totalAttempts, 0);
     Integer bestScore =
@@ -69,33 +75,30 @@ public class QuizQuestionsService {
 
     List<QuizQuestionResponse> questionResponses =
         questions.stream()
-            .map(
-                question ->
-                    QuizQuestionResponse.builder()
-                        .questionId(question.getId())
-                        .position(question.getPosition())
-                        .questionText(
-                            localizedContentService.text(
-                                question.getQuestionText(), question.getQuestionTextEn()))
-                        .questionType(question.getQuestionType())
-                        .points(question.getPoints())
-                        .choices(
-                            choicesByQuestion.getOrDefault(question.getId(), List.of()).stream()
-                                .sorted(Comparator.comparing(QuizChoice::getChoiceText))
-                                // Never expose correctness before submission.
-                                .map(
-                                    choice ->
-                                        QuizChoiceResponse.builder()
-                                            .choiceId(choice.getId())
-                                            .choiceText(
-                                                localizedContentService.text(
-                                                    choice.getChoiceText(),
-                                                    choice.getChoiceTextEn()))
-                                            .isCorrect(null)
-                                            .build())
-                                .toList())
-                        .showAsShuffled(false)
-                        .build())
+            .map(question ->
+                QuizQuestionResponse.builder()
+                    .questionId(question.getId())
+                    .position(question.getPosition())
+                    .questionText(
+                        localizedContentService.text(
+                            question.getQuestionText(), question.getQuestionTextEn()))
+                    .questionType(question.getQuestionType())
+                    .points(question.getPoints())
+                    .choices(
+                        choicesByQuestion.getOrDefault(question.getId(), List.of()).stream()
+                            .sorted(Comparator.comparing(QuizChoice::getChoiceText))
+                            // Never expose correctness before submission.
+                            .map(choice ->
+                                QuizChoiceResponse.builder()
+                                    .choiceId(choice.getId())
+                                    .choiceText(
+                                        localizedContentService.text(
+                                            choice.getChoiceText(), choice.getChoiceTextEn()))
+                                    .isCorrect(null)
+                                    .build())
+                            .toList())
+                    .showAsShuffled(false)
+                    .build())
             .toList();
 
     return QuizQuestionsResponse.builder()

@@ -12,4 +12,6 @@ public interface MuxVideoUploadRepository extends JpaRepository<MuxVideoUpload, 
   Optional<MuxVideoUpload> findByAssetId(String assetId);
 
   Optional<MuxVideoUpload> findFirstByLessonIdOrderByCreatedAtDesc(UUID lessonId);
+
+  void deleteByLessonId(UUID lessonId);
 }

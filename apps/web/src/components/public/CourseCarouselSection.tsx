@@ -7,46 +7,46 @@ import { useTranslations } from 'next-intl'
 import { useFeaturedCourses } from '@/hooks/useCourses'
 import { Skeleton } from '@/components/ui/skeleton'
 import {
-  Star,
-  Clock,
-  MonitorPlay,
-  Users,
   ChevronRight,
   ChevronLeft,
 } from 'lucide-react'
+import type { CourseSummary } from '@/types'
+import { stripProgramTypeSuffix } from '@/lib/utils'
+import { CourseContentCounts } from './CourseContentCounts'
+import { CourseRating } from './CourseRating'
 
 const AUTOPLAY_INTERVAL = 4000
 
 function CarouselCard({
   image,
-  badge,
+  studyMode,
   rating,
   reviewCount,
   title,
-  duration,
-  videos,
-  liveClasses,
+  content,
+  programs,
   price,
   buttonStyle,
   href,
   t,
 }: {
   image: string
-  badge: string
+  studyMode: CourseSummary['studyMode']
   rating: number
   reviewCount: number
   title: string
-  duration: string
-  videos: number
-  liveClasses: number
+  content: CourseSummary
+  programs?: CourseSummary['programs']
   price: string
   buttonStyle: 'blue' | 'gold'
   href: string
   t: ReturnType<typeof useTranslations>
 }) {
+  const tBadge = useTranslations('courses.badge')
+  const isCohortBased = studyMode !== 'SELF_PACED'
   return (
     <article
-      className="shrink-0 w-full snap-center overflow-hidden rounded-lg bg-white transition-all duration-300 hover:scale-[1.02] hover:shadow-lg md:w-[400px]"
+      className="shrink-0 w-full snap-center overflow-hidden rounded-lg bg-white transition-all duration-300 hover:scale-[1.02] hover:shadow-lg first:ml-auto last:mr-auto md:w-[400px]"
     >
       <div className="relative h-[274px] overflow-hidden">
         <Image
@@ -56,36 +56,31 @@ function CarouselCard({
           className="object-cover"
           sizes="400px"
         />
-        <span className="absolute left-4 top-4 z-10 rounded bg-[#b45309] px-2 py-1 font-sans text-xs font-medium leading-5 text-[var(--color-gold-50)]">
-          {badge}
+        <span className={`absolute left-4 top-4 z-10 rounded px-2 py-1 font-sans text-xs font-medium leading-5 ${isCohortBased ? 'bg-[#b45309] text-[#fffbeb]' : 'bg-[#f4f9ff] text-[#3b82f6]'}`}>
+          {isCohortBased ? tBadge('cohortBased') : tBadge('selfPaced')}
         </span>
       </div>
       <div className="flex flex-col gap-4 p-6">
-        <div className="flex flex-col gap-1">
-          <div className="flex items-center gap-1">
-            <Star className="h-4 w-4 fill-amber-500 text-amber-500" />
-            <span className="font-sans text-sm leading-[150%] text-[var(--color-text-headline-primary)]">
-              {rating} ({reviewCount})
-            </span>
+        {programs && programs.length > 0 && (
+          <div className="flex min-w-0 flex-wrap gap-1.5">
+            {programs.map((program) => (
+              <Link
+                key={program.id}
+                href={`/programs/${program.slug}`}
+                className="rounded-full bg-[#fffbeb] px-2.5 py-1 font-sans text-xs font-semibold text-[#876103] no-underline transition-colors hover:bg-[#fef3c7]"
+              >
+                {stripProgramTypeSuffix(program.title ?? '')}
+              </Link>
+            ))}
           </div>
+        )}
+        <div className="flex flex-col gap-1">
+          <CourseRating averageRating={rating} totalReviews={reviewCount} />
           <h3 className="font-heading text-2xl font-medium leading-8 text-[var(--color-secondary-blue-500)]">
             {title}
           </h3>
         </div>
-        <div className="flex flex-wrap gap-x-3 gap-y-2 font-sans text-sm leading-[150%] text-[#6b6b68]">
-          <span className="flex items-center gap-1">
-            <Clock className="h-4 w-4" />
-            {duration}
-          </span>
-          <span className="flex items-center gap-1">
-            <MonitorPlay className="h-4 w-4" />
-            {videos} {t('videos')}
-          </span>
-          <span className="flex items-center gap-1">
-            <Users className="h-4 w-4" />
-            {liveClasses} {t('liveClass')}
-          </span>
-        </div>
+        <CourseContentCounts course={content} />
         <div className="flex items-center justify-between gap-5">
           <span className="font-sans text-lg font-semibold leading-6 text-[#806600]">
             {price}
@@ -224,6 +219,7 @@ export function CourseCarouselSection() {
 
   const startAutoplay = useCallback(() => {
     stopAutoplay()
+    if (countRef.current < 2) return
     timerRef.current = setInterval(() => {
       if (!scrollRef.current || !countRef.current) return
       goTo(activeIdxRef.current + 1)
@@ -286,13 +282,12 @@ export function CourseCarouselSection() {
                 <CarouselCard
                   key={course.id ?? idx}
                   image={course.thumbnailUrl ?? '/images/manuscript-7.png'}
-                  badge={course.level ?? 'POPULAR'}
-                  rating={0}
-                  reviewCount={0}
+                  studyMode={course.studyMode}
+                  rating={course.averageRating ?? 0}
+                  reviewCount={course.totalReviews ?? 0}
                   title={course.title ?? ''}
-                  duration="—"
-                  videos={0}
-                  liveClasses={0}
+                  content={course}
+                  programs={course.programs}
                   price={isFree ? 'Free' : `${course.priceBdt?.toLocaleString() ?? 0} BDT`}
                   buttonStyle="gold"
                   href={`/courses/${course.slug ?? course.id}`}
@@ -302,6 +297,8 @@ export function CourseCarouselSection() {
             })}
           </div>
 
+          {(coursesData?.length ?? 0) > 1 && (
+          <>
           <button
             type="button"
             onClick={() => handleNav('left')}
@@ -318,6 +315,8 @@ export function CourseCarouselSection() {
           >
             <ChevronRight className="h-8 w-8 text-[var(--color-text-headline-primary)]" />
           </button>
+          </>
+          )}
         </div>
 
         <div className="mt-6 flex justify-center">

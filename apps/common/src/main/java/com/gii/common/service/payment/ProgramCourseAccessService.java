@@ -18,6 +18,8 @@ import org.springframework.transaction.annotation.Transactional;
 public class ProgramCourseAccessService {
   private final EnrollmentRepository enrollments;
   private final ProgramCourseRegistrationRepository registrations;
+  private final com.gii.common.repository.academic.SemesterCourseRegistrationRepository
+      semesterRegistrations;
 
   public void prepare(Enrollment e, Instant now) {
     if (e.isProgramAccessManaged()) {
@@ -46,16 +48,19 @@ public class ProgramCourseAccessService {
   }
 
   public void lockManagedEnrollments(UUID userId) {
-    registrations.findByUser(userId).stream()
-        .map(r -> r.getEnrollment().getCourse().getId())
+    java.util.stream.Stream.concat(
+            registrations.findByUser(userId).stream().map(r -> r.getEnrollment()),
+            semesterRegistrations.findByUser(userId).stream().map(r -> r.getEnrollment()))
+        .map(e -> e.getCourse().getId())
         .distinct()
         .sorted()
         .forEach(id -> enrollments.findByUserIdAndCourseIdForUpdate(userId, id));
   }
 
   public void refreshUser(UUID userId) {
-    registrations.findByUser(userId).stream()
-        .map(r -> r.getEnrollment())
+    java.util.stream.Stream.concat(
+            registrations.findByUser(userId).stream().map(r -> r.getEnrollment()),
+            semesterRegistrations.findByUser(userId).stream().map(r -> r.getEnrollment()))
         .distinct()
         .forEach(e -> refresh(e, Instant.now()));
   }
@@ -80,6 +85,23 @@ public class ProgramCourseAccessService {
         continue;
       }
       Instant end = earlier(r.getAccessExpiresAt(), p.getExpiresAt());
+      if (end != null && !end.isAfter(now)) {
+        continue;
+      }
+      if (!valid) {
+        valid = true;
+        latest = end;
+      } else if (latest != null && (end == null || end.isAfter(latest))) {
+        latest = end;
+      }
+    }
+    for (var r :
+        semesterRegistrations.findByEnrollmentIdAndStatus(
+            e.getId(), ProgramRegistrationStatus.ACTIVE)) {
+      if (!r.getSemesterEnrollment().isActive()) {
+        continue;
+      }
+      Instant end = r.getAccessExpiresAt();
       if (end != null && !end.isAfter(now)) {
         continue;
       }

@@ -23,6 +23,9 @@ export const QUERY_KEYS = {
   instructors: (params?: object) => ['instructors', params] as const,
   instructor: (id: string) => ['instructors', id] as const,
 
+  // Programs (public collection detail)
+  program: (slug: string) => ['programs', slug] as const,
+
   // Students (admin)
   students: (params?: object) => ['admin', 'students', params] as const,
 

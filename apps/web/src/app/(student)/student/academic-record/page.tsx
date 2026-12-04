@@ -1,2 +1,2 @@
-import { AcademicProgressView } from '@/components/academic/AcademicProgressView'
-export default function AcademicRecordPage() { return <AcademicProgressView /> }
+import { redirect } from 'next/navigation'
+export default function AcademicRecordPage() { redirect('/student/certificates?tab=academic') }

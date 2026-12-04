@@ -151,10 +151,11 @@ class PrerequisitesAndWaiversApiIt extends AbstractAdminApiIntegrationTest {
         waivers.create(
             learner.getId(), new CreateWaiverRequest(required.getTemplate().getId(), reason, null));
     var decision =
-        new ReviewWaiverRequest(WaiverStatus.APPROVED, "Equivalent curriculum verified", 3, null);
+        new ReviewWaiverRequest(
+            WaiverStatus.APPROVED, "Equivalent curriculum verified", BigDecimal.valueOf(3), null);
     var approved = waivers.review(w.id(), admin.getId(), decision);
     waivers.review(w.id(), admin.getId(), decision);
-    assertThat(approved.awardedCredits()).isEqualTo(3);
+    assertThat(approved.awardedCredits()).isEqualByComparingTo("3");
     assertThat(awards.findByUserIdOrderByAchievedAtDesc(learner.getId()))
         .hasSize(1)
         .allSatisfy(a -> assertThat(a.getSource()).isEqualTo(AcademicAchievementSource.EXEMPTION));
@@ -241,19 +242,21 @@ class PrerequisitesAndWaiversApiIt extends AbstractAdminApiIntegrationTest {
     waivers.review(
         w.id(),
         admin.getId(),
-        new ReviewWaiverRequest(WaiverStatus.REJECTED, "Please provide a transcript", 3, null));
+        new ReviewWaiverRequest(
+            WaiverStatus.REJECTED, "Please provide a transcript", BigDecimal.valueOf(3), null));
     assertThat(awards.findByUserIdOrderByAchievedAtDesc(learner.getId())).isEmpty();
     var again =
         waivers.create(
             learner.getId(),
             new CreateWaiverRequest(c.getTemplate().getId(), "Transcript supplied", null));
-    c.setCredits(4);
+    c.setCredits(BigDecimal.valueOf(4));
     courseRepository.saveAndFlush(c);
     assertThatThrownBy(() ->
             waivers.review(
                 again.id(),
                 admin.getId(),
-                new ReviewWaiverRequest(WaiverStatus.APPROVED, "Verified", 3, null)))
+                new ReviewWaiverRequest(
+                    WaiverStatus.APPROVED, "Verified", BigDecimal.valueOf(3), null)))
         .hasMessageContaining("credits changed");
   }
 
@@ -273,8 +276,9 @@ class PrerequisitesAndWaiversApiIt extends AbstractAdminApiIntegrationTest {
         waivers.review(
             w.id(),
             admin.getId(),
-            new ReviewWaiverRequest(WaiverStatus.APPROVED, "Verified", 3, null));
-    assertThat(result.awardedCredits()).isEqualTo(3);
+            new ReviewWaiverRequest(
+                WaiverStatus.APPROVED, "Verified", BigDecimal.valueOf(3), null));
+    assertThat(result.awardedCredits()).isEqualByComparingTo("3");
     assertThat(awards.findByUserIdOrderByAchievedAtDesc(learner.getId()))
         .hasSize(1)
         .allSatisfy(a -> assertThat(a.getSource()).isEqualTo(AcademicAchievementSource.COMPLETION));
@@ -301,7 +305,9 @@ class PrerequisitesAndWaiversApiIt extends AbstractAdminApiIntegrationTest {
         waivers.create(
             learner.getId(), new CreateWaiverRequest(c.getTemplate().getId(), reason, null));
     waivers.review(
-        w.id(), admin.getId(), new ReviewWaiverRequest(WaiverStatus.APPROVED, "Verified", 3, null));
+        w.id(),
+        admin.getId(),
+        new ReviewWaiverRequest(WaiverStatus.APPROVED, "Verified", BigDecimal.valueOf(3), null));
     assertThat(ce.getCompletedAt()).isNotNull();
     assertThat(enrollmentRepository.findByUserIdAndCourseId(learner.getId(), c.getId())).isEmpty();
   }
@@ -405,7 +411,10 @@ class PrerequisitesAndWaiversApiIt extends AbstractAdminApiIntegrationTest {
                   setup.get(2),
                   setup.get(0),
                   new ReviewWaiverRequest(
-                      WaiverStatus.APPROVED, "Verified equivalent study", 3, null));
+                      WaiverStatus.APPROVED,
+                      "Verified equivalent study",
+                      BigDecimal.valueOf(3),
+                      null));
             });
         var second =
             executor.submit(() -> {

@@ -35,10 +35,31 @@ public class CollectionCourse {
   private Collection collection;
 
   @JsonIgnore
-  @ManyToOne(fetch = FetchType.LAZY, optional = false)
-  @MapsId("courseOfferingId")
-  @JoinColumn(name = "course_offering_id", nullable = false)
+  @ManyToOne(fetch = FetchType.LAZY)
+  @JoinColumn(name = "linked_course_offering_id")
   private Course course;
+
+  @JsonIgnore
+  @ManyToOne(fetch = FetchType.LAZY, optional = false)
+  @JoinColumn(name = "course_template_id", nullable = false)
+  private com.gii.common.entity.course.CourseTemplate template;
+
+  public com.gii.common.entity.course.CourseTemplate getTemplate() {
+    return template == null && course != null ? course.getTemplate() : template;
+  }
+
+  @jakarta.persistence.PrePersist
+  private void initializeMembership() {
+    if (template == null && course != null) {
+      template = course.getTemplate();
+    }
+    if (id == null) {
+      id = new CollectionCourseId();
+    }
+    if (id.getCourseOfferingId() == null) {
+      id.setCourseOfferingId(course == null ? template.getId() : course.getId());
+    }
+  }
 
   @Column(name = "position", nullable = false)
   private Integer position;
@@ -46,4 +67,10 @@ public class CollectionCourse {
   @Column(name = "is_mandatory", nullable = false)
   @Builder.Default
   private Boolean isMandatory = true;
+
+  /**
+   * Free-text curriculum grouping shown on the program details page (e.g. "Term 1: Foundations").
+   */
+  @Column(name = "term_label")
+  private String termLabel;
 }

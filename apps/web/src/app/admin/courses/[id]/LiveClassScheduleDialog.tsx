@@ -1,5 +1,7 @@
 'use client'
 
+import { staffErrorMessage } from '@/lib/staff-errors'
+
 import { useState } from 'react'
 import { curriculumError } from '@/services/curriculum-items.service'
 import { toast } from 'sonner'
@@ -88,6 +90,8 @@ export function LiveClassScheduleDialog({ courseId, item, onClose }: LiveClassSc
       toast.success(rescheduling ? 'Live class rescheduled' : 'Live class scheduled')
       onClose()
     } catch (cause) {
+      staffErrorMessage(cause)
+
       const message = curriculumError(cause)
       setError(message)
       toast.error(message)

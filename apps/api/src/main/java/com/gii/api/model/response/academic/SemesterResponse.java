@@ -12,7 +12,11 @@ public record SemesterResponse(
     Instant endsAt,
     Instant registrationStartsAt,
     Instant registrationEndsAt,
-    String status) {
+    String status,
+    boolean enrollmentEnabled,
+    java.math.BigDecimal enrollmentPriceBdt,
+    java.math.BigDecimal creditLimit,
+    boolean registrationOpen) {
   public static SemesterResponse from(Semester semester) {
     Instant now = Instant.now();
     String status =
@@ -32,6 +36,12 @@ public record SemesterResponse(
         semester.getEndsAt(),
         semester.getRegistrationStartsAt(),
         semester.getRegistrationEndsAt(),
-        status);
+        status,
+        semester.isEnrollmentEnabled(),
+        semester.getEnrollmentPriceBdt(),
+        semester.getCreditLimit(),
+        !now.isBefore(semester.getRegistrationStartsAt())
+            && now.isBefore(semester.getRegistrationEndsAt())
+            && now.isBefore(semester.getEndsAt()));
   }
 }

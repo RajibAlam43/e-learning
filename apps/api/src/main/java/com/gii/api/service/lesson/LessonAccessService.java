@@ -44,7 +44,8 @@ public class LessonAccessService {
             .findById(lessonId)
             .orElseThrow(
                 () -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Lesson not found"));
-    if (lesson.getStatus() != PublishStatus.PUBLISHED
+    if (lesson.getSection().getCourse() == null
+        || lesson.getStatus() != PublishStatus.PUBLISHED
         || lesson.getSection().getStatus() != PublishStatus.PUBLISHED) {
       throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Lesson not found");
     }
@@ -54,8 +55,8 @@ public class LessonAccessService {
   public Enrollment requireActiveEnrollment(UUID userId, Lesson lesson) {
     var enrollments =
         enrollmentRepository
-            .findByUserIdAndTemplateIdAndStatus(
-                userId, lesson.getSection().getTemplate().getId(), EnrollmentStatus.ACTIVE)
+            .findByUserIdAndContentCourseIdAndStatus(
+                userId, lesson.getSection().getCourse().getId(), EnrollmentStatus.ACTIVE)
             .stream()
             .filter(e -> !curriculumAccessService.isEnrollmentExpired(e, Instant.now()))
             .toList();
@@ -66,10 +67,9 @@ public class LessonAccessService {
     }
     return enrollments.stream()
         .findFirst()
-        .orElseThrow(
-            () ->
-                new ResponseStatusException(
-                    HttpStatus.FORBIDDEN, "You do not have access to this lesson"));
+        .orElseThrow(() ->
+            new ResponseStatusException(
+                HttpStatus.FORBIDDEN, "You do not have access to this lesson"));
   }
 
   public Enrollment requireActiveEnrollment(UUID userId, UUID courseId, Lesson lesson) {
@@ -77,10 +77,9 @@ public class LessonAccessService {
     Enrollment enrollment =
         enrollmentRepository
             .findByUserIdAndCourseIdAndStatus(userId, courseId, EnrollmentStatus.ACTIVE)
-            .orElseThrow(
-                () ->
-                    new ResponseStatusException(
-                        HttpStatus.FORBIDDEN, "You do not have access to this lesson"));
+            .orElseThrow(() ->
+                new ResponseStatusException(
+                    HttpStatus.FORBIDDEN, "You do not have access to this lesson"));
     curriculumAccessService.requireSectionAccess(
         lesson.getSection(), enrollment, Instant.now(), "Lesson");
     return enrollment;
@@ -92,7 +91,7 @@ public class LessonAccessService {
             .findById(courseId)
             .orElseThrow(
                 () -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Course not found"));
-    if (!course.getTemplate().getId().equals(lesson.getSection().getTemplate().getId())) {
+    if (!course.getId().equals(lesson.getSection().getCourse().getId())) {
       throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Lesson not found in course");
     }
   }

@@ -47,14 +47,17 @@ public class MediaPlaybackService {
     return getPlayback(lesson, enrollment);
   }
 
+  public MediaPlaybackResponse preview(Lesson lesson, Enrollment enrollment) {
+    return getPlayback(lesson, lesson.getSection().getCourse() == null ? null : enrollment);
+  }
+
   private MediaPlaybackResponse getPlayback(Lesson lesson, Enrollment enrollment) {
     MediaAsset mediaAsset =
         mediaAssetRepository
             .findByLessonId(lesson.getId())
-            .orElseThrow(
-                () ->
-                    new ResponseStatusException(
-                        HttpStatus.NOT_FOUND, "Media asset not found for lesson"));
+            .orElseThrow(() ->
+                new ResponseStatusException(
+                    HttpStatus.NOT_FOUND, "Media asset not found for lesson"));
 
     if (mediaAsset.getStatus() != MediaStatus.READY) {
       throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Media is not ready");

@@ -1,6 +1,7 @@
 'use client'
 
 import { Suspense, useEffect, useState } from 'react'
+import { useTranslations } from 'next-intl'
 import { useSearchParams } from 'next/navigation'
 import { useQueryClient } from '@tanstack/react-query'
 import Link from 'next/link'
@@ -17,12 +18,14 @@ function PaymentResultContent() {
 }
 
 function OrderResult({ orderId }: { orderId: string | null }) {
+  const t = useTranslations('enrollment')
   const queryClient = useQueryClient()
   const { user, isSessionReady, sessionError } = useAuthStore()
   const [retry, setRetry] = useState(0)
   const query = usePaymentStatus(orderId, user?.id, isSessionReady, retry)
   const order = query.data
   const view = paymentView(order)
+  const semester = order?.nextAction === 'SELECT_COURSES'
 
   useEffect(() => {
     if (view === 'complete') {
@@ -44,7 +47,7 @@ function OrderResult({ orderId }: { orderId: string | null }) {
 
   if (query.isPending) return <ResultShell><Loading /></ResultShell>
 
-  if (query.isError) return <ResultShell><Notice title='Unable to verify payment' message='Your payment status could not be confirmed. Try checking again before starting another payment.' /><Button variant='outline' className='mt-6' onClick={() => setRetry(value => value + 1)}>Check again</Button><Link href='/contact' className='mt-4 text-blue-700 underline'>Contact support</Link></ResultShell>
+  if (query.isError) return <ResultShell><Notice title='Unable to verify payment' message='Your payment status could not be confirmed. Try checking again before starting another payment.' /><Button variant='outline' className='mt-6' onClick={() => setRetry(value => value + 1)}>Check again</Button></ResultShell>
 
   const messages = {
     complete: ['Payment Successful!', 'You are now enrolled. You can start learning immediately.'],
@@ -60,14 +63,14 @@ function OrderResult({ orderId }: { orderId: string | null }) {
   return <ResultShell>
     {view === 'complete' ? <CheckCircle2 className='h-16 w-16 text-green-600' /> : <AlertCircle className='h-16 w-16 text-amber-600' />}
     <h1 className='mt-4 text-center font-heading text-2xl font-medium text-[#1c3873]'>{title}</h1>
-    <p role='status' className='mt-2 max-w-sm text-center text-sm text-[#5e5f5c]'>{message}</p>
+    <p role='status' className='mt-2 max-w-sm text-center text-sm text-[#5e5f5c]'>{view === 'complete' && semester ? t('paymentSuccess') : message}</p>
     <dl className='mt-6 grid w-full gap-3 rounded-2xl border border-gray-100 bg-white p-5 text-sm'>
       <div><dt className='text-slate-500'>Order ID</dt><dd className='break-all font-mono'>{orderId}</dd></div>
       {order?.totalAmount != null && <div><dt className='text-slate-500'>Order total</dt><dd>{order.currency ?? 'BDT'} {order.totalAmount.toLocaleString()}</dd></div>}
       {order?.provider && <div><dt className='text-slate-500'>Payment method</dt><dd>{order.provider}</dd></div>}
     </dl>
     <div className='mt-6 flex flex-wrap justify-center gap-3'>
-      {view === 'complete' ? <Link href='/student/courses'><Button className='btn-blue-gradient text-white'>Go to My Courses</Button></Link> : <Button variant='outline' disabled={query.isFetching} onClick={() => setRetry(value => value + 1)}>{query.isFetching ? 'Checking...' : 'Check again'}</Button>}
+      {view === 'complete' ? <Link href={semester && order?.actionUrl?.startsWith('/student/enrollment?') ? order.actionUrl : '/student/courses'}><Button className='btn-blue-gradient text-white'>{semester ? t('startSelecting') : 'Go to My Courses'}</Button></Link> : <Button variant='outline' disabled={query.isFetching} onClick={() => setRetry(value => value + 1)}>{query.isFetching ? 'Checking...' : 'Check again'}</Button>}
       <Link href='/courses'><Button variant='outline'>Browse courses</Button></Link>
     </div>
   </ResultShell>

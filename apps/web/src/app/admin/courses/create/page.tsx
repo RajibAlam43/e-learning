@@ -1,20 +1,20 @@
 'use client'
 
+import { staffErrorMessage } from '@/lib/staff-errors'
+
 import { useState, useEffect } from 'react'
 import { useRouter } from 'next/navigation'
-import { useForm, useWatch } from 'react-hook-form'
+import { useForm, useWatch, type FieldPath } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { toast } from 'sonner'
 import { ArrowLeft } from 'lucide-react'
 import Link from 'next/link'
 import { Button } from '@/components/ui/button'
-import { useCreateCourse, useAdminCategories } from '@/hooks/useAdmin'
-import { useCourse } from '@/hooks/useCourses'
+import { useCreateCourse, useAdminCategories, useAdminBlueprints } from '@/hooks/useAdmin'
 import { ROUTES } from '@/constants/routes'
 import { getYouTubeVideoId } from '@/lib/video-embed'
 
 import { courseSchema, type CourseFormValues } from '@/lib/course-create-schema'
-import { dateTimeInputToIso } from '@/lib/date-time'
 import { CreateCourseFields } from '@/components/admin/course/CreateCourseFields'
 
 function generateSlug(title: string): string {
@@ -47,14 +47,18 @@ export default function CourseCreatePage() {
       semesterId: '',
       title: '',
       slug: '',
-      priceBdt: 0,
-      isFree: false,
+
+
       level: 'BEGINNER',
       language: 'BN',
       studyMode: 'COHORT_BASED',
-      timezone: 'Asia/Dhaka',
-      capacity: 0,
-      accessDurationDays: 0,
+      lessonCount: 0,
+      videoCount: 0,
+      quizCount: 0,
+      liveSessionCount: 0,
+      recordedHoursCount: 0,
+
+
       categoryIds: [],
     },
   })
@@ -62,6 +66,10 @@ export default function CourseCreatePage() {
   const titleEn = useWatch({ control, name: 'titleEn' })
   const titleBn = useWatch({ control, name: 'title' })
   const isFree = useWatch({ control, name: 'isFree' })
+  const mode = useWatch({ control, name: 'studyMode' })
+  useEffect(() => {
+    for (const field of ['priceBdt', 'isFree', 'accessDurationDays'] as const) setValue(field, undefined)
+  }, [mode, setValue])
 
   // Auto-generate slug from whichever title field is filled.
   // English is primary now, so prefer it; fall back to Bangla.
@@ -85,14 +93,14 @@ export default function CourseCreatePage() {
 
   // useCourse hits GET /public/courses/{slug} — returns data if slug exists.
   // Only check when slug is non-empty and at least 3 chars (avoid noise).
-  const slugCheck = useCourse(debouncedSlug.length >= 3 ? debouncedSlug : '__skip__')
+  const blueprintList = useAdminBlueprints()
+  const slugCheck = { isLoading: blueprintList.isLoading, isError: blueprintList.isError, data: blueprintList.data?.find(course => course.slug === debouncedSlug) }
 
   useEffect(() => {
     if (!debouncedSlug) return
     if (slugCheck.isLoading) return
     if (slugCheck.isError) {
-      // 404 = slug is available — clear any previous error
-      clearErrors('slug')
+      setError('slug', { type: 'manual', message: 'Unable to check course slugs. Reload and try again.' })
       return
     }
     if (slugCheck.data) {
@@ -148,21 +156,19 @@ export default function CourseCreatePage() {
         shortDescriptionEn: values.shortDescriptionEn || undefined,
         description: values.description || undefined,
         descriptionEn: values.descriptionEn || undefined,
-        priceBdt: values.priceBdt,
-        isFree: values.isFree,
+        priceBdt: mode === 'SELF_PACED' ? values.priceBdt : undefined,
+        isFree: mode === 'SELF_PACED' ? values.isFree : undefined,
         level: values.level,
         language: values.language,
         studyMode: values.studyMode,
+        lessonCount: values.lessonCount,
+        videoCount: values.videoCount,
+        quizCount: values.quizCount,
+        liveSessionCount: values.liveSessionCount,
+        recordedHoursCount: values.recordedHoursCount,
         credits: values.credits ?? 3,
-        semesterId: values.semesterId || undefined,
         estimatedDurationMinutes: values.estimatedDurationMinutes || undefined,
-        timezone: values.timezone || undefined,
-        enrollmentStartsAt: dateTimeInputToIso(values.enrollmentStartsAt ?? '', values.timezone || 'Asia/Dhaka'),
-        enrollmentEndsAt: dateTimeInputToIso(values.enrollmentEndsAt ?? '', values.timezone || 'Asia/Dhaka'),
-        startsAt: dateTimeInputToIso(values.startsAt ?? '', values.timezone || 'Asia/Dhaka'),
-        endsAt: dateTimeInputToIso(values.endsAt ?? '', values.timezone || 'Asia/Dhaka'),
-        capacity: values.capacity || undefined,
-        accessDurationDays: values.accessDurationDays || undefined,
+        accessDurationDays: mode === 'SELF_PACED' ? values.accessDurationDays || undefined : undefined,
         courseOutcomes: splitLines(values.courseOutcomes),
         courseOutcomesEn: splitLines(values.courseOutcomesEn),
         requirements: splitLines(values.requirements),
@@ -179,22 +185,19 @@ export default function CourseCreatePage() {
       toast.success('Course created successfully')
       const id = (result as { courseId?: string })?.courseId
       if (id) {
-        router.push(ROUTES.admin.courseDetail(id))
+        router.push(result.blueprint ? `/admin/course-blueprints/${id}` : ROUTES.admin.courseDetail(id))
       } else {
         router.push(ROUTES.admin.courses)
       }
     } catch (err) {
-      // Try to extract a backend field-level error (422 validation) and surface
-      // a specific message; fall back to generic.
-      const e = err as { message?: string; status?: number; code?: string }
+      staffErrorMessage(err)
+
+      const e = err as import('@/types').ApiError
+      for (const field of e?.fields ?? []) setError(field.field as FieldPath<CourseFormValues>, { type: 'server', message: field.message })
       const msg = e?.message || 'Failed to create course'
       setSubmitError(msg)
       toast.error(msg)
-      if (e?.status === 422) {
-        // Backend rejected input — mark the form as touched so inline errors show.
-        // (Future: parse field-level errors from response and setError() each field.)
-        toast.warning('Some fields need attention. Check the form and try again.')
-      }
+
     }
   }
 
@@ -219,7 +222,7 @@ export default function CourseCreatePage() {
         <CreateCourseFields register={register} control={control} errors={errors}
           categories={categories} isFree={isFree}
           slugHint={slugCheck.isLoading && debouncedSlug ? 'Checking availability…'
-            : !errors.slug && debouncedSlug && !slugCheck.data && !slugCheck.isLoading
+            : !errors.slug && !slugCheck.isError && debouncedSlug && !slugCheck.data && !slugCheck.isLoading
               ? '✓ Slug is available' : undefined} />
 
         <div className="flex justify-end gap-3 border-t border-[#f0f0f0] pt-4">

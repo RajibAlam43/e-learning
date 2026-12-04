@@ -14,7 +14,7 @@ import lombok.Builder;
 @Builder
 public record RepeatCourseRequest(
     @NotBlank String slug,
-    @NotNull BigDecimal priceBdt,
+    @NotNull @jakarta.validation.constraints.PositiveOrZero BigDecimal priceBdt,
     @NotNull StudyMode studyMode,
     Boolean isFree,
     @Size(max = 80) String timezone,
@@ -24,4 +24,6 @@ public record RepeatCourseRequest(
     Instant endsAt,
     @Positive Integer capacity,
     @Positive Integer accessDurationDays,
-    UUID semesterId) {}
+    UUID semesterId,
+    Boolean copyContent,
+    UUID sourceOfferingId) {}

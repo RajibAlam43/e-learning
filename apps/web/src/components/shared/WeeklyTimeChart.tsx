@@ -21,6 +21,7 @@ const defaultData = [
 
 const WeeklyTimeChart = ({ title, data = defaultData, isLoading }: WeeklyTimeChartProps) => {
   const ui = useTranslations('privateUi')
+  const t = useTranslations('featuresUnavailable')
   if (isLoading) {
     return (
       <div className='w-full p-6 bg-white rounded-2xl shadow-[0px_2px_6px_0px_rgba(16,24,40,0.06)] animate-pulse'>
@@ -73,6 +74,7 @@ const WeeklyTimeChart = ({ title, data = defaultData, isLoading }: WeeklyTimeCha
           })}
         </div>
       </div>
+      <p className="text-sm leading-6 text-[#5e5f5c]">{t('unavailable')}</p>
     </div>
   )
 }

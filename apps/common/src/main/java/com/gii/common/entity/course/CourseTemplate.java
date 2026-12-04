@@ -12,6 +12,7 @@ import jakarta.persistence.FetchType;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.OneToOne;
 import jakarta.persistence.Table;
+import java.math.BigDecimal;
 import java.util.List;
 import lombok.AccessLevel;
 import lombok.Builder;
@@ -22,7 +23,7 @@ import lombok.experimental.SuperBuilder;
 import org.hibernate.annotations.JdbcTypeCode;
 import org.hibernate.type.SqlTypes;
 
-/** Reusable curriculum content shared by every {@link Course} offering built on it. */
+/** Academic course definition and creation blueprint. Offerings own their teaching snapshots. */
 @SuperBuilder
 @Getter
 @Setter
@@ -31,9 +32,26 @@ import org.hibernate.type.SqlTypes;
 @Table(name = "course_templates")
 public class CourseTemplate extends BaseUuidEntity {
 
+  @Column(unique = true)
+  private String slug;
+
+  @Enumerated(EnumType.STRING)
+  @Column(nullable = false, length = 30)
+  @Builder.Default
+  private com.gii.common.enums.StudyMode studyMode = com.gii.common.enums.StudyMode.COHORT_BASED;
+
+  @Enumerated(EnumType.STRING)
+  @Column(nullable = false, length = 30)
+  @Builder.Default
+  private com.gii.common.enums.PublishStatus status = com.gii.common.enums.PublishStatus.DRAFT;
+
   @Column(nullable = false)
   @Builder.Default
-  private Integer credits = 3;
+  private boolean managedWorkflow = false;
+
+  @Column(nullable = false, precision = 4, scale = 1)
+  @Builder.Default
+  private BigDecimal credits = BigDecimal.valueOf(3);
 
   @Column(name = "title", nullable = false)
   private String title;
@@ -100,6 +118,14 @@ public class CourseTemplate extends BaseUuidEntity {
   @Column(name = "language", nullable = false, length = 20)
   @Builder.Default
   private CourseLanguage language = CourseLanguage.BN;
+
+  @Column(name = "lesson_count", nullable = false)
+  @Builder.Default
+  private Integer lessonCount = 0;
+
+  @Column(name = "video_count", nullable = false)
+  @Builder.Default
+  private Integer videoCount = 0;
 
   @Column(name = "live_session_count", nullable = false)
   @Builder.Default

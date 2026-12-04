@@ -3,6 +3,7 @@ import { NextIntlClientProvider } from 'next-intl'
 import { getLocale, getMessages } from 'next-intl/server'
 import { Providers } from '@/providers'
 import { APP_CONFIG } from '@/config/app.config'
+import { FloatingWhatsAppButton } from '@/components/shared/FloatingWhatsAppButton'
 import './globals.css'
 
 export const metadata: Metadata = {
@@ -51,7 +52,7 @@ export default async function RootLayout({
     <html lang={locale} className="h-full antialiased" data-scroll-behavior="smooth">
       <body className="min-h-full flex flex-col bg-background text-foreground">
         <NextIntlClientProvider messages={messages}>
-          <Providers>{children}</Providers>
+          <Providers>{children}<FloatingWhatsAppButton /></Providers>
         </NextIntlClientProvider>
       </body>
     </html>

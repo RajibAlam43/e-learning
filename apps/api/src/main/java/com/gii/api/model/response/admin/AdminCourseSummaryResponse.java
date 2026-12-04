@@ -9,6 +9,8 @@ import lombok.Builder;
 @Builder
 public record AdminCourseSummaryResponse(
     UUID courseId,
+    boolean blueprint,
+    com.gii.common.enums.StudyMode studyMode,
     String title,
     String slug,
     String thumbnailUrl,
@@ -23,5 +25,5 @@ public record AdminCourseSummaryResponse(
     Instant publishedAt,
     Instant createdAt,
     UUID courseTemplateId,
-    Integer credits,
+    BigDecimal credits,
     UUID semesterId) {}

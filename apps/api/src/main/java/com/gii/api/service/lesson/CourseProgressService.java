@@ -29,10 +29,9 @@ public class CourseProgressService {
         enrollmentRepository
             .findByUserIdAndCourseId(userId, courseId)
             .filter(value -> value.getStatus() == EnrollmentStatus.ACTIVE)
-            .orElseThrow(
-                () ->
-                    new ResponseStatusException(
-                        HttpStatus.NOT_FOUND, "Course not found or not enrolled"));
+            .orElseThrow(() ->
+                new ResponseStatusException(
+                    HttpStatus.NOT_FOUND, "Course not found or not enrolled"));
     if (enrollment.getExpiresAt() != null && !enrollment.getExpiresAt().isAfter(Instant.now())) {
       throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Enrollment expired");
     }

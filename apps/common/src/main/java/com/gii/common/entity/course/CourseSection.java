@@ -30,18 +30,30 @@ import lombok.experimental.SuperBuilder;
     name = "course_sections",
     uniqueConstraints = {
       @UniqueConstraint(
-          name = "uk_course_sections_template_position",
-          columnNames = {"course_template_id", "position"}),
+          name = "uk_course_sections_offering_position",
+          columnNames = {"course_offering_id", "position"}),
       @UniqueConstraint(
-          name = "uk_course_sections_template_slug",
-          columnNames = {"course_template_id", "slug"})
+          name = "uk_course_sections_offering_slug",
+          columnNames = {"course_offering_id", "slug"})
     })
 public class CourseSection extends BaseUuidEntity {
+
+  @JsonIgnore
+  @ManyToOne(fetch = FetchType.LAZY, optional = true)
+  @JoinColumn(name = "course_offering_id")
+  private Course course;
 
   @JsonIgnore
   @ManyToOne(fetch = FetchType.LAZY, optional = false)
   @JoinColumn(name = "course_template_id", nullable = false)
   private CourseTemplate template;
+
+  @jakarta.persistence.PrePersist
+  void initializeTemplate() {
+    if (course != null) {
+      template = course.getTemplate();
+    }
+  }
 
   @Column(name = "title", nullable = false)
   private String title;
@@ -68,6 +80,12 @@ public class CourseSection extends BaseUuidEntity {
 
   @Column(name = "published_at")
   private Instant publishedAt;
+
+  /** Management scope; blueprint sections never belong to an enrollable offering. */
+  @JsonIgnore
+  public java.util.UUID getOwnerId() {
+    return course == null ? template.getId() : course.getId();
+  }
 
   // Drip Content Fields
   @Column(name = "is_mandatory", nullable = false)

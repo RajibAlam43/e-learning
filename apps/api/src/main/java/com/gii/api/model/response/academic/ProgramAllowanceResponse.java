@@ -1,3 +1,5 @@
 package com.gii.api.model.response.academic;
 
-public record ProgramAllowanceResponse(Integer limit, long used, Long remaining) {}
+import java.math.BigDecimal;
+
+public record ProgramAllowanceResponse(Integer limit, BigDecimal used, BigDecimal remaining) {}

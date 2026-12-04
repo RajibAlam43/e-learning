@@ -68,10 +68,9 @@ class PaymentWebhooksApiIt extends AbstractPaymentApiIntegrationTest {
         .andExpect(jsonPath("$.acknowledged").value(true));
 
     assertThat(paymentEventRepository.findByOrderId(order.getId()))
-        .anyMatch(
-            event ->
-                event.getProvider() == OrderProvider.SSLCOMMERZ
-                    && event.getStatus() == PaymentEventStatus.PROCESSED);
+        .anyMatch(event ->
+            event.getProvider() == OrderProvider.SSLCOMMERZ
+                && event.getStatus() == PaymentEventStatus.PROCESSED);
   }
 
   @Test
@@ -385,10 +384,9 @@ class PaymentWebhooksApiIt extends AbstractPaymentApiIntegrationTest {
 
     assertThat(
             paymentEventRepository.findAll().stream()
-                .filter(
-                    event ->
-                        event.getProvider() == OrderProvider.BKASH
-                            && "evt-bk-replay-1".equals(event.getProviderEventId()))
+                .filter(event ->
+                    event.getProvider() == OrderProvider.BKASH
+                        && "evt-bk-replay-1".equals(event.getProviderEventId()))
                 .count())
         .isEqualTo(1);
   }
@@ -515,17 +513,17 @@ class PaymentWebhooksApiIt extends AbstractPaymentApiIntegrationTest {
 
   private String bkashSnsNotification(String messageId, String trxId, String transactionStatus) {
     return """
-        {
-          "Type":"Notification",
-          "MessageId":"%s",
-          "TopicArn":"arn:aws:sns:ap-southeast-1:123456789012:test",
-          "Message":"{\\"trxID\\":\\"%s\\",\\"transactionStatus\\":\\"%s\\"}",
-          "Timestamp":"2018-04-19T12:22:46.236Z",
-          "SignatureVersion":"1",
-          "Signature":"test-signature",
-          "SigningCertURL":"https://sns.ap-southeast-1.amazonaws.com/test.pem"
-        }
-        """
+    {
+      "Type":"Notification",
+      "MessageId":"%s",
+      "TopicArn":"arn:aws:sns:ap-southeast-1:123456789012:test",
+      "Message":"{\\"trxID\\":\\"%s\\",\\"transactionStatus\\":\\"%s\\"}",
+      "Timestamp":"2018-04-19T12:22:46.236Z",
+      "SignatureVersion":"1",
+      "Signature":"test-signature",
+      "SigningCertURL":"https://sns.ap-southeast-1.amazonaws.com/test.pem"
+    }
+    """
         .formatted(messageId, trxId, transactionStatus);
   }
 

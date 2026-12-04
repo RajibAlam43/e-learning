@@ -278,12 +278,12 @@ class ProgramCurriculumApiIt extends AbstractAdminApiIntegrationTest {
     award(learner, e2);
     award(learner, unrelated);
     var partial = progress.get(enrollment);
-    assertThat(partial.earnedCredits()).isEqualTo(3);
-    assertThat(partial.electiveCreditsCounted()).isEqualTo(3);
+    assertThat(partial.earnedCredits()).isEqualByComparingTo("3");
+    assertThat(partial.electiveCreditsCounted()).isEqualByComparingTo("3");
     assertThat(partial.complete()).isFalse();
     award(learner, core);
     assertThat(progress.get(enrollment).complete()).isTrue();
-    assertThat(progress.get(enrollment).earnedCredits()).isEqualTo(6);
+    assertThat(progress.get(enrollment).earnedCredits()).isEqualByComparingTo("6");
   }
 
   @Test
@@ -311,7 +311,10 @@ class ProgramCurriculumApiIt extends AbstractAdminApiIntegrationTest {
         waiver.id(),
         admin.getId(),
         new com.gii.api.model.request.admin.ReviewWaiverRequest(
-            com.gii.common.enums.WaiverStatus.APPROVED, "Equivalent curriculum verified", 3, null));
+            com.gii.common.enums.WaiverStatus.APPROVED,
+            "Equivalent curriculum verified",
+            BigDecimal.valueOf(3),
+            null));
     assertThat(one.getExpiresAt()).isEqualTo(Instant.parse("2030-01-31T12:00:00Z"));
     assertThat(progress.get(one).complete()).isTrue();
     assertThat(progress.get(two).complete()).isTrue();

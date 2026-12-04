@@ -1,5 +1,7 @@
 'use client'
 
+import { staffErrorMessage } from '@/lib/staff-errors'
+
 /**
  * ThumbnailUploader — Cloudflare R2 upload flow.
  *
@@ -29,12 +31,13 @@ export interface ThumbnailUploaderProps {
   /** Called when upload succeeds with the objectKey the parent should send. */
   onChange: (objectKey: string | undefined) => void
   /** Which entity this thumbnail is for. Backend uses this for the R2 path. */
-  ownerType: 'COURSE' | 'COLLECTION' | 'MEDIA_ASSET' | 'FACULTY'
+  ownerType: 'COURSE' | 'COLLECTION' | 'MEDIA_ASSET' | 'FACULTY' | 'ARTICLE'
   /** Optional preview URL — if the parent already has a thumbnailUrl (e.g. from
    *  the API response), pass it so the user sees the current image. */
   previewUrl?: string
   label?: string
   onUploadingChange?: (uploading: boolean) => void
+  onPreviewChange?: (url: string) => void
 }
 
 export function ThumbnailUploader({
@@ -44,6 +47,7 @@ export function ThumbnailUploader({
   previewUrl,
   label = 'Thumbnail',
   onUploadingChange,
+  onPreviewChange,
 }: ThumbnailUploaderProps) {
   const inputRef = useRef<HTMLInputElement>(null)
   const [localPreview, setLocalPreview] = useState<string | null>(null)
@@ -103,8 +107,11 @@ export function ThumbnailUploader({
 
       // Step 4: emit the objectKey to the parent form
       onChange(presignRes.objectKey)
+      onPreviewChange?.(presignRes.publicUrl || objectUrl)
       toast.success('Thumbnail uploaded.')
     } catch (err) {
+      staffErrorMessage(err)
+
       // Extract a useful message — fetch errors from R2 are often empty `{}`.
       const errorMsg = extractErrorMessage(err)
 
@@ -140,6 +147,7 @@ export function ThumbnailUploader({
     }
     setLocalPreview(null)
     onChange(undefined)
+    onPreviewChange?.('')
     if (inputRef.current) inputRef.current.value = ''
   }
 
@@ -206,7 +214,7 @@ export function ThumbnailUploader({
               <X className='w-3 h-3' /> Remove
             </button>
           )}
-          {value && (
+          {value && ownerType !== 'ARTICLE' && (
             <span className='text-[10px] text-gray-400 truncate max-w-[180px]' title={value}>
               key: {value}
             </span>

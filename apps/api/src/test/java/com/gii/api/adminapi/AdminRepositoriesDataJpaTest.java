@@ -43,7 +43,7 @@ class AdminRepositoriesDataJpaTest extends AbstractAdminDataJpaTest {
         () ->
             courseSectionRepository.saveAndFlush(
                 CourseSection.builder()
-                    .template(course.getTemplate())
+                    .course(course)
                     .title("Section Duplicate")
                     .slug("section-dup")
                     .position(1)

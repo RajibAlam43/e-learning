@@ -16,6 +16,8 @@ import jakarta.persistence.Enumerated;
 import jakarta.persistence.FetchType;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
+import jakarta.persistence.OneToOne;
+import jakarta.persistence.PrePersist;
 import jakarta.persistence.Table;
 import java.math.BigDecimal;
 import java.time.Instant;
@@ -26,6 +28,8 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 import lombok.experimental.SuperBuilder;
+import org.hibernate.annotations.JdbcTypeCode;
+import org.hibernate.type.SqlTypes;
 
 /**
  * A concrete, purchasable delivery of a course template. Public APIs intentionally expose this
@@ -44,11 +48,11 @@ public class Course extends BaseUuidEntity {
   @JoinColumn(name = "semester_id")
   private Semester semester;
 
-  public Integer getCredits() {
+  public BigDecimal getCredits() {
     return template.getCredits();
   }
 
-  public void setCredits(Integer value) {
+  public void setCredits(BigDecimal value) {
     template.setCredits(value);
   }
 
@@ -57,7 +61,7 @@ public class Course extends BaseUuidEntity {
       fetch = FetchType.EAGER,
       optional = false,
       cascade = {CascadeType.PERSIST, CascadeType.MERGE})
-  @JoinColumn(name = "course_template_id", nullable = false)
+  @JoinColumn(name = "course_template_id")
   private CourseTemplate template;
 
   @Column(name = "slug", nullable = false, unique = true)
@@ -123,203 +127,136 @@ public class Course extends BaseUuidEntity {
   @JoinColumn(name = "created_by", nullable = false)
   private User createdBy;
 
-  public String getTitle() {
-    return template.getTitle();
-  }
+  @Column(name = "title", nullable = false)
+  private String title;
 
-  public void setTitle(String title) {
-    template.setTitle(title);
-  }
+  @Column(name = "title_en")
+  private String titleEn;
 
-  public String getTitleEn() {
-    return template.getTitleEn();
-  }
+  @Column(name = "thumbnail_object_key")
+  private String thumbnailObjectKey;
 
-  public void setTitleEn(String value) {
-    template.setTitleEn(value);
-  }
+  @Column(name = "youtube_video_id", length = 11)
+  private String youtubeVideoId;
 
-  public String getThumbnailObjectKey() {
-    return template.getThumbnailObjectKey();
-  }
+  @Column(name = "short_description")
+  private String shortDescription;
 
-  public void setThumbnailObjectKey(String value) {
-    template.setThumbnailObjectKey(value);
-  }
+  @Column(name = "short_description_en")
+  private String shortDescriptionEn;
 
-  public String getYoutubeVideoId() {
-    return template.getYoutubeVideoId();
-  }
+  @Column(name = "description")
+  private String description;
 
-  public void setYoutubeVideoId(String value) {
-    template.setYoutubeVideoId(value);
-  }
+  @Column(name = "description_en")
+  private String descriptionEn;
 
-  public String getShortDescription() {
-    return template.getShortDescription();
-  }
+  @JdbcTypeCode(SqlTypes.JSON)
+  @Column(name = "highlights", columnDefinition = "jsonb")
+  private List<String> highlights;
 
-  public void setShortDescription(String value) {
-    template.setShortDescription(value);
-  }
+  @JdbcTypeCode(SqlTypes.JSON)
+  @Column(name = "highlights_en", columnDefinition = "jsonb")
+  private List<String> highlightsEn;
 
-  public String getShortDescriptionEn() {
-    return template.getShortDescriptionEn();
-  }
+  @JdbcTypeCode(SqlTypes.JSON)
+  @Column(name = "course_outcomes", columnDefinition = "jsonb")
+  private List<String> courseOutcomes;
 
-  public void setShortDescriptionEn(String value) {
-    template.setShortDescriptionEn(value);
-  }
+  @JdbcTypeCode(SqlTypes.JSON)
+  @Column(name = "course_outcomes_en", columnDefinition = "jsonb")
+  private List<String> courseOutcomesEn;
 
-  public String getDescription() {
-    return template.getDescription();
-  }
+  @JdbcTypeCode(SqlTypes.JSON)
+  @Column(name = "requirements", columnDefinition = "jsonb")
+  private List<String> requirements;
 
-  public void setDescription(String value) {
-    template.setDescription(value);
-  }
+  @JdbcTypeCode(SqlTypes.JSON)
+  @Column(name = "requirements_en", columnDefinition = "jsonb")
+  private List<String> requirementsEn;
 
-  public String getDescriptionEn() {
-    return template.getDescriptionEn();
-  }
+  @JdbcTypeCode(SqlTypes.JSON)
+  @Column(name = "prerequisites", columnDefinition = "jsonb")
+  private List<String> prerequisites;
 
-  public void setDescriptionEn(String value) {
-    template.setDescriptionEn(value);
-  }
+  @JdbcTypeCode(SqlTypes.JSON)
+  @Column(name = "prerequisites_en", columnDefinition = "jsonb")
+  private List<String> prerequisitesEn;
 
-  public List<String> getHighlights() {
-    return template.getHighlights();
-  }
+  @Enumerated(EnumType.STRING)
+  @Column(name = "level", nullable = false, length = 30)
+  @Builder.Default
+  private CourseLevel level = CourseLevel.BEGINNER;
 
-  public void setHighlights(List<String> value) {
-    template.setHighlights(value);
-  }
+  @Enumerated(EnumType.STRING)
+  @Column(name = "language", nullable = false, length = 20)
+  @Builder.Default
+  private CourseLanguage language = CourseLanguage.BN;
 
-  public List<String> getHighlightsEn() {
-    return template.getHighlightsEn();
-  }
+  @Column(name = "lesson_count", nullable = false)
+  @Builder.Default
+  private Integer lessonCount = 0;
 
-  public void setHighlightsEn(List<String> value) {
-    template.setHighlightsEn(value);
-  }
+  @Column(name = "video_count", nullable = false)
+  @Builder.Default
+  private Integer videoCount = 0;
 
-  public List<String> getCourseOutcomes() {
-    return template.getCourseOutcomes();
-  }
+  @Column(name = "live_session_count", nullable = false)
+  @Builder.Default
+  private Integer liveSessionCount = 0;
 
-  public void setCourseOutcomes(List<String> value) {
-    template.setCourseOutcomes(value);
-  }
+  @Column(name = "quiz_count", nullable = false)
+  @Builder.Default
+  private Integer quizCount = 0;
 
-  public List<String> getCourseOutcomesEn() {
-    return template.getCourseOutcomesEn();
-  }
+  @Column(name = "recorded_hours_count", nullable = false)
+  @Builder.Default
+  private Integer recordedHoursCount = 0;
 
-  public void setCourseOutcomesEn(List<String> value) {
-    template.setCourseOutcomesEn(value);
-  }
+  @JsonIgnore
+  @OneToOne(fetch = FetchType.LAZY)
+  @JoinColumn(name = "preview_lesson_id")
+  private Lesson previewLesson;
 
-  public List<String> getRequirements() {
-    return template.getRequirements();
-  }
+  @Column(name = "estimated_duration_minutes")
+  private Integer estimatedDurationMinutes;
 
-  public void setRequirements(List<String> value) {
-    template.setRequirements(value);
-  }
+  @Column(name = "target_audience", columnDefinition = "text")
+  private String targetAudience;
 
-  public List<String> getRequirementsEn() {
-    return template.getRequirementsEn();
-  }
+  @Column(name = "target_audience_en", columnDefinition = "text")
+  private String targetAudienceEn;
 
-  public void setRequirementsEn(List<String> value) {
-    template.setRequirementsEn(value);
-  }
-
-  public List<String> getPrerequisites() {
-    return template.getPrerequisites();
-  }
-
-  public void setPrerequisites(List<String> value) {
-    template.setPrerequisites(value);
-  }
-
-  public List<String> getPrerequisitesEn() {
-    return template.getPrerequisitesEn();
-  }
-
-  public void setPrerequisitesEn(List<String> value) {
-    template.setPrerequisitesEn(value);
-  }
-
-  public CourseLevel getLevel() {
-    return template.getLevel();
-  }
-
-  public void setLevel(CourseLevel value) {
-    template.setLevel(value);
-  }
-
-  public CourseLanguage getLanguage() {
-    return template.getLanguage();
-  }
-
-  public void setLanguage(CourseLanguage value) {
-    template.setLanguage(value);
-  }
-
-  public Integer getLiveSessionCount() {
-    return template.getLiveSessionCount();
-  }
-
-  public void setLiveSessionCount(Integer value) {
-    template.setLiveSessionCount(value);
-  }
-
-  public Integer getQuizCount() {
-    return template.getQuizCount();
-  }
-
-  public void setQuizCount(Integer value) {
-    template.setQuizCount(value);
-  }
-
-  public Integer getRecordedHoursCount() {
-    return template.getRecordedHoursCount();
-  }
-
-  public void setRecordedHoursCount(Integer value) {
-    template.setRecordedHoursCount(value);
-  }
-
-  public Lesson getPreviewLesson() {
-    return template.getPreviewLesson();
-  }
-
-  public void setPreviewLesson(Lesson value) {
-    template.setPreviewLesson(value);
-  }
-
-  public Integer getEstimatedDurationMinutes() {
-    return template.getEstimatedDurationMinutes();
-  }
-
-  public void setEstimatedDurationMinutes(Integer value) {
-    template.setEstimatedDurationMinutes(value);
-  }
-
-  public String getTargetAudience() {
-    return template.getTargetAudience();
-  }
-
-  public void setTargetAudience(String value) {
-    template.setTargetAudience(value);
-  }
-
-  public String getTargetAudienceEn() {
-    return template.getTargetAudienceEn();
-  }
-
-  public void setTargetAudienceEn(String value) {
-    template.setTargetAudienceEn(value);
+  /** Copy editable teaching details once when an offering is created. */
+  @PrePersist
+  public void initializeFromBlueprint() {
+    if (title == null && template != null) {
+      this.title = template.getTitle();
+      this.titleEn = template.getTitleEn();
+      this.thumbnailObjectKey = template.getThumbnailObjectKey();
+      this.youtubeVideoId = template.getYoutubeVideoId();
+      this.shortDescription = template.getShortDescription();
+      this.shortDescriptionEn = template.getShortDescriptionEn();
+      this.description = template.getDescription();
+      this.descriptionEn = template.getDescriptionEn();
+      this.highlights = template.getHighlights();
+      this.highlightsEn = template.getHighlightsEn();
+      this.courseOutcomes = template.getCourseOutcomes();
+      this.courseOutcomesEn = template.getCourseOutcomesEn();
+      this.requirements = template.getRequirements();
+      this.requirementsEn = template.getRequirementsEn();
+      this.prerequisites = template.getPrerequisites();
+      this.prerequisitesEn = template.getPrerequisitesEn();
+      this.level = template.getLevel();
+      this.language = template.getLanguage();
+      this.lessonCount = template.getLessonCount();
+      this.videoCount = template.getVideoCount();
+      this.liveSessionCount = template.getLiveSessionCount();
+      this.quizCount = template.getQuizCount();
+      this.recordedHoursCount = template.getRecordedHoursCount();
+      this.estimatedDurationMinutes = template.getEstimatedDurationMinutes();
+      this.targetAudience = template.getTargetAudience();
+      this.targetAudienceEn = template.getTargetAudienceEn();
+    }
   }
 }

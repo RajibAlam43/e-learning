@@ -1,4 +1,6 @@
 'use client'
+
+import { staffErrorMessage } from '@/lib/staff-errors'
 import { useRef, useState } from 'react'
 import { useReviewWaiver, useWaivers, type Waiver } from '@/services/prerequisite.service'
 import { useSemesters } from '@/services/academic.service'
@@ -21,7 +23,9 @@ export default function WaiversPage() {
  async function submit(event: React.FormEvent) {
   event.preventDefault(); if (!selected?.id || !selected.currentCredits) return; setError('')
   try { await review.mutateAsync({ id: selected.id, decision, reason: reason.trim(), expectedCredits: selected.currentCredits, semesterId: semesterId || undefined }); setSelected(undefined); toast.success(decision === 'APPROVED' ? 'Waiver approved. Course credits are on the student’s record.' : 'Waiver rejected.') }
-  catch (cause) { setError(cause instanceof Error ? cause.message : 'Unable to review request.'); void query.refetch() }
+  catch (cause) {
+      staffErrorMessage(cause)
+ setError(cause instanceof Error ? cause.message : 'Unable to review request.'); void query.refetch() }
  }
  return <div className="mx-auto flex max-w-5xl flex-col gap-6">
   <AdminPageHeader title="Credit waivers" description="Review prior learning and award course credits without changing lesson or exam history." />

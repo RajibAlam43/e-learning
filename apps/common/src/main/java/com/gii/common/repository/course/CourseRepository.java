@@ -25,7 +25,13 @@ public interface CourseRepository
 
   List<Course> findByTemplateId(UUID templateId);
 
+  List<Course> findByTemplateIdIn(List<UUID> templateIds);
+
   List<Course> findBySemesterId(UUID semesterId);
+
+  @Query(
+      "select c from Course c join fetch c.template left join fetch c.semester where c.status = com.gii.common.enums.PublishStatus.PUBLISHED and (c.studyMode = com.gii.common.enums.StudyMode.SELF_PACED or c.semester.id = :semesterId) order by c.title")
+  List<Course> findSemesterEligibleCourses(@Param("semesterId") UUID semesterId);
 
   @Lock(LockModeType.PESSIMISTIC_WRITE)
   @Query("SELECT c FROM Course c WHERE c.id = :id")

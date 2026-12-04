@@ -1,4 +1,5 @@
 import axios from 'axios'
+import { reportStaffError, useStaffErrors } from '@/lib/staff-errors'
 import type { InternalAxiosRequestConfig } from 'axios'
 import type { ApiError } from '@/types'
 import { clearAuthCookie } from '@/lib/auth-cookie'
@@ -183,6 +184,7 @@ apiClient.interceptors.response.use(
     if (config._requiresAuth && config._sessionGeneration !== sessionGeneration) {
       throw new axios.CanceledError('Session changed', config)
     }
+    if (config._requiresAuth && typeof window !== 'undefined' && /^\/(admin|instructor)(\/|$)/.test(window.location.pathname)) useStaffErrors.getState().resolve(config.method?.toUpperCase() ?? 'GET', config.url?.split('?')[0] ?? '');
     if (typeof response.data === 'string') {
       try { response.data = JSON.parse(response.data) } catch { /* Non-JSON response. */ }
     }
@@ -220,10 +222,22 @@ apiClient.interceptors.response.use(
 )
 
 function toApiError(error: unknown): ApiError {
-  const err = error as { response?: { data?: Record<string, unknown>; status?: number }; message?: string; code?: string }
-  return {
-    message: (err.response?.data?.detail as string) || (err.response?.data?.message as string) || err.message || 'Request failed',
-    code: (err.response?.data?.code as string) || err.code || 'UNKNOWN_ERROR',
-    status: err.response?.status || (err.code === 'ECONNABORTED' || err.code === 'ETIMEDOUT' ? 504 : 500),
-  }
+  const err = error as { response?: { data?: Record<string, unknown>; status?: number; headers?: Record<string,string> }; message?: string; code?: string; config?: {url?:string;method?:string} }
+  const data = err.response?.data
+  const timeout = err.code === 'ECONNABORTED' || err.code === 'ETIMEDOUT'
+  const status = err.response?.status ?? (timeout ? 504 : 0)
+  const text = (value: unknown) => typeof value === 'string' && value.trim() ? value : undefined
+  const message = text(data?.detail) ?? text(data?.message) ?? (!err.response ? timeout ? 'The request timed out. Its outcome is unconfirmed; refresh before trying again.' : 'Unable to reach the server. Check your connection and try again.' : 'The server could not complete this request.')
+  const fields = Array.isArray(data?.errors) ? data.errors.flatMap(item => item && typeof item.field === 'string' && typeof item.message === 'string' ? [{field:item.field,message:item.message}] : []) : []
+  // Preserve Error semantics for existing catch handlers as well as structured API details.
+  const normalized = Object.assign(new Error(message), {
+    title: text(data?.title), message,
+    code: text(data?.code) ?? err.code ?? `HTTP_${status}`,
+    status, fields,
+    requestId: text(data?.requestId) ?? err.response?.headers?.['x-request-id'],
+    timestamp: text(data?.timestamp) ?? new Date().toISOString(),
+    path: err.config?.url?.split('?')[0], method: err.config?.method?.toUpperCase(),
+  })
+  if (requiresAuthentication(err.config?.url)) reportStaffError(normalized)
+  return normalized
 }

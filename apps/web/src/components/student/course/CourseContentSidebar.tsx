@@ -12,14 +12,15 @@ interface CourseContentSidebarProps {
   course: StudentCourseHome
   activeLessonId: string | null
   isLoading?: boolean
+  embedded?: boolean
 }
 
-const CourseContentSidebar = ({ course, activeLessonId, isLoading }: CourseContentSidebarProps) => {
+const CourseContentSidebar = ({ course, activeLessonId, isLoading, embedded = false }: CourseContentSidebarProps) => {
   const ui = useTranslations('privateUi')
 
   if (isLoading) {
     return (
-      <div className='flex h-[70dvh] min-h-0 w-full flex-col rounded-2xl border border-blue-100 bg-white lg:h-full lg:max-h-none lg:rounded-none lg:border-y-0 lg:border-r-0'>
+      <div className='flex h-[70dvh] min-h-0 w-full flex-col rounded-2xl border border-blue-100 bg-white min-[960px]:h-full min-[960px]:max-h-none min-[960px]:rounded-none min-[960px]:border-y-0 min-[960px]:border-r-0'>
         <div className='p-6 border-b border-blue-100 flex flex-col gap-4'>
           <div className='h-5 w-36 bg-gray-100 rounded animate-pulse' />
           <div className='flex justify-between'>
@@ -43,7 +44,7 @@ const CourseContentSidebar = ({ course, activeLessonId, isLoading }: CourseConte
   const percentage = course.completionPercentage ?? 0
 
   return (
-    <div className='flex h-[70dvh] min-h-0 w-full flex-col overflow-hidden rounded-2xl border border-blue-100 bg-white lg:h-full lg:max-h-none lg:rounded-none lg:border-y-0 lg:border-r-0'>
+    <div className={`flex ${embedded ? 'h-full' : 'h-[70dvh] min-[960px]:h-full'} min-h-0 w-full flex-col overflow-hidden rounded-2xl border border-blue-100 bg-white min-[960px]:max-h-none min-[960px]:rounded-none min-[960px]:border-y-0 min-[960px]:border-r-0`}>
       {/* Header + Progress */}
       <div className='p-6 border-t border-b border-blue-100 flex flex-col gap-4'>
         <h2 className='text-lg font-semibold font-heading text-[#1c3873]'>

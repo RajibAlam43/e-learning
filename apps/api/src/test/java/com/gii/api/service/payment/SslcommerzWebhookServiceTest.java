@@ -63,12 +63,11 @@ class SslcommerzWebhookServiceTest {
     when(sslcommerzCallbackValidationService.validateIpnNotification(eq(order), any()))
         .thenReturn(new SslcommerzCallbackValidationService.ValidationOutcome("VALID", 1));
     when(paymentEventRepository.save(any(PaymentEvent.class)))
-        .thenAnswer(
-            inv -> {
-              PaymentEvent event = inv.getArgument(0);
-              event.setId(UUID.randomUUID());
-              return event;
-            });
+        .thenAnswer(inv -> {
+          PaymentEvent event = inv.getArgument(0);
+          event.setId(UUID.randomUUID());
+          return event;
+        });
 
     WebhookAckResponse response =
         service.handle(Map.of("x-event-id", "evt-risk-1"), toParams(payload));
@@ -92,12 +91,11 @@ class SslcommerzWebhookServiceTest {
     when(sslcommerzCallbackValidationService.validateIpnNotification(eq(order), any()))
         .thenReturn(new SslcommerzCallbackValidationService.ValidationOutcome("FAILED", 0));
     when(paymentEventRepository.save(any(PaymentEvent.class)))
-        .thenAnswer(
-            inv -> {
-              PaymentEvent event = inv.getArgument(0);
-              event.setId(UUID.randomUUID());
-              return event;
-            });
+        .thenAnswer(inv -> {
+          PaymentEvent event = inv.getArgument(0);
+          event.setId(UUID.randomUUID());
+          return event;
+        });
 
     WebhookAckResponse response =
         service.handle(Map.of("x-event-id", "evt-failed-1"), toParams(payload));

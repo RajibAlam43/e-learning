@@ -27,6 +27,7 @@ public class AdminThumbnailUploadService {
           "webp", "image/webp");
 
   private final R2PresignedUrlService r2PresignedUrlService;
+  private final com.gii.api.service.storage.AssetUrlService assets;
 
   public ThumbnailUploadResponse execute(CreateThumbnailUploadRequest request) {
     String filename = request.filename().trim();
@@ -45,11 +46,17 @@ public class AdminThumbnailUploadService {
     String storedFilename =
         baseName + "-" + uniqueSuffix + filename.substring(extensionStart).toLowerCase(Locale.ROOT);
     String objectKey = "thumbnails/" + request.ownerType().path() + "/" + storedFilename;
+    if (request.ownerType() == com.gii.api.model.request.admin.ThumbnailOwnerType.ARTICLE
+        && assets.publicUrl(objectKey) == null) {
+      throw new ResponseStatusException(
+          HttpStatus.SERVICE_UNAVAILABLE, "The public assets domain is not configured");
+    }
     R2PresignedUrlService.PresignedUpload upload =
         r2PresignedUrlService.generateThumbnailUploadUrl(
             objectKey, expectedContentType, request.sizeBytes());
     return ThumbnailUploadResponse.builder()
         .objectKey(objectKey)
+        .publicUrl(assets.publicUrl(objectKey))
         .uploadUrl(upload.uploadUrl())
         .method("PUT")
         .contentType(expectedContentType)

@@ -1,8 +1,11 @@
 'use client'
 
-import { CourseOfferings } from '@/components/admin/course/CourseOfferings'
+import { staffErrorMessage } from '@/lib/staff-errors'
+
+import { CourseAnnouncements } from '@/components/shared/CourseAnnouncements'
 
 import { use } from 'react'
+import { useTranslations } from 'next-intl'
 import { useState } from 'react'
 import { toast } from 'sonner'
 import { ArrowLeft, BookOpen } from 'lucide-react'
@@ -14,6 +17,8 @@ import { Skeleton } from '@/components/ui/skeleton'
 import {
   useAdminCourse,
   usePublishCourse,
+  useFeatureCourse,
+  useUnfeatureCourse,
   useUnpublishCourse,
   useAdminInstructors,
   useAssignInstructor,
@@ -28,8 +33,11 @@ export default function CourseDetailPage({
 }: {
   params: Promise<{ id: string }>
 }) {
+  const t = useTranslations('courseManagement')
   const { id } = use(params)
   const { data: course, isLoading, isError } = useAdminCourse(id)
+  const feature = useFeatureCourse()
+  const unfeature = useUnfeatureCourse()
   const publishCourse = usePublishCourse()
   const unpublishCourse = useUnpublishCourse()
 
@@ -43,8 +51,8 @@ export default function CourseDetailPage({
         await publishCourse.mutateAsync(course.courseId)
         toast.success('Course published')
       }
-    } catch {
-      toast.error('Failed to update course status')
+    } catch (staffFailure) {
+      toast.error(staffErrorMessage(staffFailure, 'Failed to update course status'))
     }
   }
 
@@ -79,7 +87,7 @@ export default function CourseDetailPage({
       {/* Header */}
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex items-center gap-3">
-          <Link href={ROUTES.admin.courses} aria-label="Back to courses">
+          <Link href={course.studyMode === 'COHORT_BASED' ? `/admin/course-blueprints/${course.courseTemplateId}` : ROUTES.admin.courses} aria-label="Back to courses">
             <Button variant="ghost" size="icon" aria-label="Back to courses">
               <ArrowLeft className="h-5 w-5" aria-hidden="true" />
             </Button>
@@ -91,6 +99,16 @@ export default function CourseDetailPage({
             <StatusBadge status={course.status ?? 'DRAFT'} />
           </div>
         </div>
+        <div className="flex flex-wrap items-center gap-3">
+        <Button variant="outline" disabled={feature.isPending || unfeature.isPending} onClick={() => {
+          if (course.isFeatured) { unfeature.mutate(id); return }
+          const value = window.prompt('Featured position (positive number)', '1')
+          if (value === null) return
+          const position = Number(value)
+          if (!Number.isInteger(position) || position < 1) { toast.error('Enter a positive whole-number position.'); return }
+          feature.mutate({id,data:{position}})
+        }}>{course.isFeatured ? 'Unfeature' : 'Feature'}</Button>
+        <Link href={`/admin/courses/${id}/preview`} className="inline-flex min-h-11 items-center justify-center rounded-md border border-blue-200 bg-white px-4 text-sm font-medium text-[#1c3873] hover:bg-blue-50">{t('studentPreview')}</Link>
         <Button
           onClick={handleTogglePublish}
           disabled={publishCourse.isPending || unpublishCourse.isPending}
@@ -105,16 +123,17 @@ export default function CourseDetailPage({
                 ? 'Unpublish'
                 : 'Publish'}
         </Button>
+        </div>
       </div>
 
       {/* Tabs */}
       <Tabs defaultValue="overview">
-        <TabsList variant="line">
+        <div className="max-w-full overflow-x-auto"><TabsList variant="line">
           <TabsTrigger value="overview">Overview</TabsTrigger>
           <TabsTrigger value="curriculum">Curriculum</TabsTrigger>
           <TabsTrigger value="instructors">Instructors</TabsTrigger>
-          <TabsTrigger value="cohorts">Cohorts</TabsTrigger>
-        </TabsList>
+          <TabsTrigger value="announcements">Announcements</TabsTrigger>
+        </TabsList></div>
 
         <TabsContent value="overview">
           <CourseOverviewTab course={course} />
@@ -124,7 +143,7 @@ export default function CourseDetailPage({
           <CourseCurriculumTab course={course} />
         </TabsContent>
 
-        <TabsContent value="cohorts"><CourseOfferings course={course} /></TabsContent>
+        <TabsContent value="announcements"><CourseAnnouncements courseId={id} /></TabsContent>
 
         <TabsContent value="instructors">
           <InstructorsTabContent courseId={course.courseId ?? id} instructors={course.instructors ?? []} />

@@ -55,11 +55,10 @@ class CourseReviewsServiceTest {
             eq(PublishStatus.PUBLISHED),
             eq(5),
             org.mockito.ArgumentMatchers.any(Pageable.class)))
-        .thenAnswer(
-            invocation -> {
-              Pageable pageable = invocation.getArgument(3);
-              return new PageImpl<>(List.of(review), pageable, 1);
-            });
+        .thenAnswer(invocation -> {
+          Pageable pageable = invocation.getArgument(3);
+          return new PageImpl<>(List.of(review), pageable, 1);
+        });
 
     var response = service.executeAll(5, Pageable.ofSize(100));
 

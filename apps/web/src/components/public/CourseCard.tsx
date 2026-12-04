@@ -2,9 +2,12 @@
 
 import Image from 'next/image'
 import Link from 'next/link'
-import { Star, Clock, MonitorPlay, Users, ChevronRight } from 'lucide-react'
+import { MonitorPlay, ChevronRight } from 'lucide-react'
 import { useTranslations } from 'next-intl'
 import type { CourseSummary } from '@/types'
+import { stripProgramTypeSuffix } from '@/lib/utils'
+import { CourseContentCounts } from './CourseContentCounts'
+import { CourseRating } from './CourseRating'
 
 interface CourseCardProps {
   course: CourseSummary
@@ -13,8 +16,7 @@ interface CourseCardProps {
 export function CourseCard({ course }: CourseCardProps) {
   const t = useTranslations('courses')
 
-  const isFree = (course.priceBdt ?? -1) === 0
-  const badge = isFree ? 'popular' : 'shortCourse'
+  const badge = course.studyMode === 'SELF_PACED' ? 'selfPaced' : 'cohortBased'
 
   const priceParts = course.priceBdt === 0
     ? { amount: 'Free', unit: '' }
@@ -43,7 +45,7 @@ export function CourseCard({ course }: CourseCardProps) {
         {/* Single badge */}
         <span
           className={`absolute top-4 left-4 z-10 inline-flex items-center justify-center rounded-[4px] px-2 py-1 font-sans text-xs font-medium leading-5 transition-transform duration-300 group-hover:scale-105 ${
-            badge === 'popular'
+            badge === 'cohortBased'
               ? 'bg-[#b45309] text-[#fffbeb]'
               : 'bg-[#f4f9ff] text-[#3b82f6]'
           }`}
@@ -54,14 +56,26 @@ export function CourseCard({ course }: CourseCardProps) {
 
       {/* Card body */}
       <div className="flex w-full flex-col items-start gap-3 p-4 sm:p-5 md:gap-4 md:p-6 relative z-0">
-        {/* Rating + Title */}
-        <header className="flex flex-col items-start gap-1 w-full">
-          <div className="inline-flex items-center gap-1" aria-label="Course rating 4.9 out of 5 from 52 reviews">
-            <Star className="h-4 w-4 fill-amber-500 text-amber-500 transition-transform duration-300 group-hover:rotate-12" />
-            <span className="font-sans text-sm leading-[150%] text-[#1c3873]">
-              4.9 (52)
-            </span>
+        {/* Program tags + rating */}
+        {(course.programs && course.programs.length > 0) || (course.averageRating != null && (course.totalReviews ?? 0) > 0) ? (
+          <div className="flex w-full items-center justify-between gap-3">
+            {course.programs && course.programs.length > 0 ? (
+              <div className="flex min-w-0 flex-wrap gap-1.5">
+                {course.programs.map((program) => (
+                  <Link
+                    key={program.id}
+                    href={`/programs/${program.slug}`}
+                    className="rounded-full bg-[#fffbeb] px-2.5 py-1 font-sans text-xs font-semibold text-[#876103] no-underline transition-colors hover:bg-[#fef3c7]"
+                  >
+                    {stripProgramTypeSuffix(program.title ?? '')}
+                  </Link>
+                ))}
+              </div>
+            ) : <span />}
+            <CourseRating averageRating={course.averageRating} totalReviews={course.totalReviews} />
           </div>
+        ) : null}
+        <header className="flex flex-col items-start gap-1 w-full">
           <h2 className="self-stretch font-heading text-lg font-medium leading-7 text-[#1c3873] sm:text-xl sm:leading-8 md:text-2xl md:leading-8">
             <Link
               href={`/courses/${course.slug}`}
@@ -73,37 +87,7 @@ export function CourseCard({ course }: CourseCardProps) {
         </header>
 
         {/* Metadata */}
-        <dl className="flex flex-wrap items-start content-start gap-x-[12px] gap-y-[8px] self-stretch">
-          {course.level && (
-            <div className="inline-flex items-center gap-1">
-              <dt className="sr-only">{t(`filters.${course.level.toLowerCase()}`)}</dt>
-              <dd className="inline-flex items-center gap-1 m-0">
-                <Clock className="h-4 w-4 text-[#6b6b68]" />
-                <span className="font-sans text-sm leading-[150%] text-[#6b6b68]">
-                  {t(`filters.${course.level.toLowerCase()}`)}
-                </span>
-              </dd>
-            </div>
-          )}
-          <div className="inline-flex items-center gap-1">
-            <dt className="sr-only">videos</dt>
-            <dd className="inline-flex items-center gap-1 m-0">
-              <MonitorPlay className="h-4 w-4 text-[#6b6b68]" />
-              <span className="font-sans text-sm leading-[150%] text-[#6b6b68]">
-                {t('card.videos', { count: 10 })}
-              </span>
-            </dd>
-          </div>
-          <div className="inline-flex items-center gap-1">
-            <dt className="sr-only">live class</dt>
-            <dd className="inline-flex items-center gap-1 m-0">
-              <Users className="h-4 w-4 text-[#6b6b68]" />
-              <span className="font-sans text-sm leading-[150%] text-[#6b6b68]">
-                {t('card.liveClass', { count: 1 })}
-              </span>
-            </dd>
-          </div>
-        </dl>
+        <CourseContentCounts course={course} />
 
         {/* Price + CTA */}
         <div className="flex w-full items-center justify-between gap-3 self-stretch sm:gap-5">

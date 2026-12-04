@@ -1,5 +1,6 @@
 'use client'
 
+import { StaffErrorPanel } from '@/components/shared/StaffErrorPanel'
 import DashboardSidebar from '@/components/shared/DashboardSidebar'
 import DashboardHeader from '@/components/shared/DashboardHeader'
 import MobileDrawer from '@/components/shared/MobileDrawer'
@@ -12,16 +13,17 @@ const adminPrimaryMenu = [
   { href: '/admin/dashboard', icon: '/images/dashboard-icon.png', label: 'Dashboard' },
   { href: '/admin/students', icon: Users, label: 'Students' },
   { href: '/admin/teachers', icon: SquareUser, label: 'Teachers' },
-  { href: '/admin/faculty', icon: Users, label: 'Faculty' },
   { href: '/admin/courses', icon: '/images/book-icon.png', label: 'Courses' },
+  { href: '/admin/programs', icon: '/images/calendar-program.png', label: 'Programs' },
   { href: '/admin/categories', icon: BookOpen, label: 'Categories' },
   { href: '/admin/semesters', icon: BookOpen, label: 'Semesters' },
-  { href: '/admin/waivers', icon: BookOpen, label: 'Credit Waivers' },
-  { href: '/admin/programs', icon: '/images/calendar-program.png', label: 'Programs' },
   { href: '/admin/live-classes', icon: '/images/live-icon.png', label: 'Live Classes' },
+  { href: '/admin/reviews', icon: Star, label: 'Reviews' },
   { href: '/admin/payments', icon: '/images/price.png', label: 'Payments' },
   { href: '/admin/analytics', icon: '/images/dashboard-icon.png', label: 'Analytics' },
-  { href: '/admin/reviews', icon: Star, label: 'Reviews' },
+  { href: '/admin/waivers', icon: BookOpen, label: 'Credit Waivers' },
+  { href: '/admin/blogs', icon: BookOpen, label: 'Blog' },
+  { href: '/admin/about', icon: Users, label: 'About Us' },
 ]
 
 const adminSecondaryMenu = [
@@ -51,6 +53,7 @@ export default function AdminLayout({
         <div className='flex flex-1 flex-col overflow-hidden min-w-0'>
           <DashboardHeader onMenuToggle={() => setSidebarOpen((prev) => !prev)} />
           <main className='flex-1 overflow-y-auto bg-[#f5f9ff] p-6 lg:pb-6 pb-24'>
+            <StaffErrorPanel />
             {children}
           </main>
         </div>

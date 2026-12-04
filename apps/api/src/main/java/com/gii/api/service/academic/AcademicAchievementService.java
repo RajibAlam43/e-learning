@@ -3,6 +3,7 @@ package com.gii.api.service.academic;
 import com.gii.api.model.response.academic.AcademicRecordResponse;
 import com.gii.common.entity.enrollment.Enrollment;
 import com.gii.common.repository.academic.AcademicAchievementRepository;
+import java.math.BigDecimal;
 import java.util.UUID;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -37,6 +38,10 @@ public class AcademicAchievementService {
                     item.getAchievedAt()))
             .toList();
     return new AcademicRecordResponse(
-        userId, items.stream().mapToLong(item -> item.credits()).sum(), items);
+        userId,
+        items.stream()
+            .map(AcademicRecordResponse.Achievement::credits)
+            .reduce(BigDecimal.ZERO, BigDecimal::add),
+        items);
   }
 }

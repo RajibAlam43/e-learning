@@ -15,12 +15,16 @@ import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
 import java.math.BigDecimal;
 import java.time.Instant;
+import java.util.List;
+import java.util.UUID;
 import lombok.AccessLevel;
 import lombok.Builder;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 import lombok.experimental.SuperBuilder;
+import org.hibernate.annotations.JdbcTypeCode;
+import org.hibernate.type.SqlTypes;
 
 @SuperBuilder
 @Getter
@@ -72,9 +76,30 @@ public class Collection extends BaseUuidEntity {
   @Column(name = "description_en")
   private String descriptionEn;
 
+  @JdbcTypeCode(SqlTypes.JSON)
+  @Column(name = "outcomes", columnDefinition = "jsonb")
+  private List<String> outcomes;
+
+  @JdbcTypeCode(SqlTypes.JSON)
+  @Column(name = "outcomes_en", columnDefinition = "jsonb")
+  private List<String> outcomesEn;
+
+  @JdbcTypeCode(SqlTypes.JSON)
+  @Column(name = "requirements", columnDefinition = "jsonb")
+  private List<String> requirements;
+
+  @JdbcTypeCode(SqlTypes.JSON)
+  @Column(name = "requirements_en", columnDefinition = "jsonb")
+  private List<String> requirementsEn;
+
   @Column(name = "price_bdt", nullable = false)
   @Builder.Default
   private BigDecimal priceBdt = BigDecimal.ZERO;
+
+  @JdbcTypeCode(SqlTypes.JSON)
+  @Column(name = "featured_instructor_ids", columnDefinition = "jsonb", nullable = false)
+  @Builder.Default
+  private List<UUID> featuredInstructorIds = List.of();
 
   @Enumerated(EnumType.STRING)
   @Column(name = "status", nullable = false, length = 30)

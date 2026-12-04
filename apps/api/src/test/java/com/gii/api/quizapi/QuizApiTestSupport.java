@@ -20,8 +20,8 @@ import com.gii.common.enums.QuestionType;
 import com.gii.common.enums.SectionItemType;
 import com.gii.common.enums.UserStatus;
 import com.gii.common.repository.course.CourseRepository;
-import com.gii.common.repository.course.CourseTemplateRepository;
 import com.gii.common.repository.course.CourseSectionRepository;
+import com.gii.common.repository.course.CourseTemplateRepository;
 import com.gii.common.repository.course.LessonRepository;
 import com.gii.common.repository.course.SectionItemRepository;
 import com.gii.common.repository.enrollment.EnrollmentRepository;
@@ -115,7 +115,7 @@ abstract class QuizApiTestSupport {
   protected CourseSection section(Course course, int position, PublishStatus status) {
     return courseSectionRepository.save(
         CourseSection.builder()
-            .template(course.getTemplate())
+            .course(course)
             .title("Section " + position)
             .slug("section-" + position + "-" + UUID.randomUUID().toString().substring(0, 6))
             .position(position)
@@ -206,13 +206,12 @@ abstract class QuizApiTestSupport {
     Enrollment quizEnrollment =
         enrollmentRepository
             .findByUserIdAndCourseId(user.getId(), courseForQuiz(quiz).getId())
-            .orElseGet(
-                () ->
-                    enrollment(
-                        user,
-                        courseForQuiz(quiz),
-                        EnrollmentStatus.ACTIVE,
-                        Instant.now().plusSeconds(86400)));
+            .orElseGet(() ->
+                enrollment(
+                    user,
+                    courseForQuiz(quiz),
+                    EnrollmentStatus.ACTIVE,
+                    Instant.now().plusSeconds(86400)));
     return attempt(quiz, user, quizEnrollment, attemptNo, scorePct, passed, startedAt, submittedAt);
   }
 
@@ -239,7 +238,7 @@ abstract class QuizApiTestSupport {
   }
 
   private Course courseForQuiz(Quiz quiz) {
-    return courseRepository.findByTemplateId(quiz.getSection().getTemplate().getId()).getFirst();
+    return quiz.getSection().getCourse();
   }
 
   protected QuizAttemptAnswer attemptAnswer(

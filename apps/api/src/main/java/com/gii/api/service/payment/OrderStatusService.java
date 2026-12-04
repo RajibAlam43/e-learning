@@ -28,6 +28,7 @@ public class OrderStatusService {
   private final OrderItemRepository orderItemRepository;
   private final EnrollmentRepository enrollmentRepository;
   private final CollectionEnrollmentRepository collectionEnrollmentRepository;
+  private final com.gii.common.repository.academic.SemesterEnrollmentRepository semesterEnrollments;
 
   public PaymentStatusResponse execute(UUID orderId, Authentication authentication) {
     UUID userId = currentUserService.getCurrentUserId(authentication);
@@ -41,19 +42,23 @@ public class OrderStatusService {
     int enrolledCount =
         (int)
             orderItemRepository.findByOrderId(order.getId()).stream()
-                .filter(
-                    item -> {
-                      if (item.getItemType() == OrderItemType.COURSE) {
-                        return enrollmentRepository.existsByUserIdAndCourseIdAndStatus(
-                            userId, item.getCourse().getId(), EnrollmentStatus.ACTIVE);
-                      }
-                      if (item.getItemType() == OrderItemType.COLLECTION) {
-                        return collectionEnrollmentRepository
-                            .existsByUserIdAndCollectionIdAndStatus(
-                                userId, item.getCollection().getId(), EnrollmentStatus.ACTIVE);
-                      }
-                      return false;
-                    })
+                .filter(item -> {
+                  if (item.getItemType() == OrderItemType.SEMESTER) {
+                    return semesterEnrollments
+                        .findByUserIdAndSemesterId(userId, item.getSemester().getId())
+                        .filter(e -> e.isActive())
+                        .isPresent();
+                  }
+                  if (item.getItemType() == OrderItemType.COURSE) {
+                    return enrollmentRepository.existsByUserIdAndCourseIdAndStatus(
+                        userId, item.getCourse().getId(), EnrollmentStatus.ACTIVE);
+                  }
+                  if (item.getItemType() == OrderItemType.COLLECTION) {
+                    return collectionEnrollmentRepository.existsByUserIdAndCollectionIdAndStatus(
+                        userId, item.getCollection().getId(), EnrollmentStatus.ACTIVE);
+                  }
+                  return false;
+                })
                 .count();
     return PaymentStatusResponse.builder()
         .orderId(order.getId())
@@ -69,7 +74,12 @@ public class OrderStatusService {
         .customerPhone(order.getUser().getPhone())
         .coursesEnrolled(enrolledCount == itemCount && itemCount > 0)
         .enrolledCourseCount(enrolledCount)
-        .nextAction(nextAction(order.getStatus()))
+        .nextAction(
+            order.getStatus() == OrderStatus.PAID
+                    && orderItemRepository.findByOrderId(order.getId()).stream()
+                        .anyMatch(i -> i.getItemType() == OrderItemType.SEMESTER)
+                ? "SELECT_COURSES"
+                : nextAction(order.getStatus()))
         .actionUrl(nextActionUrl(order))
         .message(statusMessage(order.getStatus()))
         .build();
@@ -89,6 +99,13 @@ public class OrderStatusService {
       return "/payments/" + order.getId() + "/initiate";
     }
     if (order.getStatus() == OrderStatus.PAID) {
+      var semester =
+          orderItemRepository.findByOrderId(order.getId()).stream()
+              .filter(i -> i.getItemType() == OrderItemType.SEMESTER)
+              .findFirst();
+      if (semester.isPresent()) {
+        return "/student/enrollment?semesterId=" + semester.get().getSemester().getId();
+      }
       return "/student/courses";
     }
     return null;

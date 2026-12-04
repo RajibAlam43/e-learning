@@ -11,9 +11,11 @@ import { ChevronRight, Play, PlayCircle } from 'lucide-react'
 import { Dialog, DialogContent, DialogTitle } from '@/components/ui/dialog'
 import { ErrorState } from '@/components/shared/ErrorState'
 import { CourseOverviewRequirements } from '@/components/public/CourseOverviewRequirements'
+import { RequirementsBand } from '@/components/public/RequirementsBand'
 import { CourseOutcomes } from '@/components/public/CourseOutcomes'
 import { CourseContents } from '@/components/public/CourseContents'
 import { CurriculumStructure } from '@/components/public/CurriculumStructure'
+import { deriveClassSchedule, formatCourseDate } from '@/lib/course-schedule'
 import { ExpertInstructor } from '@/components/public/ExpertInstructor'
 import { RelatedCoursesSection } from '@/components/public/RelatedCoursesSection'
 import { TestimonialsSection } from '@/components/public/TestimonialsSection'
@@ -21,6 +23,8 @@ import { CTASection } from '@/components/public/CTASection'
 import { Star } from 'lucide-react'
 import { useCreateCourseReview } from '@/hooks/useStudentDashboard'
 import { useState } from 'react'
+import { EnrollmentButton } from '@/components/public/EnrollmentButton'
+import { StickyEnrollment } from '@/components/public/StickyEnrollment'
 import { CourseEligibilityNotice } from '@/components/academic/CourseEligibilityNotice'
 import { useTranslations } from 'next-intl'
 import {
@@ -40,6 +44,7 @@ interface CourseDetailClientProps {
 
 export default function CourseDetailClient({ slug, initialData }: CourseDetailClientProps) {
   const ui = useTranslations('privateUi')
+  const levelLabel = useTranslations('courses.filters')
 
   const { data: course, isLoading, isPending, isFetching, isError, error, refetch } = useCourse(slug, initialData)
   const { data: relatedData } = useCourses({ level: course?.level, size: 10 })
@@ -99,6 +104,12 @@ export default function CourseDetailClient({ slug, initialData }: CourseDetailCl
 
   const isFree = (course.priceBdt ?? -1) === 0
   const introVideoUrl = getLessonEmbedUrl(course.video)
+  const isCohortBased = course.studyMode === 'COHORT_BASED'
+  const timeZone = course.timezone || 'UTC'
+  const classSchedule = isCohortBased ? deriveClassSchedule(course) : null
+  const courseDateRange = course.startsAt && course.endsAt
+    ? `${formatCourseDate(course.startsAt, timeZone)} – ${formatCourseDate(course.endsAt, timeZone)}`
+    : null
   const priceDisplay = isFree
     ? t('courses.detail.relatedTitle.free')
     : course.priceBdt != null
@@ -106,24 +117,16 @@ export default function CourseDetailClient({ slug, initialData }: CourseDetailCl
       : t('courses.detail.relatedTitle.tba')
 
   const relatedCourses = relatedData?.content
-    ?.filter((c) => c.id !== course.id)
-    .map((c) => ({
-      id: c.id,
-      title: c.title,
-      slug: c.slug,
-      thumbnailUrl: c.thumbnailUrl,
-      priceBdt: c.priceBdt,
-      level: c.level,
-    })) ?? []
+    ?.filter((c) => c.id !== course.id) ?? []
 
   return (
     <main className="min-h-screen bg-white">
       <section
-        className="pt-[48px] pb-16 bg-cover bg-center"
+        className="pt-6 sm:pt-8 pb-16 bg-cover bg-center"
         style={{ backgroundImage: "url('/images/course-detail-page-hero.png')" }}
       >
         <div className="container mx-auto px-5 flex flex-col items-start gap-20">
-          <section className="flex w-full flex-col items-start gap-12">
+          <section className="flex w-full flex-col items-start gap-6">
             <div className="flex items-center gap-2">
               <Link href="/courses" className="group flex items-center gap-2 no-underline hover:opacity-80 transition-all duration-200 flex gap-2 items-center">
                 <Image src="/Back-Icon.svg" alt="" width={24} height={24} className="h-6 w-6 cursor-pointer transition-transform duration-200 group-hover:-translate-x-1" />
@@ -132,11 +135,42 @@ export default function CourseDetailClient({ slug, initialData }: CourseDetailCl
             </div>
 
             <div className="flex w-full flex-col items-start gap-4">
-              {course.level && (
-                <span className="inline-flex items-center justify-center rounded-[4px] bg-[#d97706] px-2 py-1 font-sans text-xs leading-5 font-medium text-[#fffbeb]">
-                  {course.level}
-                </span>
-              )}
+              <div className="flex flex-wrap items-center gap-2">
+                {course.level && (
+                  <span className="inline-flex items-center justify-center rounded-[4px] bg-[#b45309] px-2 py-1 font-sans text-xs leading-5 font-medium text-[#fffbeb]">
+                    {levelLabel(course.level.toLowerCase())}
+                  </span>
+                )}
+                {isCohortBased ? (
+                  <>
+                    <span className="inline-flex items-center justify-center rounded-[4px] bg-[#b45309] px-2 py-1 font-sans text-xs leading-5 font-medium text-[#fffbeb]">
+                      {t('courses.detail.studyMode.cohortBased')}
+                    </span>
+                    {course.semester?.name && (
+                      <div className="flex flex-col gap-0.5 rounded-lg border border-white/20 bg-white/10 px-3 py-1.5 backdrop-blur-sm">
+                        <span className="font-sans text-[11px] font-medium uppercase tracking-wide text-white/70">{t('courses.detail.scheduleInfo.semesterLabel')}</span>
+                        <span className="font-sans text-xs font-semibold text-white">{course.semester.name}</span>
+                      </div>
+                    )}
+                    {courseDateRange && (
+                      <div className="flex flex-col gap-0.5 rounded-lg border border-white/20 bg-white/10 px-3 py-1.5 backdrop-blur-sm">
+                        <span className="font-sans text-[11px] font-medium uppercase tracking-wide text-white/70">{t('courses.detail.scheduleInfo.datesLabel')}</span>
+                        <span className="font-sans text-xs font-semibold text-white">{courseDateRange}</span>
+                      </div>
+                    )}
+                    {classSchedule && (
+                      <div className="flex flex-col gap-0.5 rounded-lg border border-white/20 bg-white/10 px-3 py-1.5 backdrop-blur-sm">
+                        <span className="font-sans text-[11px] font-medium uppercase tracking-wide text-white/70">{t('courses.detail.scheduleInfo.scheduleLabel')}</span>
+                        <span className="font-sans text-xs font-semibold text-white">{classSchedule.days} · {classSchedule.time}</span>
+                      </div>
+                    )}
+                  </>
+                ) : (
+                  <span className="inline-flex items-center justify-center rounded-[4px] bg-[#f4f9ff] px-2 py-1 font-sans text-xs leading-5 font-medium text-[#3b82f6]">
+                    {t('courses.detail.studyMode.selfPaced')}
+                  </span>
+                )}
+              </div>
               <h1 className="m-0 w-full text-[52px] font-medium leading-[56px] tracking-[-1px] text-white font-heading max-[750px]:text-[42px] max-[750px]:leading-[45px] max-[450px]:text-[31px] max-[450px]:leading-[34px]">
                 {course.title}
               </h1>
@@ -148,7 +182,15 @@ export default function CourseDetailClient({ slug, initialData }: CourseDetailCl
             </div>
           </section>
 
-          <section className="flex w-full h-[220px] items-start flex-wrap overflow-hidden rounded-xl border-2 border-white gap-y-5 max-lg:h-[84px] max-lg:flex-nowrap max-lg:items-stretch mb-[-105px] lg:mb-[-170px]">
+          <StickyEnrollment className="w-full mb-[-105px] lg:mb-[-170px]" compact={<div className="flex h-20 items-stretch">
+            <div className="relative w-14 shrink-0 min-[390px]:w-[81px]">{course.thumbnailUrl && <Image src={course.thumbnailUrl} alt={course.title ?? ''} fill className="object-cover" sizes="81px" />}</div>
+            <div className="flex min-w-0 flex-1 items-center justify-between gap-2 px-3 py-2 sm:px-5">
+              <p className="m-0 whitespace-nowrap font-sans text-lg font-semibold leading-6 tracking-[-1px] text-[#1b1c1a] min-[390px]:text-2xl">{priceDisplay}</p>
+              {!isEnrolled && course.enrollable === false ? <span aria-disabled="true" className="flex h-11 shrink-0 items-center rounded-md bg-[#e8e8e6] px-4 text-sm font-semibold text-[#8a8a86]">{t('courses.detail.closed')}</span>
+                : <EnrollmentButton compact href={isEnrolled ? `/student/courses/${course.id ?? slug}` : `/courses/${slug}/checkout`}>{isEnrolled ? <><PlayCircle className="h-4 w-4" /><span className="sr-only sm:not-sr-only">{t('courses.detail.continueLearning')}</span></> : <>{t('courses.detail.enrollShort')}<ChevronRight className="h-4 w-4" /></>}</EnrollmentButton>}
+            </div>
+          </div>}>
+          <section className="flex w-full h-[220px] items-start flex-wrap overflow-hidden rounded-xl border-2 border-white gap-y-5 max-lg:h-[84px] max-lg:flex-nowrap max-lg:items-stretch">
             <div className="relative h-[220px] w-[220px] shrink-0 bg-[#e8ebf1] max-lg:h-[84px] max-lg:w-[118px]">
               {course.thumbnailUrl && (
                 <Image src={course.thumbnailUrl} alt={course.title ?? ui('course')} fill className="object-cover" />
@@ -177,10 +219,10 @@ export default function CourseDetailClient({ slug, initialData }: CourseDetailCl
                     <Image src="/images/check-mark.png" alt="" width={18} height={18} className="h-[18px] w-[18px] shrink-0" />
                     <span className="flex-1 leading-6 font-medium inline-block min-w-[168px]">{t('courses.detail.includes.dashboard')}</span>
                   </div>
-                  <div className="flex w-full items-center gap-2 max-[450px]:flex-wrap">
+                  {(course.liveSessionCount ?? 0) > 0 && <div className="flex w-full items-center gap-2 max-[450px]:flex-wrap">
                     <Image src="/images/check-mark.png" alt="" width={18} height={18} className="h-[18px] w-[18px] shrink-0" />
                     <span className="flex-1 leading-6 font-medium inline-block min-w-[139px]">{t('courses.detail.includes.liveFeedback')}</span>
-                  </div>
+                  </div>}
                 </div>
                 <div className="flex flex-1 flex-col gap-3 min-w-[185px]">
                   <div className="flex w-full items-center gap-2 max-[450px]:flex-wrap">
@@ -204,26 +246,32 @@ export default function CourseDetailClient({ slug, initialData }: CourseDetailCl
                   {priceDisplay}
                 </h2>
               </div>
-              <Link
-                href={isEnrolled ? `/student/courses/${course?.id ?? slug}` : `/courses/${slug}/checkout`}
-                className="flex h-11 w-full items-center justify-center gap-2 rounded-[6px] px-5 py-2.5 text-base font-semibold text-white no-underline transition-all duration-200 hover:opacity-90 hover:shadow-lg hover:scale-[1.02] cursor-pointer max-lg:w-auto max-lg:shrink-0 max-lg:px-4 max-lg:text-sm"
-                style={{ background: 'linear-gradient(19.99deg, #4f67d8, #3a4fc2 60%, #2e3fa8)', boxShadow: '0 -1px 0 0 rgba(0,0,0,0.18) inset, 0 1px 0 0 rgba(255,255,255,0.12) inset' }}
-              >
-                {isEnrolled ? (
-                  <>
-                    <PlayCircle className="h-5 w-5" />
-                    {t('courses.detail.continueLearning')}
-                  </>
-                ) : (
-                  <>
-                    <span className="max-lg:hidden">{t('courses.detail.enroll')}</span>
-                    <span className="lg:hidden">{t('courses.detail.enrollShort')}</span>
-                    <ChevronRight className="h-6 w-6" />
-                  </>
-                )}
-              </Link>
+              {!isEnrolled && course.enrollable === false ? (
+                <span
+                  aria-disabled="true"
+                  className="flex h-11 w-full cursor-not-allowed items-center justify-center gap-2 rounded-[6px] border border-[#e5e5e5] bg-[#e8e8e6] px-5 py-2.5 text-base font-semibold text-[#8a8a86] max-lg:w-auto max-lg:shrink-0 max-lg:px-4 max-lg:text-sm"
+                >
+                  {t('courses.detail.closed')}
+                </span>
+              ) : (
+                <EnrollmentButton href={isEnrolled ? `/student/courses/${course?.id ?? slug}` : `/courses/${slug}/checkout`}>
+                  {isEnrolled ? (
+                    <>
+                      <PlayCircle className="h-5 w-5" />
+                      {t('courses.detail.continueLearning')}
+                    </>
+                  ) : (
+                    <>
+                      <span className="max-lg:hidden">{t('courses.detail.enroll')}</span>
+                      <span className="lg:hidden">{t('courses.detail.enrollShort')}</span>
+                      <ChevronRight className="h-6 w-6" />
+                    </>
+                  )}
+                </EnrollmentButton>
+              )}
             </div>
           </section>
+          </StickyEnrollment>
         </div>
       </section>
 
@@ -244,11 +292,17 @@ export default function CourseDetailClient({ slug, initialData }: CourseDetailCl
           </DialogContent>
         </Dialog>
       )}
-      {course.id && <CourseEligibilityNotice courseId={course.id} enrolled={isEnrolled} />}
-      <CourseOverviewRequirements description={course.description ?? undefined} requirements={course.requirements ?? undefined} />
-      <CourseOutcomes outcomes={course.courseOutcomes ?? undefined} />
-      <CourseContents recordedHoursCount={course.recordedHoursCount ?? undefined} liveSessionCount={course.liveSessionCount ?? undefined} />
-      <CurriculumStructure sections={course.sections ?? undefined} />
+      {/* This offset clears the hero's overlapping "secure your seat" box (see its
+          negative margin above). It lives here, not on the first child, because
+          any of the sections below can render null depending on course content. */}
+      <div className="pt-10 mt-10 lg:mt-35">
+        {course.id && <CourseEligibilityNotice courseId={course.id} enrolled={isEnrolled} />}
+        <CourseOverviewRequirements description={course.description ?? undefined} prerequisiteCourses={course.prerequisiteCourses ?? undefined} />
+        <CourseOutcomes outcomes={course.courseOutcomes ?? undefined} />
+        <CourseContents lessonCount={course.lessonCount} videoCount={course.videoCount} quizCount={course.quizCount} recordedHoursCount={course.recordedHoursCount} liveSessionCount={course.liveSessionCount} />
+        <RequirementsBand title={t('courses.detail.requirementsTitle.title')} requirements={course.requirements ?? undefined} accent="gold" />
+        <CurriculumStructure sections={course.sections ?? undefined} />
+      </div>
       <ExpertInstructor instructors={course.instructors ?? undefined} />
       <section className="container mx-auto px-5 py-12">
         <div className="w-full">

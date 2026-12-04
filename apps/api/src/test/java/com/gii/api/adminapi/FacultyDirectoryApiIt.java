@@ -313,4 +313,25 @@ class FacultyDirectoryApiIt extends AbstractAdminApiIntegrationTest {
                 .content(person(group, "Bad order", true, true, 0, null, null)))
         .andExpect(status().isBadRequest());
   }
+
+  @Test
+  void facultyPageUsesRealPublicTeachersWithoutManualLeadershipProfiles() throws Exception {
+    var admin = user("Admin", "faculty-about@test.example");
+    final var teacher = instructorProfile(user("Public teacher", "faculty-real@test.example"));
+    var hidden = instructorProfile(user("Private teacher", "faculty-private@test.example"));
+    hidden.setIsPublic(false);
+    instructorProfileRepository.saveAndFlush(hidden);
+    var board = group(admin, "Directors", 1);
+    add(admin, person(board, "Director without a teacher account", true, true, 1, null, null));
+    mvc.perform(get("/public/faculty/teachers"))
+        .andExpect(status().isOk())
+        .andExpect(jsonPath("$.length()").value(1))
+        .andExpect(jsonPath("$[0].instructorId").value(teacher.getUserId().toString()));
+    mvc.perform(get("/public/about/people"))
+        .andExpect(status().isOk())
+        .andExpect(jsonPath("$[0].members[0].name").value("Director without a teacher account"));
+    mvc.perform(get("/public/faculty/featured"))
+        .andExpect(status().isOk())
+        .andExpect(jsonPath("$[0].name").value("Director without a teacher account"));
+  }
 }
