@@ -20,10 +20,10 @@ import org.springframework.security.core.Authentication;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.support.TransactionTemplate;
 
 @Service
 @RequiredArgsConstructor
-@Transactional
 public class AuthEntryService {
   private final UserRepository users;
   private final RoleRepository roles;
@@ -33,6 +33,7 @@ public class AuthEntryService {
   private final AuthEntryLimitService limits;
   private final CurrentUserService current;
   private final PasswordEncoder encoder;
+  private final TransactionTemplate transactions;
 
   public record Entry(
       String nextStep,
@@ -56,6 +57,10 @@ public class AuthEntryService {
       throw new BadRequestApiException("Enter a valid email address.");
     }
     limits.check("entry-id:" + identifier, 10);
+    return transactions.execute(status -> startAccount(channel, identifier));
+  }
+
+  private Entry startAccount(VerificationChannel channel, String identifier) {
     locks.lock(identifier);
     User user =
         (channel == VerificationChannel.EMAIL
@@ -108,6 +113,7 @@ public class AuthEntryService {
             && (user.getPasswordHash() != null || user.getGoogleSubject() != null));
   }
 
+  @Transactional
   public Setup complete(CompleteAccountRequest request, Authentication auth) {
     var userId = current.getCurrentUserId(auth);
     locks.lock("account:" + userId);

@@ -16,11 +16,10 @@ import jakarta.servlet.http.HttpServletResponse;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.support.TransactionTemplate;
 
 @Service
 @RequiredArgsConstructor
-@Transactional
 public class LoginService {
 
   private final UserRepository userRepository;
@@ -30,6 +29,7 @@ public class LoginService {
   private final RefreshTokenStoreService refreshTokenStoreService;
   private final RefreshTokenCookieService refreshTokenCookieService;
   private final VerificationCodeService verificationCodeService;
+  private final TransactionTemplate transactions;
 
   public AuthResponse execute(LoginRequest request, HttpServletResponse response) {
     String normalizedIdentifier = normalizeIdentifier(request.channel(), request.identifier());
@@ -38,6 +38,11 @@ public class LoginService {
     }
 
     entryLimits.check("password:" + normalizedIdentifier, 15);
+    return transactions.execute(status -> authenticate(request, response, normalizedIdentifier));
+  }
+
+  private AuthResponse authenticate(
+      LoginRequest request, HttpServletResponse response, String normalizedIdentifier) {
     User user;
     switch (request.channel()) {
       case EMAIL -> {

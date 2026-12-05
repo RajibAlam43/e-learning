@@ -105,6 +105,7 @@ function EnrolledQuiz({ courseId, quizId, courseName, moduleName }: Props) {
   }
 
   function refresh() {
+    if (attemptId) void savedDraft.refetch()
     setStarted(null)
     void quiz.refetch()
     void history.refetch()

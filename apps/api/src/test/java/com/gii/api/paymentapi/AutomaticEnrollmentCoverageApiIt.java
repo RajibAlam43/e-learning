@@ -40,10 +40,13 @@ import com.gii.common.service.payment.PaidOrderEnrollmentService;
 import com.gii.common.service.payment.ProgramSnapshotService;
 import java.math.BigDecimal;
 import java.time.Instant;
+import java.time.temporal.ChronoUnit;
 import java.util.List;
 import java.util.UUID;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.jdbc.core.JdbcTemplate;
 
@@ -247,9 +250,11 @@ class AutomaticEnrollmentCoverageApiIt extends AbstractPaymentApiIntegrationTest
     assertThat(semesterRegistrations.count()).isEqualTo(1);
   }
 
-  @Test
-  void missingSemesterPriceDefaultsAndOverlappingEnrollmentWindowsAreRejected() {
-    var now = Instant.now();
+  @ParameterizedTest
+  @ValueSource(longs = {123456789, 123456123})
+  void missingSemesterPriceDefaultsAndOverlappingEnrollmentWindowsAreRejected(long nanos) {
+    // Exercise both rounding directions even on machines with a coarser clock.
+    final var now = Instant.now().truncatedTo(ChronoUnit.SECONDS).plusNanos(nanos);
     final var request =
         new SaveSemesterRequest(
             "FIRST",
@@ -263,6 +268,15 @@ class AutomaticEnrollmentCoverageApiIt extends AbstractPaymentApiIntegrationTest
             BigDecimal.valueOf(18));
     final var saved = semesterService.save(null, request);
     assertThat(saved.enrollmentPriceBdt()).isEqualByComparingTo("7500");
+    assertThat(saved.startsAt()).isEqualTo(now.truncatedTo(ChronoUnit.MICROS));
+    assertThat(saved.endsAt())
+        .isEqualTo(now.plusSeconds(86400L * 100).truncatedTo(ChronoUnit.MICROS));
+    assertThat(saved.registrationStartsAt())
+        .isEqualTo(now.minusSeconds(100).truncatedTo(ChronoUnit.MICROS));
+    assertThat(saved.registrationEndsAt())
+        .isEqualTo(now.plusSeconds(86400).truncatedTo(ChronoUnit.MICROS));
+    assertThat(semesters.findById(saved.semesterId()).orElseThrow().getRegistrationEndsAt())
+        .isEqualTo(saved.registrationEndsAt());
     assertThatThrownBy(() ->
             semesterService.save(
                 null,
