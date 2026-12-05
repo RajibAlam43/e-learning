@@ -94,16 +94,35 @@ class ProgramCourseRegistrationApiIt extends AbstractAdminApiIntegrationTest {
           assertThat(o.credits()).isEqualByComparingTo("3");
           assertThat(o.canRegister()).isTrue();
         });
-    assertThatThrownBy(() ->
-            checkout.execute(
-                new CreateCheckoutOrderRequest(
-                    List.of(
-                        new CreateCheckoutOrderItemRequest(
-                            OrderItemType.COURSE, elective.getId(), null))),
-                student(learner)))
-        .hasMessageContaining("Open My Programs");
+    checkoutCoveredCourse(learner, p, elective);
     assertThat(registration.register(learner.getId(), p.getId(), elective.getId()).credits())
         .isEqualByComparingTo("3");
+  }
+
+  private void checkoutCoveredCourse(User learner, Collection program, Course course) {
+    final var response =
+        checkout.execute(
+            new CreateCheckoutOrderRequest(
+                List.of(
+                    new CreateCheckoutOrderItemRequest(
+                        OrderItemType.COURSE, course.getId(), null))),
+            student(learner));
+    assertThat(response.status()).isEqualTo(OrderStatus.PAID);
+    assertThat(response.totalAmount()).isEqualByComparingTo("0");
+    assertThat(orderItemRepository.findByOrderId(response.orderId()))
+        .singleElement()
+        .satisfies(item -> {
+          assertThat(item.getCoverageProgramEnrollment().getCollection().getId())
+              .isEqualTo(program.getId());
+          assertThat(item.getCoverageCredits()).isEqualByComparingTo("3");
+          assertThat(item.getDiscountBdt()).isEqualByComparingTo(item.getPriceBdt());
+        });
+    assertThat(
+            enrollmentRepository
+                .findByUserIdAndCourseId(learner.getId(), course.getId())
+                .orElseThrow()
+                .isIndependentAccessAvailable())
+        .isFalse();
   }
 
   Authentication student(User u) {
@@ -184,6 +203,8 @@ class ProgramCourseRegistrationApiIt extends AbstractAdminApiIntegrationTest {
                 .template(core.getTemplate())
                 .slug("registration-cohort-two")
                 .name("Evening cohort")
+                .priceBdt(core.getPriceBdt())
+                .isFree(core.getIsFree())
                 .timezone(core.getTimezone())
                 .weeklyTimetable(core.getWeeklyTimetable())
                 .status(PublishStatus.PUBLISHED)
@@ -191,14 +212,7 @@ class ProgramCourseRegistrationApiIt extends AbstractAdminApiIntegrationTest {
                 .semester(core.getSemester())
                 .createdBy(admin)
                 .build());
-    assertThatThrownBy(() ->
-            checkout.execute(
-                new CreateCheckoutOrderRequest(
-                    List.of(
-                        new CreateCheckoutOrderItemRequest(
-                            OrderItemType.COURSE, second.getId(), null))),
-                student(learner)))
-        .hasMessageContaining("Open My Programs");
+    checkoutCoveredCourse(learner, p, second);
     core.setStatus(PublishStatus.DRAFT);
     courseRepository.saveAndFlush(core);
     mvc.perform(
@@ -551,14 +565,7 @@ class ProgramCourseRegistrationApiIt extends AbstractAdminApiIntegrationTest {
             List.of(
                 new SetCollectionCoursesRequest.Item(core.getId(), 1, true),
                 new SetCollectionCoursesRequest.Item(added.getId(), 2, false))));
-    assertThatThrownBy(() ->
-            checkout.execute(
-                new CreateCheckoutOrderRequest(
-                    List.of(
-                        new CreateCheckoutOrderItemRequest(
-                            OrderItemType.COURSE, added.getId(), null))),
-                student(learner)))
-        .hasMessageContaining("Open My Programs");
+    checkoutCoveredCourse(learner, p, added);
     assertThat(registration.register(learner.getId(), p.getId(), added.getId()).courseId())
         .isEqualTo(added.getId());
   }

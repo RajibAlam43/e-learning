@@ -11,6 +11,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 import com.gii.common.enums.LiveClassRegistrantStatus;
 import java.time.Instant;
+import java.time.temporal.ChronoUnit;
 import java.util.List;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
@@ -38,8 +39,8 @@ class AdminLiveClassesApiIt extends AbstractAdminApiIntegrationTest {
     assignment(course, teacher);
     var section = section(course, 1);
     var meeting = liveClass(course, section, lesson(course, section, 1));
-    meeting.setStartsAt(Instant.now().plusSeconds(60));
-    meeting.setEndsAt(Instant.now().plusSeconds(3600));
+    meeting.setStartsAt(Instant.now().plusSeconds(60).truncatedTo(ChronoUnit.MICROS));
+    meeting.setEndsAt(Instant.now().plusSeconds(3600).truncatedTo(ChronoUnit.MICROS));
     liveClassRepository.saveAndFlush(meeting);
     final var originalStart = meeting.getStartsAt();
     var registered = registrant(meeting, student, LiveClassRegistrantStatus.APPROVED);
