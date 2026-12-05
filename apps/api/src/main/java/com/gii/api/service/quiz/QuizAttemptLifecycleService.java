@@ -15,6 +15,8 @@ import com.gii.common.repository.quiz.QuizAttemptAnswerRepository;
 import com.gii.common.repository.quiz.QuizAttemptRepository;
 import com.gii.common.repository.quiz.QuizChoiceRepository;
 import com.gii.common.repository.quiz.QuizQuestionRepository;
+import jakarta.persistence.EntityManager;
+import jakarta.persistence.LockModeType;
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.HashSet;
@@ -41,6 +43,7 @@ public class QuizAttemptLifecycleService {
   private final EnrollmentRepository enrollments;
   private final StudentLearningStreakTrackerService streaks;
   private final EnrollmentCompletionService completion;
+  private final EntityManager entityManager;
 
   public QuizAttempt owned(UUID id, Authentication auth) {
     UUID userId = access.requireCurrentUserId(auth);
@@ -50,7 +53,14 @@ public class QuizAttemptLifecycleService {
             .orElseThrow(() -> error(HttpStatus.NOT_FOUND, "Attempt not found"));
     var enrollment = access.requireActiveAttemptEnrollment(userId, attempt);
     lock(enrollment);
-    return attempts.findByIdForUpdate(id).orElseThrow();
+    return lockedAttempt(attempt);
+  }
+
+  private QuizAttempt lockedAttempt(QuizAttempt attempt) {
+    // A locking query can return this transaction's previously loaded, stale entity.
+    // Refresh while acquiring the row lock so submission and draft checks use committed state.
+    entityManager.refresh(attempt, LockModeType.PESSIMISTIC_WRITE);
+    return attempt;
   }
 
   public void lock(Enrollment enrollment) {
@@ -72,7 +82,7 @@ public class QuizAttemptLifecycleService {
         attempts.findByQuizIdAndEnrollmentIdOrderByAttemptNoDesc(
             quiz.getId(), enrollment.getId())) {
       if (row.getSubmittedAt() == null && expired(row)) {
-        var attempt = attempts.findByIdForUpdate(row.getId()).orElseThrow();
+        var attempt = lockedAttempt(row);
         finish(attempt);
       }
     }

@@ -216,14 +216,18 @@ public class PendingCartOrderService {
 
     Order reusablePendingOrder = findReusablePendingOrder(user.getId(), requestedItems);
     if (reusablePendingOrder != null) {
-      pendingOrderEligibilityService.validate(reusablePendingOrder);
       BigDecimal currentTotal = BigDecimal.ZERO;
+      boolean coursePricesMatch = true;
+      var previousCoursePrices =
+          orderItemRepository.findByOrderId(reusablePendingOrder.getId()).stream()
+              .filter(item -> item.getItemType() == OrderItemType.COURSE)
+              .collect(Collectors.toMap(item -> item.getCourse().getId(), OrderItem::getPriceBdt));
       for (var line : requestedItems) {
         if (line.itemType() == OrderItemType.COURSE) {
           var c = coursesById.get(line.courseId());
-          currentTotal =
-              currentTotal.add(
-                  Boolean.TRUE.equals(c.getIsFree()) ? BigDecimal.ZERO : c.getPriceBdt());
+          var price = Boolean.TRUE.equals(c.getIsFree()) ? BigDecimal.ZERO : c.getPriceBdt();
+          coursePricesMatch &= price.compareTo(previousCoursePrices.get(c.getId())) == 0;
+          currentTotal = currentTotal.add(price);
         } else {
           var p = collectionsById.get(line.collectionId());
           if (!p.isCreditBased()) {
@@ -240,7 +244,8 @@ public class PendingCartOrderService {
                               user.getId())));
         }
       }
-      if (currentTotal.compareTo(reusablePendingOrder.getAmountBdt()) == 0) {
+      if (coursePricesMatch && currentTotal.compareTo(reusablePendingOrder.getAmountBdt()) == 0) {
+        pendingOrderEligibilityService.validate(reusablePendingOrder);
         return toCheckoutResponse(reusablePendingOrder, user);
       }
       reusablePendingOrder.setStatus(OrderStatus.CANCELLED);

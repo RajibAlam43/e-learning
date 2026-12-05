@@ -115,7 +115,7 @@ public class AuthEntryService {
     if (user.getEmailVerifiedAt() == null && user.getPhoneVerifiedAt() == null) {
       throw new BadRequestApiException("Verify your email or phone before finishing setup.");
     }
-    if (user.getPasswordHash() == null) {
+    if (user.getPasswordHash() == null && user.getGoogleSubject() == null) {
       PasswordPolicyUtil.validate(request.password());
       user.setPasswordHash(encoder.encode(request.password()));
     }

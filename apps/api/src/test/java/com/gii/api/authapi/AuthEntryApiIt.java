@@ -66,6 +66,17 @@ class AuthEntryApiIt extends AbstractAuthApiIntegrationTest {
                             null,
                             List.of(new SimpleGrantedAuthority("ROLE_STUDENT")))))
                 .contentType(MediaType.APPLICATION_JSON)
+                .content(json.writeValueAsString(Map.of("fullName", "New Student"))))
+        .andExpect(status().is(422));
+    mvc.perform(
+            post("/me/account-setup")
+                .with(
+                    authentication(
+                        new UsernamePasswordAuthenticationToken(
+                            user.getId(),
+                            null,
+                            List.of(new SimpleGrantedAuthority("ROLE_STUDENT")))))
+                .contentType(MediaType.APPLICATION_JSON)
                 .content(
                     json.writeValueAsString(
                         Map.of("fullName", "New Student", "password", "Learning123"))))

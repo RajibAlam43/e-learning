@@ -8,9 +8,17 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
+import com.gii.api.model.request.quiz.QuizAnswerSubmissionRequest;
+import com.gii.api.model.request.quiz.SubmitQuizAttemptRequest;
+import com.gii.api.service.quiz.QuizAttemptLifecycleService;
+import com.gii.api.service.quiz.QuizAttemptSubmitService;
 import com.gii.common.enums.EnrollmentStatus;
 import com.gii.common.enums.PublishStatus;
 import java.time.Instant;
+import java.util.List;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.Executors;
+import java.util.concurrent.TimeUnit;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -19,10 +27,87 @@ import org.springframework.test.web.servlet.MockMvc;
 
 class QuizDeadlineDraftApiIt extends AbstractQuizApiIntegrationTest {
   @Autowired MockMvc mvc;
+  @Autowired private QuizAttemptLifecycleService lifecycle;
+  @Autowired private QuizAttemptSubmitService submit;
+  @Autowired private org.springframework.transaction.PlatformTransactionManager transactions;
 
   @AfterEach
   void cleanup() {
     cleanupQuizData();
+  }
+
+  @Test
+  void queuedDraftRefreshesPreloadedAttemptAndCannotRewriteGradedAnswers() throws Exception {
+    final var student = user("Concurrent Student", "concurrent-draft@example.test");
+    var course = course("Concurrent quiz", "concurrent-quiz", student, PublishStatus.PUBLISHED);
+    var section = section(course, 1, PublishStatus.PUBLISHED);
+    var lesson = lesson(course, section, 1, PublishStatus.PUBLISHED);
+    enrollment(student, course, EnrollmentStatus.ACTIVE, Instant.now().plusSeconds(3600));
+    var quiz = quiz(course, lesson, "Concurrent quiz", PublishStatus.PUBLISHED, 60, 3, 600);
+    final var question = question(quiz, 1, "Question", 1);
+    final var correct = choice(question, "Correct", true);
+    final var wrong = choice(question, "Wrong", false);
+    final var attempt = attempt(quiz, student, 1, null, null, Instant.now(), null);
+    var loaded = new CountDownLatch(1);
+    var submitted = new CountDownLatch(1);
+    try (var executor = Executors.newSingleThreadExecutor()) {
+      var draft =
+          executor.submit(() -> {
+            try {
+              new org.springframework.transaction.support.TransactionTemplate(transactions)
+                  .execute(tx -> {
+                    // Keep the original unsubmitted entity managed in this transaction while
+                    // submission wins.
+                    assertThat(
+                            quizAttemptRepository
+                                .findByIdAndUserId(attempt.getId(), student.getId())
+                                .orElseThrow()
+                                .getSubmittedAt())
+                        .isNull();
+                    loaded.countDown();
+                    try {
+                      if (!submitted.await(10, TimeUnit.SECONDS)) {
+                        throw new IllegalStateException("Submission did not finish");
+                      }
+                    } catch (InterruptedException e) {
+                      Thread.currentThread().interrupt();
+                      throw new IllegalStateException(e);
+                    }
+                    lifecycle.save(
+                        lifecycle.owned(attempt.getId(), studentAuth(student.getId())),
+                        List.of(new QuizAnswerSubmissionRequest(question.getId(), wrong.getId())),
+                        false);
+                    return null;
+                  });
+              return 200;
+            } catch (org.springframework.web.server.ResponseStatusException e) {
+              return e.getStatusCode().value();
+            }
+          });
+      try {
+        assertThat(loaded.await(10, TimeUnit.SECONDS)).isTrue();
+        assertThat(
+                submit
+                    .execute(
+                        attempt.getId(),
+                        new SubmitQuizAttemptRequest(
+                            List.of(
+                                new QuizAnswerSubmissionRequest(
+                                    question.getId(), correct.getId()))),
+                        studentAuth(student.getId()))
+                    .scorePct())
+            .isEqualTo(100);
+      } finally {
+        submitted.countDown();
+      }
+      assertThat(draft.get(10, TimeUnit.SECONDS)).isEqualTo(409);
+    }
+    var graded = quizAttemptRepository.findById(attempt.getId()).orElseThrow();
+    assertThat(graded.getSubmittedAt()).isNotNull();
+    assertThat(graded.getScorePct()).isEqualTo(100);
+    assertThat(quizAttemptAnswerRepository.findByAttemptId(attempt.getId()))
+        .singleElement()
+        .satisfies(answer -> assertThat(answer.getChoice().getId()).isEqualTo(correct.getId()));
   }
 
   @Test

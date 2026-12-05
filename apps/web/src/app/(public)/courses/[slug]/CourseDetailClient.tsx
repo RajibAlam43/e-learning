@@ -131,6 +131,9 @@ export default function CourseDetailClient({ slug, initialData }: CourseDetailCl
 
   const relatedCourses = relatedData?.content
     ?.filter((c) => c.id !== course.id) ?? []
+  const linkedPrograms = [...new Map((course.programs ?? [])
+    .filter(program => program.slug && program.title)
+    .map(program => [program.slug, program])).values()]
 
   return (
     <main className="min-h-screen bg-white">
@@ -301,9 +304,9 @@ export default function CourseDetailClient({ slug, initialData }: CourseDetailCl
       {/* This offset clears the hero's overlapping "secure your seat" box (see its
           negative margin above). It lives here, not on the first child, because
           any of the sections below can render null depending on course content. */}
-      <div className="pt-10 mt-10 lg:mt-35">
+      <div className={linkedPrograms.length ? 'pt-3 mt-10 lg:mt-27' : 'pt-10 mt-10 lg:mt-35'}>
         {course.id && <CourseEligibilityNotice courseId={course.id} enrolled={isEnrolled} />}
-        <CourseOverviewRequirements description={course.description ?? undefined} prerequisiteCourses={course.prerequisiteCourses ?? undefined} />
+        <CourseOverviewRequirements description={course.description ?? undefined} prerequisiteCourses={course.prerequisiteCourses ?? undefined} programs={linkedPrograms} />
         <CourseOutcomes outcomes={course.courseOutcomes ?? undefined} />
         <CourseContents lessonCount={course.lessonCount} videoCount={course.videoCount} quizCount={course.quizCount} recordedHoursCount={course.recordedHoursCount} liveSessionCount={course.liveSessionCount} />
         <RequirementsBand title={t('courses.detail.requirementsTitle.title')} requirements={course.requirements ?? undefined} accent="gold" />
