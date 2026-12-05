@@ -13,6 +13,7 @@ import { StatusBadge } from '@/components/admin/shared/StatusBadge'
 import { useAdminLiveClasses, useStartLiveClass } from '@/hooks/useAdmin'
 import type { AdminLiveClassSummary } from '@/types'
 import { CreateLiveClassDialog } from './CreateLiveClassDialog'
+import { SwitchMeetingButton } from '@/components/shared/SwitchMeetingButton'
 
 // Lazy-load the edit dialog — it has form state + mutation.
 const EditLiveClassDialog = dynamic(
@@ -143,6 +144,11 @@ export default function AdminLiveClassesPage() {
       key: 'students',
       header: 'Students',
       render: (lc) => lc.approvedRegistrants ?? 0,
+    },
+    {
+      key: 'meeting',
+      header: 'Meeting',
+      render: lc => lc.status === 'SCHEDULED' && lc.liveClassId ? <SwitchMeetingButton classId={lc.liveClassId} title={lc.title} /> : null,
     },
   ]
 

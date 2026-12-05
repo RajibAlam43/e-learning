@@ -18,11 +18,20 @@ public class IdentifierNormalizationUtil {
     };
   }
 
+  private String normalizeDigits(String value) {
+    var normalized = new StringBuilder();
+    for (char c : value.toCharArray()) {
+      int digit = Character.digit(c, 10);
+      normalized.append(digit >= 0 ? (char) ('0' + digit) : c);
+    }
+    return normalized.toString();
+  }
+
   public String normalizeBdPhone(String rawPhoneNumber) {
     PhoneNumberUtil phoneUtil = PhoneNumberUtil.getInstance();
 
     try {
-      Phonenumber.PhoneNumber parsed = phoneUtil.parse(rawPhoneNumber, "BD");
+      Phonenumber.PhoneNumber parsed = phoneUtil.parse(normalizeDigits(rawPhoneNumber), "BD");
 
       if (parsed.getCountryCode() != 880) {
         throw new IllegalArgumentException("Only Bangladesh numbers are supported");

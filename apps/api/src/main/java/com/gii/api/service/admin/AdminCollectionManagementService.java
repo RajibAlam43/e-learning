@@ -279,6 +279,8 @@ public class AdminCollectionManagementService {
                     .position(item.position())
                     .isMandatory(!Boolean.FALSE.equals(item.isMandatory()))
                     .termLabel(item.termLabel())
+                    .curriculumSemester(
+                        item.curriculumSemester() == null ? 1 : item.curriculumSemester())
                     .build())
             .toList();
     validateProgram(collection, newRows);
@@ -316,6 +318,7 @@ public class AdminCollectionManagementService {
                     .position(row.getPosition())
                     .isMandatory(row.getIsMandatory())
                     .termLabel(row.getTermLabel())
+                    .curriculumSemester(row.getCurriculumSemester())
                     .build())
             .toList();
     return AdminCollectionDetailResponse.builder()

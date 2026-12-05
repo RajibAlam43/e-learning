@@ -169,8 +169,8 @@ export function Navbar() {
         if (hidden.length) shown.push(more.getBoundingClientRect().width)
         return shown.reduce((sum, width) => sum + width, 0) + (shown.length - 1) * linkGap
       }
-      // Keep the compact primary links until even they cannot fit beside search.
-      const desktop = required([3, 4, 5, 6]) <= available - 2
+      // Below md, account actions live in the drawer, so keep its menu button visible.
+      const desktop = window.matchMedia('(min-width: 768px)').matches && required([3, 4, 5, 6]) <= available - 2
       const level = required([]) <= available - 2 ? 0
         : required([4, 6]) <= available - 2 ? 2
           : required([4, 5, 6]) <= available - 2 ? 3 : 4
@@ -197,7 +197,6 @@ export function Navbar() {
   return (
     <>
       <header
-        data-public-header
         className={`sticky top-0 z-50 w-full bg-white transition-shadow duration-200 ${
           scrolled ? 'shadow-[0px_1px_3px_0px_rgba(0,0,0,0.08)]' : ''
         }`}

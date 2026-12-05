@@ -13,6 +13,7 @@ import lombok.Builder;
 @Builder
 public record CourseDetailsResponse(
     UUID id,
+    UUID courseTemplateId,
     String title,
     String slug,
     String thumbnailUrl,

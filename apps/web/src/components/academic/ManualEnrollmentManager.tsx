@@ -1,5 +1,6 @@
 'use client'
 import Link from 'next/link'
+import { StudentAdminNav } from '@/components/admin/shared/StudentAdminNav'
 import { useRef, useState } from 'react'
 import { AdminPageHeader } from '@/components/admin/shared/AdminPageHeader'
 import { useAdminCollections, useAdminCourses } from '@/hooks/useAdmin'
@@ -61,11 +62,7 @@ export function ManualEnrollmentManager({ userId }: { userId: string }) {
   const optionsUnavailable = mode === 'program' ? programs.isError : courses.isError
   const optionsLoading = mode === 'program' ? programs.isLoading : courses.isLoading
   return <div className="mx-auto flex max-w-5xl flex-col gap-6">
-    <nav aria-label="Student administration" className="flex flex-wrap gap-x-5 gap-y-2 text-sm text-[#1c3873]">
-      <Link className="underline underline-offset-4" href="/admin/students">Back to students</Link>
-      <Link className="underline underline-offset-4" href={`/admin/students/${userId}/registrations`}>Program registrations</Link>
-      <Link className="underline underline-offset-4" href={`/admin/students/${userId}/academics`}>Academic record</Link>
-    </nav>
+    <StudentAdminNav userId={userId} />
     <AdminPageHeader title="Manual enrollment" description="Grant course or program access, or register a student using their program entitlement." />
     {overview.isLoading ? <p role="status">Loading student…</p> : overview.isError ? <p role="alert" className="text-red-700">Unable to load this student. <button className="underline" onClick={() => overview.refetch()}>Retry</button></p> : <>
       <div className="min-w-0"><h2 className="break-words font-heading text-xl text-[#1c3873]">{overview.data?.fullName}</h2><p className="mt-1 break-all text-sm text-slate-600">{overview.data?.email || overview.data?.phone || userId}</p></div>

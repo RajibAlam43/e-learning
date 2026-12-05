@@ -80,12 +80,12 @@ class SemesterEnrollmentApiIt extends AbstractPaymentApiIntegrationTest {
 
   @Test
   void paidCheckoutIsReusableAndGrantsOnlyAfterPaymentConfirmation() throws Exception {
-    var buyer = user("Buyer", "semester-paid@example.com");
-    var semester = semester(BigDecimal.valueOf(1500), 18);
+    final var buyer = user("Buyer", "semester-paid@example.com");
+    final var semester = semester(BigDecimal.valueOf(1500), 18);
     UUID orderId = buy(buyer, semester);
     assertThat(buy(buyer, semester)).isEqualTo(orderId);
     assertThat(passes.count()).isZero();
-    var order = orderRepository.findById(orderId).orElseThrow();
+    final var order = orderRepository.findById(orderId).orElseThrow();
     order.setStatus(OrderStatus.PAID);
     order.setPaidAt(Instant.now());
     orderRepository.saveAndFlush(order);
@@ -98,7 +98,8 @@ class SemesterEnrollmentApiIt extends AbstractPaymentApiIntegrationTest {
         .andExpect(status().isOk())
         .andExpect(jsonPath("$.coursesEnrolled").value(true))
         .andExpect(
-            jsonPath("$.actionUrl").value("/student/enrollment?semesterId=" + semester.getId()));
+            jsonPath("$.actionUrl")
+                .value("/student/enrollment?tab=guided&semesterId=" + semester.getId()));
     mvc.perform(
             get("/student/orders/{id}/receipt", orderId)
                 .with(authentication(studentAuth(buyer.getId()))))
@@ -109,11 +110,11 @@ class SemesterEnrollmentApiIt extends AbstractPaymentApiIntegrationTest {
 
   @Test
   void allowanceIncludesSelfPacedCoursesAndRejectsTheSeventhSelection() throws Exception {
-    var buyer = user("Buyer", "semester-limit@example.com");
-    var semester = semester(BigDecimal.ZERO, 18);
+    final var buyer = user("Buyer", "semester-limit@example.com");
+    final var semester = semester(BigDecimal.ZERO, 18);
     buy(buyer, semester);
     for (int i = 0; i < 6; i++) {
-      var course = offering(buyer, semester, i == 5);
+      final var course = offering(buyer, semester, i == 5);
       select(buyer, semester, course, 200);
       select(buyer, semester, course, 200);
     }
@@ -127,15 +128,15 @@ class SemesterEnrollmentApiIt extends AbstractPaymentApiIntegrationTest {
 
   @Test
   void creditsAllowMoreThanSixCoursesAndEnforceFractionalBoundary() throws Exception {
-    var buyer = user("Buyer", "semester-credit-budget@example.com");
-    var semester = semester(BigDecimal.ZERO, 18);
+    final var buyer = user("Buyer", "semester-credit-budget@example.com");
+    final var semester = semester(BigDecimal.ZERO, 18);
     buy(buyer, semester);
     for (int i = 0; i < 7; i++) {
-      var course = offeringWithCredits(buyer, semester, "2");
+      final var course = offeringWithCredits(buyer, semester, "2");
       select(buyer, semester, course, 200);
     }
     select(buyer, semester, offeringWithCredits(buyer, semester, "3.5"), 200);
-    var tooLarge = offeringWithCredits(buyer, semester, "1");
+    final var tooLarge = offeringWithCredits(buyer, semester, "1");
     select(buyer, semester, tooLarge, 409);
     mvc.perform(
             get("/student/semesters/{id}/courses", semester.getId())
@@ -144,7 +145,7 @@ class SemesterEnrollmentApiIt extends AbstractPaymentApiIntegrationTest {
         .andExpect(
             jsonPath("$[?(@.courseId == '" + tooLarge.getId() + "')].available").value(false));
     select(buyer, semester, offeringWithCredits(buyer, semester, "0.5"), 200);
-    var report = registration.list(buyer.getId()).getFirst();
+    final var report = registration.list(buyer.getId()).getFirst();
     assertThat(report.selectedCount()).isEqualTo(9);
     assertThat(report.selectedCredits()).isEqualByComparingTo("18");
     assertThat(report.remainingCredits()).isZero();
@@ -152,29 +153,29 @@ class SemesterEnrollmentApiIt extends AbstractPaymentApiIntegrationTest {
 
   @Test
   void selectedCreditCostDoesNotDriftWhenBlueprintCreditsChange() throws Exception {
-    var buyer = user("Buyer", "semester-credit-snapshot@example.com");
-    var semester = semester(BigDecimal.ZERO, 3);
+    final var buyer = user("Buyer", "semester-credit-snapshot@example.com");
+    final var semester = semester(BigDecimal.ZERO, 3);
     buy(buyer, semester);
-    var morning = offering(buyer, semester, false);
+    final var morning = offering(buyer, semester, false);
     select(buyer, semester, morning, 200);
     morning.getTemplate().setCredits(BigDecimal.valueOf(4));
     courseTemplateRepository.saveAndFlush(morning.getTemplate());
-    var evening = offering(buyer, semester, false);
+    final var evening = offering(buyer, semester, false);
     evening.setTemplate(morning.getTemplate());
     courseRepository.saveAndFlush(evening);
     select(buyer, semester, evening, 200);
-    var report = registration.list(buyer.getId()).getFirst();
+    final var report = registration.list(buyer.getId()).getFirst();
     assertThat(report.selectedCredits()).isEqualByComparingTo("3");
     assertThat(report.remainingCredits()).isZero();
   }
 
   @Test
   void selectingSiblingKeepsItsCreditReservation() throws Exception {
-    var buyer = user("Buyer", "semester-switch@example.com");
-    var semester = semester(BigDecimal.ZERO, 3);
+    final var buyer = user("Buyer", "semester-switch@example.com");
+    final var semester = semester(BigDecimal.ZERO, 3);
     buy(buyer, semester);
-    var morning = offering(buyer, semester, false);
-    var evening = offering(buyer, semester, false);
+    final var morning = offering(buyer, semester, false);
+    final var evening = offering(buyer, semester, false);
     evening.setTemplate(morning.getTemplate());
     courseRepository.saveAndFlush(evening);
     select(buyer, semester, morning, 200);
@@ -191,9 +192,9 @@ class SemesterEnrollmentApiIt extends AbstractPaymentApiIntegrationTest {
                 .orElseThrow()
                 .getStatus())
         .isEqualTo(EnrollmentStatus.ACTIVE);
-    var report = registration.list(buyer.getId()).getFirst();
+    final var report = registration.list(buyer.getId()).getFirst();
     assertThat(report.selectedCount()).isEqualTo(1);
-    var selection =
+    final var selection =
         report.registrations().stream()
             .filter(r -> r.status().equals("ACTIVE"))
             .findFirst()
@@ -210,22 +211,22 @@ class SemesterEnrollmentApiIt extends AbstractPaymentApiIntegrationTest {
 
   @Test
   void unavailableCoursesAndOtherSemesterCohortsAreRejected() throws Exception {
-    var buyer = user("Buyer", "semester-availability@example.com");
-    var semester = semester(BigDecimal.ZERO, 18);
+    final var buyer = user("Buyer", "semester-availability@example.com");
+    final var semester = semester(BigDecimal.ZERO, 18);
     buy(buyer, semester);
     select(buyer, semester, offering(buyer, semester(BigDecimal.ZERO, 18), false), 409);
-    var draft = offering(buyer, semester, false);
+    final var draft = offering(buyer, semester, false);
     draft.setStatus(PublishStatus.DRAFT);
     courseRepository.saveAndFlush(draft);
     select(buyer, semester, draft, 409);
-    var full = offering(buyer, semester, false);
+    final var full = offering(buyer, semester, false);
     full.setCapacity(1);
     courseRepository.saveAndFlush(full);
     enrollment(
         user("Existing student", "semester-full@example.com"), full, EnrollmentStatus.ACTIVE);
     select(buyer, semester, full, 409);
     assertThat(enrollmentRepository.findByUserIdAndCourseId(buyer.getId(), full.getId())).isEmpty();
-    var stranger = user("Other", "semester-stranger@example.com");
+    final var stranger = user("Other", "semester-stranger@example.com");
     mvc.perform(
             get("/student/semesters/{id}/courses", semester.getId())
                 .with(authentication(studentAuth(stranger.getId()))))
@@ -234,11 +235,11 @@ class SemesterEnrollmentApiIt extends AbstractPaymentApiIntegrationTest {
 
   @Test
   void closedRegistrationRequiresAnAuditedAdminChange() throws Exception {
-    var buyer = user("Buyer", "semester-cutoff@example.com");
+    final var buyer = user("Buyer", "semester-cutoff@example.com");
     final var admin = user("Admin", "semester-reviewer@example.com");
-    var semester = semester(BigDecimal.ZERO, 18);
+    final var semester = semester(BigDecimal.ZERO, 18);
     buy(buyer, semester);
-    var course = offering(buyer, semester, false);
+    final var course = offering(buyer, semester, false);
     semester.setRegistrationEndsAt(Instant.now().minusSeconds(10));
     semesters.saveAndFlush(semester);
     select(buyer, semester, course, 409);
@@ -262,12 +263,12 @@ class SemesterEnrollmentApiIt extends AbstractPaymentApiIntegrationTest {
 
   @Test
   void courseAccessOutlivesSemesterAndRefundPreservesSeparatelyBoughtAccess() throws Exception {
-    var buyer = user("Buyer", "semester-expiry@example.com");
-    var semester = semester(BigDecimal.ZERO, 18);
+    final var buyer = user("Buyer", "semester-expiry@example.com");
+    final var semester = semester(BigDecimal.ZERO, 18);
     final UUID passOrderId = buy(buyer, semester);
-    var course = offering(buyer, semester, true);
+    final var course = offering(buyer, semester, true);
     select(buyer, semester, course, 200);
-    var enrollment =
+    final var enrollment =
         enrollmentRepository.findByUserIdAndCourseId(buyer.getId(), course.getId()).orElseThrow();
     assertThat(enrollment.getExpiresAt()).isAfter(semester.getEndsAt());
     semester.setRegistrationEndsAt(Instant.now().minusSeconds(2));
@@ -276,7 +277,7 @@ class SemesterEnrollmentApiIt extends AbstractPaymentApiIntegrationTest {
     access.refreshUser(buyer.getId());
     assertThat(enrollmentRepository.findById(enrollment.getId()).orElseThrow().getStatus())
         .isEqualTo(EnrollmentStatus.ACTIVE);
-    var independent =
+    final var independent =
         order(
             buyer,
             OrderStatus.PAID,
@@ -285,7 +286,7 @@ class SemesterEnrollmentApiIt extends AbstractPaymentApiIntegrationTest {
             BigDecimal.TEN);
     orderItem(independent, course, BigDecimal.TEN, BigDecimal.ZERO);
     paid.grant(independent.getId());
-    var passOrder = orderRepository.findById(passOrderId).orElseThrow();
+    final var passOrder = orderRepository.findById(passOrderId).orElseThrow();
     passOrder.setStatus(OrderStatus.REFUNDED);
     orderRepository.saveAndFlush(passOrder);
     refunded.revoke(passOrderId);
@@ -296,12 +297,12 @@ class SemesterEnrollmentApiIt extends AbstractPaymentApiIntegrationTest {
 
   @Test
   void refundRevokesSemesterOnlyAccessAndRepurchaseStartsFresh() throws Exception {
-    var buyer = user("Buyer", "semester-repurchase@example.com");
-    var semester = semester(BigDecimal.ZERO, 18);
+    final var buyer = user("Buyer", "semester-repurchase@example.com");
+    final var semester = semester(BigDecimal.ZERO, 18);
     UUID original = buy(buyer, semester);
-    var course = offering(buyer, semester, true);
+    final var course = offering(buyer, semester, true);
     select(buyer, semester, course, 200);
-    var order = orderRepository.findById(original).orElseThrow();
+    final var order = orderRepository.findById(original).orElseThrow();
     order.setStatus(OrderStatus.REFUNDED);
     orderRepository.saveAndFlush(order);
     refunded.revoke(original);
@@ -320,13 +321,13 @@ class SemesterEnrollmentApiIt extends AbstractPaymentApiIntegrationTest {
 
   @Test
   void paymentUsesPurchasedAllowanceAndPriceSnapshot() throws Exception {
-    var buyer = user("Buyer", "semester-snapshot@example.com");
-    var semester = semester(BigDecimal.valueOf(1500), 6);
+    final var buyer = user("Buyer", "semester-snapshot@example.com");
+    final var semester = semester(BigDecimal.valueOf(1500), 6);
     final UUID id = buy(buyer, semester);
     semester.setCreditLimit(BigDecimal.valueOf(18));
     semester.setEnrollmentPriceBdt(BigDecimal.valueOf(2400));
     semesters.saveAndFlush(semester);
-    var order = orderRepository.findById(id).orElseThrow();
+    final var order = orderRepository.findById(id).orElseThrow();
     assertThat(order.getAmountBdt()).isEqualByComparingTo("1500");
     order.setStatus(OrderStatus.PAID);
     order.setPaidAt(Instant.now());
@@ -337,8 +338,8 @@ class SemesterEnrollmentApiIt extends AbstractPaymentApiIntegrationTest {
 
   @Test
   void invalidPendingSemesterPurchaseCannotReachEitherPaymentProvider() throws Exception {
-    var buyer = user("Buyer", "semester-payment-guard@example.com");
-    var semester = semester(BigDecimal.TEN, 18);
+    final var buyer = user("Buyer", "semester-payment-guard@example.com");
+    final var semester = semester(BigDecimal.TEN, 18);
     UUID orderId = buy(buyer, semester);
     semester.setEnrollmentEnabled(false);
     semesters.saveAndFlush(semester);
@@ -356,13 +357,13 @@ class SemesterEnrollmentApiIt extends AbstractPaymentApiIntegrationTest {
 
   @Test
   void simultaneousRegistrationsCannotExceedTheAllowance() throws Exception {
-    var buyer = user("Buyer", "semester-race@example.com");
-    var semester = semester(BigDecimal.ZERO, 3);
+    final var buyer = user("Buyer", "semester-race@example.com");
+    final var semester = semester(BigDecimal.ZERO, 3);
     buy(buyer, semester);
-    var courses = List.of(offering(buyer, semester, true), offering(buyer, semester, true));
-    var start = new CountDownLatch(1);
-    var tasks = new ArrayList<CompletableFuture<Boolean>>();
-    for (var course : courses) {
+    final var courses = List.of(offering(buyer, semester, true), offering(buyer, semester, true));
+    final var start = new CountDownLatch(1);
+    final var tasks = new ArrayList<CompletableFuture<Boolean>>();
+    for (final var course : courses) {
       tasks.add(
           CompletableFuture.supplyAsync(() -> {
             try {
@@ -402,7 +403,7 @@ class SemesterEnrollmentApiIt extends AbstractPaymentApiIntegrationTest {
   }
 
   private Course offering(User creator, Semester semester, boolean selfPaced) {
-    var course =
+    final var course =
         course(
             "Course",
             "semester-course-" + UUID.randomUUID(),
@@ -416,14 +417,14 @@ class SemesterEnrollmentApiIt extends AbstractPaymentApiIntegrationTest {
   }
 
   private Course offeringWithCredits(User creator, Semester semester, String credits) {
-    var course = offering(creator, semester, true);
+    final var course = offering(creator, semester, true);
     course.getTemplate().setCredits(new BigDecimal(credits));
     courseTemplateRepository.saveAndFlush(course.getTemplate());
     return course;
   }
 
   private UUID buy(User buyer, Semester semester) throws Exception {
-    var result =
+    final var result =
         mvc.perform(
                 post("/student/semesters/{id}/orders", semester.getId())
                     .with(authentication(studentAuth(buyer.getId()))))

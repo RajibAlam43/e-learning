@@ -7,6 +7,7 @@ import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { Trash2, X } from 'lucide-react'
 import { toast } from 'sonner'
 import { apiClient } from '@/lib/api-client'
+import { SwitchMeetingButton } from '@/components/shared/SwitchMeetingButton'
 import type { AdminSectionItem, AdminLiveClassItemResponse, CreateLiveClassItemRequest } from '@/types'
 import { curriculumError, useLiveClassItem, useLiveClassItemMutation } from '@/services/curriculum-items.service'
 
@@ -38,6 +39,7 @@ export function LiveClassItemActions({ item }: { item: AdminSectionItem }) {
  toast.error(curriculumError(cause)) }
   }
   return <>
+    {item.liveClass?.status === 'SCHEDULED' && item.liveClass.liveClassId && <SwitchMeetingButton classId={item.liveClass.liveClassId} title={title} />}
     <button type="button" onClick={() => setOpen(true)} className="rounded-md px-2 py-1 text-xs font-medium text-slate-700 hover:bg-slate-100" aria-label={`Edit live class ${title}`}>Edit</button>
     {item.liveClass?.status === 'SCHEDULED' && <button type="button" disabled={cancel.isPending || change.isPending} onClick={cancelMeeting} className="rounded-md px-2 py-1 text-xs font-medium text-red-700 hover:bg-red-50 disabled:opacity-50">{cancel.isPending ? 'Cancelling…' : 'Cancel meeting'}</button>}
     <button type="button" disabled={!slotId || protectedHistory || change.isPending || cancel.isPending} title={protectedHistory ? 'Ongoing and completed meeting history is protected' : 'Remove live class from curriculum'} onClick={remove} aria-label={`Remove live class ${title}`} className="rounded-md p-1.5 text-red-600 hover:bg-red-50 disabled:opacity-40"><Trash2 className="h-4 w-4" /></button>

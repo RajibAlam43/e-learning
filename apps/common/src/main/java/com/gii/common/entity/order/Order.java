@@ -35,6 +35,9 @@ public class Order extends CreatedOnlyUuidEntity {
   @JoinColumn(name = "user_id", nullable = false)
   private User user;
 
+  @Column(name = "preferred_program_id")
+  private java.util.UUID preferredProgramId;
+
   @Column(name = "amount_bdt", nullable = false)
   private BigDecimal amountBdt;
 

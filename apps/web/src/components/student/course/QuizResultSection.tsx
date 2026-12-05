@@ -52,8 +52,8 @@ function buildFromServer(server: QuizAttemptResult): ResultSummary {
       explanation: qr.explanation,
     }))
   return {
-    correctCount: review.filter((r) => r.isCorrect).length,
-    totalCount: review.length,
+    correctCount: server.correctAnswersCount ?? review.filter((r) => r.isCorrect).length,
+    totalCount: server.totalQuestions ?? review.length,
     scorePct: server.scorePct ?? 0,
     durationSeconds: server.durationSeconds,
     passed: server.passed,
@@ -142,7 +142,7 @@ export default function QuizResultSection({
       </section>
 
       {/* 3. Review & Insights */}
-      <section className='flex flex-col gap-4'>
+      {serverResult.answersRevealed === false ? <p className='text-sm text-slate-600'>{ui('quizAnswersAfterFinalAttempt')}</p> : <section className='flex flex-col gap-4'>
         <div className='flex items-center justify-between flex-wrap gap-3'>
           <h3 className='text-xl md:text-2xl font-heading font-medium text-[#1b1c1a]'>
             {ui('reviewInsights')}</h3>
@@ -198,7 +198,7 @@ export default function QuizResultSection({
             </article>
           ))}
         </div>
-      </section>
+      </section>}
 
       {/* 4. Navigation */}
       <div className='flex items-center justify-between md:justify-end gap-3 py-6 border-t border-[#bec9c233]'>

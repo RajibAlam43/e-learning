@@ -1,5 +1,7 @@
 'use client'
 
+import { liveClassProviders, features } from '@/config/features'
+
 import { staffErrorMessage } from '@/lib/staff-errors'
 
 import { useState } from 'react'
@@ -17,12 +19,7 @@ interface LiveClassScheduleDialogProps {
   onClose: () => void
 }
 
-const providers: { value: Provider; label: string }[] = [
-  { value: 'ZOOM', label: 'Zoom' },
-  { value: 'GOOGLE_MEET', label: 'Google Meet' },
-  { value: 'TEAMS', label: 'Microsoft Teams' },
-  { value: 'OTHER', label: 'Other' },
-]
+
 
 export function LiveClassScheduleDialog({ courseId, item, onClose }: LiveClassScheduleDialogProps) {
   const liveClass = item.liveClass
@@ -34,7 +31,7 @@ export function LiveClassScheduleDialog({ courseId, item, onClose }: LiveClassSc
   const [mode, setMode] = useState<Mode>('PROVISIONED')
   const [startsAt, setStartsAt] = useState(toDateTimeLocal(liveClass?.startsAt))
   const [endsAt, setEndsAt] = useState(toDateTimeLocal(liveClass?.endsAt))
-  const [provider, setProvider] = useState<Provider>((liveClass?.provider as Provider | undefined) ?? 'ZOOM')
+  const [provider, setProvider] = useState<Provider>((liveClass?.provider === 'ZOOM' && !features.zoom && !rescheduling ? 'GOOGLE_MEET' : liveClass?.provider as Provider | undefined) ?? (features.zoom ? 'ZOOM' : 'GOOGLE_MEET'))
   const [maxCapacity, setMaxCapacity] = useState('0')
   const [participantJoinUrl, setParticipantJoinUrl] = useState('')
   const [hostStartUrl, setHostStartUrl] = useState('')
@@ -120,7 +117,7 @@ export function LiveClassScheduleDialog({ courseId, item, onClose }: LiveClassSc
           </Field>
           <Field label='Provider'>
             <select value={provider} onChange={(event) => setProvider(event.target.value as Provider)} className='h-10 rounded-lg border border-slate-200 px-3'>
-              {providers.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}
+              {liveClassProviders.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}
             </select>
           </Field></>}
           <Field label='Start time' required>

@@ -28,6 +28,7 @@ public class AdminAppSettingManagementService {
 
   private final AppSettingRepository appSettingRepository;
   private final com.gii.api.service.content.AboutContentService aboutContent;
+  private final com.gii.api.service.content.FaqContentService faqContent;
 
   @Transactional(readOnly = true)
   public List<AdminAppSettingResponse> list() {
@@ -55,7 +56,9 @@ public class AdminAppSettingManagementService {
     setting.setValueJson(
         "site.about".equals(normalizedKey)
             ? aboutContent.validate(request.value())
-            : request.value());
+            : "site.faq".equals(normalizedKey)
+                ? faqContent.validate(request.value())
+                : request.value());
     setting.setDescription(trimToNull(request.description()));
     setting.setIsPublic(request.isPublic());
     return toResponse(appSettingRepository.save(setting));

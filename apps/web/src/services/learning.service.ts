@@ -59,6 +59,16 @@ export const learningService = {
     return res.data
   },
 
+  getAttemptDraft: async (attemptId: string) =>
+    (await apiClient.get<{ answers: { questionId: string; choiceId: string }[] }>(`/learn/quiz-attempts/${attemptId}/answers`)).data,
+
+  saveAttemptDraft: async (attemptId: string, answers: Record<string, string>) => {
+    await apiClient.put(`/learn/quiz-attempts/${attemptId}/answers`, { answers: Object.entries(answers).map(([questionId, choiceId]) => ({ questionId, choiceId })) })
+  },
+
+  finishAttempt: async (attemptId: string): Promise<QuizAttemptResultResponse> =>
+    (await apiClient.post<QuizAttemptResultResponse>(`/learn/quiz-attempts/${attemptId}/finish`)).data,
+
   // ─── Lesson progress ───
   saveLessonProgress: async (
     lessonId: string,
@@ -73,6 +83,10 @@ export const learningService = {
 
   saveCourseLessonProgress: async (courseId: string, lessonId: string, lastPositionSec: number): Promise<void> => {
     await apiClient.post(`/learn/courses/${courseId}/lessons/${lessonId}/progress`, { lastPositionSec })
+  },
+
+  setCourseLessonCompletion: async (courseId: string, lessonId: string, completed: boolean): Promise<void> => {
+    await apiClient.post(`/learn/courses/${courseId}/lessons/${lessonId}/progress`, { completed })
   },
 
   // ─── Course progress ───

@@ -17,6 +17,17 @@ public class ProgramCurriculumStudentApiController implements ProgramCurriculumS
   private final com.gii.api.service.academic.ProgramCourseRegistrationService registrations;
 
   @Override
+  public ResponseEntity<
+          java.util.List<com.gii.api.model.response.academic.ProgramRegistrationResponse>>
+      confirm(
+          UUID id,
+          com.gii.api.model.request.academic.ConfirmProgramCoursesRequest request,
+          Authentication authentication) {
+    return ResponseEntity.ok(
+        registrations.confirm(users.getCurrentUserId(authentication), id, request.courseIds()));
+  }
+
+  @Override
   public ResponseEntity<com.gii.api.model.response.academic.ProgramRegistrationResponse> register(
       UUID id,
       com.gii.api.model.request.admin.RegisterProgramCourseRequest request,

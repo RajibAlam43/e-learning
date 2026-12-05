@@ -45,6 +45,7 @@ public class CourseBlueprintManagementService {
   private final AdminCourseManagementService management;
   private final CurrentUserService currentUser;
   private final AssetUrlService assets;
+  private final com.gii.api.service.academic.CoursePrerequisiteManagementService prerequisites;
 
   @Transactional(readOnly = true)
   public List<AdminCourseDetailResponse> list() {
@@ -146,6 +147,9 @@ public class CourseBlueprintManagementService {
     t.setPrerequisitesEn(lines(r.prerequisitesEn()));
     templates.saveAndFlush(t);
     replaceCategories(t, r.categoryIds());
+    if (r.prerequisiteCourseIds() != null) {
+      prerequisites.save(t.getId(), r.prerequisiteCourseIds());
+    }
     if (r.studyMode() == StudyMode.COHORT_BASED) {
       return management.describeBlueprint(t.getId());
     }

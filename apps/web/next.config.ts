@@ -48,6 +48,11 @@ const nextConfig: NextConfig = {
     contentSecurityPolicy: "default-src 'self'; script-src 'none'; sandbox;",
     remotePatterns: [...imageHosts].map(hostname => ({ protocol: 'https' as const, hostname })),
   },
+  async rewrites() {
+    return process.env.CHECKOUT_PREVIEW === 'true'
+      ? [{ source: '/__checkout-preview/:path*', destination: 'http://127.0.0.1:18080/public/preview/:path*' }]
+      : []
+  },
   async headers() {
     return [
       { source: '/(.*)', headers: securityHeaders },

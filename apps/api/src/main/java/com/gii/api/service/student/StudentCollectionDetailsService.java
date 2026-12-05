@@ -20,11 +20,9 @@ import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 import lombok.RequiredArgsConstructor;
-import org.springframework.http.HttpStatus;
 import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-import org.springframework.web.server.ResponseStatusException;
 
 @Service
 @RequiredArgsConstructor
@@ -39,6 +37,7 @@ public class StudentCollectionDetailsService {
   private final LocalizedContentService localizedContentService;
   private final PurchasedCollectionCoursesService purchasedCollectionCoursesService;
   private final com.gii.api.service.progress.ProgramCreditProgressService programProgress;
+  private final CourseProgramMembershipService memberships;
 
   public StudentCollectionDetailsResponse execute(
       UUID collectionId, Authentication authentication) {
@@ -46,9 +45,10 @@ public class StudentCollectionDetailsService {
     CollectionEnrollment enrollment =
         collectionEnrollmentRepository
             .findByUserIdAndCollectionIdAndStatus(userId, collectionId, EnrollmentStatus.ACTIVE)
-            .orElseThrow(() ->
-                new ResponseStatusException(
-                    HttpStatus.NOT_FOUND, "Collection not found or not enrolled"));
+            .orElse(null);
+    if (enrollment == null) {
+      return memberships.details(userId, collectionId);
+    }
 
     Collection collection = enrollment.getCollection();
     List<PurchasedCourse> collectionCourses =
@@ -133,6 +133,10 @@ public class StudentCollectionDetailsService {
         .completedAt(enrollment.getCompletedAt())
         .expiresAt(enrollment.getExpiresAt())
         .courses(courses)
+        .programPurchased(true)
+        .programAccessActive(
+            com.gii.common.service.payment.CourseCoverageService.active(
+                enrollment, java.time.Instant.now()))
         .build();
   }
 }

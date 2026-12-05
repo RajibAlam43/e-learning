@@ -182,6 +182,7 @@ public class CourseDetailsService {
             : ((Number) reviewAggregate[1]).longValue();
 
     return CourseDetailsResponse.builder()
+        .courseTemplateId(course.getTemplate().getId())
         .id(course.getId())
         .title(localizedContentService.text(course.getTitle(), course.getTitleEn()))
         .slug(course.getSlug())

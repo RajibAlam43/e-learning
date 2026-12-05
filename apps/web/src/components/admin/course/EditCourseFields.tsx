@@ -274,7 +274,7 @@ export function EditCourseFields({ form, setForm, categories, handleChange, teac
                 onChange={(e) => handleChange('targetAudience', e.target.value)}
               />
             </FormField>
-            <FormField label="Prerequisites">
+            <FormField label="Preparation notes (optional; does not enforce enrollment)">
               <Input
                 value={form.prerequisites}
                 onChange={(e) => handleChange('prerequisites', e.target.value)}
@@ -283,7 +283,7 @@ export function EditCourseFields({ form, setForm, categories, handleChange, teac
           </div>
           <div className="grid grid-cols-2 gap-3">
             <FormField label="Target Audience — English"><Input value={form.targetAudienceEn} onChange={(e) => handleChange('targetAudienceEn', e.target.value)} /></FormField>
-            <FormField label="Prerequisites — English"><Input value={form.prerequisitesEn} onChange={(e) => handleChange('prerequisitesEn', e.target.value)} /></FormField>
+            <FormField label="Preparation notes — English (optional)"><Input value={form.prerequisitesEn} onChange={(e) => handleChange('prerequisitesEn', e.target.value)} /></FormField>
           </div>
 
 

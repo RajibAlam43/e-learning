@@ -86,3 +86,11 @@ tasks.register('integrationTest', Test) {
 tasks.named('jar') {
     enabled = false
 }
+
+tasks.register('checkoutPreview', JavaExec) {
+    description = 'Runs the loopback checkout preview with isolated PostgreSQL and simulated external payments/OTP delivery.'
+    group = 'application'
+    dependsOn testClasses
+    classpath = sourceSets.test.runtimeClasspath
+    mainClass = 'com.gii.api.preview.CheckoutPreviewApplication'
+}

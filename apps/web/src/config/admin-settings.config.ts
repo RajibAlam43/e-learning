@@ -1,14 +1,15 @@
+import { FAQ_SETTING_KEY, FAQ_DEFAULTS, faqDrafts, faqError, type FaqItem } from './faq-settings'
 import { HOMEPAGE_DEFAULTS, HOMEPAGE_SETTING_KEY, partnerDrafts, validPublicUrl, type HomepagePartner } from './homepage-settings'
 import { Building2, FileText, Globe2, Mail, Search, Share2 } from 'lucide-react'
 
-export type SettingsGroup = 'general' | 'contact' | 'social' | 'seo' | 'legal' | 'homepage'
-export type SettingsValue = string | boolean | HomepagePartner[]
+export type SettingsGroup = 'general' | 'contact' | 'social' | 'seo' | 'legal' | 'homepage' | 'faq'
+export type SettingsValue = string | boolean | HomepagePartner[] | FaqItem[]
 export type SettingsValues = Record<string, SettingsValue>
 
 export interface FieldDefinition {
   name: string
   label: string
-  type?: 'text' | 'email' | 'tel' | 'url' | 'textarea' | 'toggle' | 'partners'
+  type?: 'text' | 'email' | 'tel' | 'url' | 'textarea' | 'toggle' | 'partners' | 'faq'
   placeholder?: string
   required?: boolean
 }
@@ -66,7 +67,7 @@ export const GROUPS: GroupDefinition[] = [
     id: 'contact',
     key: 'site.contact',
     label: 'Contact',
-    description: 'Public contact and office information',
+    description: 'Public contact and office information. Fill in any fields you need; the others are optional.',
     icon: Mail,
     defaults: {
       primaryEmail: '',
@@ -79,15 +80,19 @@ export const GROUPS: GroupDefinition[] = [
       mapUrl: '',
     },
     fields: [
-      { name: 'primaryEmail', label: 'Primary email', type: 'email', required: true },
+      { name: 'primaryEmail', label: 'Primary email', type: 'email' },
       { name: 'supportEmail', label: 'Support email', type: 'email' },
-      { name: 'primaryPhone', label: 'Primary phone', type: 'tel', required: true },
+      { name: 'primaryPhone', label: 'Primary phone', type: 'tel' },
       { name: 'whatsappNumber', label: 'WhatsApp number', type: 'tel' },
       { name: 'addressDhaka', label: 'Dhaka office address', type: 'textarea' },
       { name: 'addressLondon', label: 'London office address', type: 'textarea' },
       { name: 'officeHours', label: 'Office hours' },
       { name: 'mapUrl', label: 'Map URL', type: 'url' },
     ],
+  },
+  {
+    id: 'faq', key: FAQ_SETTING_KEY, label: 'FAQs', description: 'Questions and answers on the public Contact page', icon: FileText,
+    defaults: FAQ_DEFAULTS, fields: [{ name: 'items', label: 'Frequently Asked Questions', type: 'faq' }],
   },
   {
     id: 'social',
@@ -166,12 +171,18 @@ export function valueObject(value: unknown): SettingsValues {
     ),
   )
   const partners = (value as Record<string, unknown>).partners
-  return { ...scalarValues, ...(Array.isArray(partners) ? { partners: partnerDrafts(partners) } : {}) }
+  const items = (value as Record<string, unknown>).items
+  return { ...scalarValues, ...(Array.isArray(partners) ? { partners: partnerDrafts(partners) } : {}), ...(Array.isArray(items) ? { items: faqDrafts(items) } : {}) }
 }
 
 export function validateGroup(group: GroupDefinition, values: SettingsValues) {
   const errors: Record<string, string> = {}
   for (const field of group.fields) {
+    if (field.type === 'faq') {
+      const message = faqError(values[field.name])
+      if (message) errors[field.name] = message
+      continue
+    }
     if (field.type === 'toggle') {
       if (typeof values[field.name] !== 'boolean') errors[field.name] = 'Choose on or off'
       continue

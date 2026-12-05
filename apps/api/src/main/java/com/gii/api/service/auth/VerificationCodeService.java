@@ -128,6 +128,7 @@ public class VerificationCodeService {
   }
 
   /** Verify OTP with comprehensive security checks. */
+  @Transactional(noRollbackFor = {BadRequestApiException.class, ForbiddenApiException.class})
   public void verifyOtp(
       UUID userId, String providedOtp, VerificationPurpose purpose, VerificationChannel channel) {
     final Instant now = Instant.now();

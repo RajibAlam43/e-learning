@@ -112,6 +112,10 @@ public interface AdminApi {
   ResponseEntity<AdminCategoryResponse> updateCategory(
       @PathVariable UUID categoryId, @Valid @RequestBody UpdateCategoryRequest request);
 
+  @DeleteMapping("/categories/{categoryId}")
+  @Operation(summary = "Delete an unused category")
+  ResponseEntity<Void> deleteCategory(@PathVariable UUID categoryId);
+
   // ===== REVIEW MANAGEMENT =====
   @GetMapping("/reviews")
   @Operation(summary = "List course reviews")

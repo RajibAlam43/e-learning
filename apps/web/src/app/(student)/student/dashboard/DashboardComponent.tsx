@@ -1,5 +1,7 @@
 'use client'
 
+import Link from 'next/link'
+import { useSemesterEnrollments } from '@/services/semester-enrollment.service'
 import { useLocale, useTranslations } from 'next-intl'
 
 import { useAuthStore } from '@/store/auth.store'
@@ -40,6 +42,9 @@ function formatLiveClassTime(startsAt: string | undefined, locale: string, today
 
 export default function DashboardComponent() {
   const ui = useTranslations('privateUi')
+  const tp = useTranslations('purchase')
+  const passes = useSemesterEnrollments()
+  const pass = passes.data?.find(p => p.active && p.canChangeSelections)
   const locale = useLocale()
 
   const user = useAuthStore((s) => s.user)
@@ -102,6 +107,10 @@ export default function DashboardComponent() {
 
   return (
     <div className='flex flex-col gap-6'>
+      {pass && <section className="flex flex-wrap items-center justify-between gap-4 rounded-lg bg-[#e8ebf1] p-5 text-[#1c3873]">
+        <h2 className="font-heading text-xl">{tp('enrolledInSemester', { semester: pass.semester.name ?? '' })}</h2>
+        <Link href={`/student/enrollment?tab=guided&semesterId=${pass.semester.semesterId}`} className="btn-blue-gradient inline-flex min-h-11 items-center rounded-md px-5 py-3 text-sm font-semibold text-white">{tp('semesterEnroll')}</Link>
+      </section>}
       {/* Left Section  */}
       <div className='flex flex-col md:flex-row gap-6'>
         <div className='flex-1 flex flex-col 2xl:w-2/3 gap-6'>

@@ -15,6 +15,7 @@ import { ROUTES } from '@/constants/routes'
 import { getYouTubeVideoId } from '@/lib/video-embed'
 
 import { courseSchema, type CourseFormValues } from '@/lib/course-create-schema'
+import { RequiredCoursePicker } from '@/components/admin/course/RequiredCoursePicker'
 import { CreateCourseFields } from '@/components/admin/course/CreateCourseFields'
 
 function generateSlug(title: string): string {
@@ -31,6 +32,7 @@ export default function CourseCreatePage() {
   const createCourse = useCreateCourse()
   const categories = useAdminCategories()
   const [submitError, setSubmitError] = useState('')
+  const [requiredCourses, setRequiredCourses] = useState<string[]>([])
 
   const {
     register,
@@ -180,6 +182,7 @@ export default function CourseCreatePage() {
         prerequisites: values.prerequisites || undefined,
         prerequisitesEn: values.prerequisitesEn || undefined,
         categoryIds: values.categoryIds,
+        prerequisiteCourseIds: requiredCourses,
       })
 
       toast.success('Course created successfully')
@@ -224,6 +227,8 @@ export default function CourseCreatePage() {
           slugHint={slugCheck.isLoading && debouncedSlug ? 'Checking availability…'
             : !errors.slug && !slugCheck.isError && debouncedSlug && !slugCheck.data && !slugCheck.isLoading
               ? '✓ Slug is available' : undefined} />
+
+        <RequiredCoursePicker courses={blueprintList.data ?? []} selected={requiredCourses} onChange={setRequiredCourses} loading={blueprintList.isLoading} error={blueprintList.isError} retry={() => void blueprintList.refetch()} />
 
         <div className="flex justify-end gap-3 border-t border-[#f0f0f0] pt-4">
           <Link href={ROUTES.admin.courses}>

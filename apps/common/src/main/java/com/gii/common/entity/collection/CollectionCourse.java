@@ -64,6 +64,10 @@ public class CollectionCourse {
   @Column(name = "position", nullable = false)
   private Integer position;
 
+  @Column(name = "curriculum_semester", nullable = false)
+  @Builder.Default
+  private Integer curriculumSemester = 1;
+
   @Column(name = "is_mandatory", nullable = false)
   @Builder.Default
   private Boolean isMandatory = true;

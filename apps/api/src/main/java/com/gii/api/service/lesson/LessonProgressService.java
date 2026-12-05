@@ -76,6 +76,10 @@ public class LessonProgressService {
       progress.setLastPositionSec(request.lastPositionSec());
     }
 
+    // Lesson progress is reversible; awarded course/program completion remains sticky.
+    if (Boolean.FALSE.equals(request.completed())) {
+      progress.setCompletedAt(null);
+    }
     Instant completedAt = null;
     if (Boolean.TRUE.equals(request.completed()) && progress.getCompletedAt() == null) {
       completedAt = Instant.now();

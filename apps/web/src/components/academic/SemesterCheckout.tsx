@@ -1,5 +1,7 @@
 'use client'
 
+import { checkoutProviders } from '@/config/features'
+
 import Link from 'next/link'
 import { useRef, useState } from 'react'
 import { useRouter } from 'next/navigation'
@@ -51,7 +53,7 @@ export function SemesterCheckout({ semesterId }: { semesterId: string }) {
       {!isSessionReady ? <p role="status">{sessionError ? t('loadError') : t('loading')}{sessionError && <button className="ml-2 underline" onClick={() => window.dispatchEvent(new Event('auth-session-retry'))}>{t('retry')}</button>}</p> : !user ? <><p>{t('loginRequired')}</p><Link href={`/login?redirect=${encodeURIComponent(`/semesters/${semesterId}/checkout`)}`} className="rounded-lg bg-[#1c3873] p-3 text-center text-white">{t('enrollSemester')}</Link></> : !user.roles.includes('STUDENT') ? <p role="alert">{t('studentAccountRequired')}</p> : mine.isLoading ? <p role="status">{t('loading')}</p> : mine.isError ? <p role="alert">{t('loadError')} <button className="underline" onClick={() => mine.refetch()}>{t('retry')}</button></p> : owned ? <Link className="rounded-lg bg-[#1c3873] p-3 text-center text-white" href={`/student/enrollment?semesterId=${semesterId}`}>{t('startSelecting')}</Link> : !semester.registrationOpen ? <p>{t('selectionWindow')}</p> : <>
         <LegalAgreement checked={agreed} onChange={setAgreed} disabled={processing} />
         {error && <p role="alert" className="break-words text-sm text-red-700">{error}</p>}
-        <div className={`grid gap-3 ${semester.enrollmentPriceBdt === 0 ? '' : 'sm:grid-cols-2'}`}>{(semester.enrollmentPriceBdt === 0 ? ['SSLCOMMERZ'] as const : ['BKASH','SSLCOMMERZ'] as const).map(provider => <button key={provider} disabled={processing || !agreed} onClick={() => pay(provider)} className="min-h-11 rounded-lg bg-[#1c3873] px-4 py-3 text-sm font-semibold text-white disabled:opacity-50">{processing ? t('processing') : semester.enrollmentPriceBdt === 0 ? t('enrollSemester') : t('pay', { provider: provider === 'BKASH' ? 'bKash' : 'SSLCommerz' })}</button>)}</div>
+        <div className={`grid gap-3 ${semester.enrollmentPriceBdt === 0 || checkoutProviders.length < 2 ? '' : 'sm:grid-cols-2'}`}>{(semester.enrollmentPriceBdt === 0 ? ['SSLCOMMERZ'] as const : checkoutProviders).map(provider => <button key={provider} disabled={processing || !agreed} onClick={() => pay(provider)} className="min-h-11 rounded-lg bg-[#1c3873] px-4 py-3 text-sm font-semibold text-white disabled:opacity-50">{processing ? t('processing') : semester.enrollmentPriceBdt === 0 ? t('enrollSemester') : t('pay', { provider: provider === 'BKASH' ? 'bKash' : 'SSLCommerz' })}</button>)}</div>
       </>}
     </section>}
   </div></main>

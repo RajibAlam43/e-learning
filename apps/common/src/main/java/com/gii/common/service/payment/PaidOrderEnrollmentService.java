@@ -39,6 +39,7 @@ public class PaidOrderEnrollmentService {
   private final EnrollmentMutationLockService mutationLock;
   private final ProgramCourseAccessService programAccess;
   private final SemesterOrderEntitlementService semesterAccess;
+  private final CourseCoverageService coverage;
 
   @Transactional
   public void grant(UUID orderId) {
@@ -67,6 +68,11 @@ public class PaidOrderEnrollmentService {
         continue;
       }
       if (item.getItemType() == OrderItemType.COURSE) {
+        if (item.getCoverageProgramEnrollment() != null
+            || item.getCoverageSemesterEnrollment() != null) {
+          coverage.grant(item, now);
+          continue;
+        }
         activateOrCreateCourseEnrollment(order, item, item.getCourse(), now, item.getCollection());
       } else if (item.getItemType() == OrderItemType.COLLECTION) {
         activateOrCreateCollectionEnrollment(order, item, now);

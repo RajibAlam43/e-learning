@@ -30,6 +30,9 @@ public record QuizAttemptResultResponse(
 
     // User's progress on quiz
     Integer totalAttempts,
+    Integer totalQuestions,
+    Integer correctAnswersCount,
+    Boolean answersRevealed,
     Boolean canRetry, // Based on maxAttempts
     Integer bestScorePct, // Best across all attempts
 

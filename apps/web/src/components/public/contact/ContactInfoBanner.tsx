@@ -1,14 +1,17 @@
 'use client'
 
+import { usePublicContact } from '@/hooks/usePublicContact'
 import { useTranslations } from 'next-intl'
-
-const INFO_CARDS = [
-  { key: 'email', labelKey: 'emailLabel', valueKey: 'emailAddress' },
-  { key: 'phone', labelKey: 'phoneLabel', valueKey: 'phoneNumber' },
-] as const
 
 export function ContactInfoBanner() {
   const t = useTranslations('contact')
+  const contact = usePublicContact()
+  const cards = [
+    { key: 'email', label: t('emailLabel'), value: contact.primaryEmail, href: `mailto:${contact.primaryEmail}` },
+    { key: 'support', label: t('supportEmailLabel'), value: contact.supportEmail, href: `mailto:${contact.supportEmail}` },
+    { key: 'phone', label: t('phoneLabel'), value: contact.primaryPhone, href: `tel:${contact.primaryPhone.replace(/[^+\d]/g, '')}` },
+  ].filter(card => card.value)
+  const mapUrl = /^https?:\/\//i.test(contact.mapUrl) ? contact.mapUrl : ''
 
   return (
     <section className="relative w-full overflow-hidden">
@@ -32,8 +35,8 @@ export function ContactInfoBanner() {
           </div>
 
           {/* Right side — info cards */}
-          <div className="flex w-full flex-col gap-[25px] min-w-0 md:flex-row md:gap-[51px] lg:w-auto lg:min-w-[470px] lg:flex-1 lg:gap-[102px]">
-            {INFO_CARDS.map(({ key, labelKey, valueKey }) => (
+          <div className="flex w-full flex-col gap-[25px] min-w-0 md:flex-row md:flex-wrap md:gap-8 lg:w-auto lg:flex-1">
+            {cards.map(({ key, label, value, href }) => (
               <div
                 key={key}
                 className="flex flex-1 flex-col gap-[27px] rounded-lg p-8 backdrop-blur-sm transition-all duration-300 hover:bg-white/10"
@@ -41,22 +44,26 @@ export function ContactInfoBanner() {
                 {/* Label + divider */}
                 <div className="flex flex-col gap-[25px]">
                   <span className="font-sans text-lg font-semibold leading-6 text-white">
-                    {t(labelKey)}
+                    {label}
                   </span>
                   <div className="h-[3px] w-[27px] rounded-full bg-white transition-all duration-300 hover:w-[40px]" />
                 </div>
                 {/* Value + hours */}
                 <div className="flex flex-col gap-[25px]">
-                  <h3 className="m-0 text-xl font-semibold leading-5 text-white font-heading transition-colors duration-200 max-md:text-base max-md:leading-4">
-                    {t(valueKey)}
+                  <h3 className="m-0 text-xl font-semibold leading-7 text-white font-heading transition-colors duration-200 max-md:text-base max-md:leading-4">
+                    <a href={href} className="break-words">{value}</a>
                   </h3>
                   <p className="m-0 font-sans text-base leading-6 text-white/70">
-                    {t('assistanceHoursLine1')} <br />
-                    {t('assistanceHoursLine2')}
+                    {contact.officeHours}
                   </p>
                 </div>
               </div>
             ))}
+            {(contact.addressDhaka || contact.addressLondon || mapUrl) && <div className="grid gap-4 p-8 text-white">
+              {contact.addressDhaka && <address className="whitespace-pre-wrap not-italic"><strong>{t('dhakaOffice')}</strong><br />{contact.addressDhaka}</address>}
+              {contact.addressLondon && <address className="whitespace-pre-wrap not-italic"><strong>{t('londonOffice')}</strong><br />{contact.addressLondon}</address>}
+              {mapUrl && <a href={mapUrl} target="_blank" rel="noopener noreferrer" className="w-fit underline">{t('viewMap')}</a>}
+            </div>}
           </div>
         </div>
       </div>

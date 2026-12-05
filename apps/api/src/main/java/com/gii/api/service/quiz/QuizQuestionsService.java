@@ -24,10 +24,11 @@ import org.springframework.transaction.annotation.Transactional;
 
 @Service
 @RequiredArgsConstructor
-@Transactional(readOnly = true)
+@Transactional
 public class QuizQuestionsService {
 
   private final QuizAccessService quizAccessService;
+  private final QuizAttemptLifecycleService lifecycle;
   private final QuizQuestionRepository questionRepository;
   private final QuizChoiceRepository choiceRepository;
   private final QuizAttemptRepository attemptRepository;
@@ -52,6 +53,9 @@ public class QuizQuestionsService {
   }
 
   private QuizQuestionsResponse buildResponse(Quiz quiz, Enrollment enrollment) {
+    if (enrollment != null) {
+      lifecycle.expire(quiz, enrollment);
+    }
     List<QuizQuestion> questions = questionRepository.findByQuizIdOrderByPositionAsc(quiz.getId());
     Map<UUID, List<QuizChoice>> choicesByQuestion =
         choiceRepository
