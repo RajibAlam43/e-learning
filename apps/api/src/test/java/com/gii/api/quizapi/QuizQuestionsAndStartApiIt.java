@@ -102,7 +102,8 @@ class QuizQuestionsAndStartApiIt extends AbstractQuizApiIntegrationTest {
         .perform(
             post("/learn/quizzes/{quizId}/attempts", quiz.getId())
                 .with(authentication(studentAuth(student.getId()))))
-        .andExpect(status().isBadRequest());
+        .andExpect(status().isOk())
+        .andExpect(jsonPath("$.attemptNumber").value(1));
   }
 
   @Test

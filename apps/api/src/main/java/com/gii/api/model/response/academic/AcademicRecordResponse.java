@@ -1,6 +1,7 @@
 package com.gii.api.model.response.academic;
 
 import com.gii.common.enums.AcademicAchievementSource;
+import com.gii.common.enums.StudyMode;
 import java.math.BigDecimal;
 import java.time.Instant;
 import java.util.List;
@@ -16,5 +17,6 @@ public record AcademicRecordResponse(
       String courseTitle,
       BigDecimal credits,
       AcademicAchievementSource source,
-      Instant achievedAt) {}
+      Instant achievedAt,
+      StudyMode studyMode) {}
 }

@@ -45,6 +45,10 @@ public class Semester extends BaseUuidEntity {
   @Column(precision = 12, scale = 2)
   private BigDecimal enrollmentPriceBdt;
 
+  public BigDecimal getEnrollmentPriceBdt() {
+    return enrollmentPriceBdt == null ? BigDecimal.valueOf(7500) : enrollmentPriceBdt;
+  }
+
   @Column(nullable = false, precision = 4, scale = 1)
   @Builder.Default
   private BigDecimal creditLimit = BigDecimal.valueOf(18);

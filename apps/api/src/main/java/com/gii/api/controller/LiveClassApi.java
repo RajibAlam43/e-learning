@@ -31,6 +31,14 @@ import org.springframework.web.bind.annotation.RequestMapping;
 @RequestMapping("/live-classes")
 public interface LiveClassApi {
 
+  @org.springframework.web.bind.annotation.PutMapping("/{liveClassId}/meeting-link")
+  @PreAuthorize("@courseContentAccessService.liveClass(#liveClassId, authentication)")
+  @Operation(summary = "Switch a scheduled class to a manual meeting link")
+  ResponseEntity<LiveClassUpsertResponse> switchMeetingLink(
+      @PathVariable UUID liveClassId,
+      @RequestBody @Valid com.gii.api.model.request.live.SwitchMeetingLinkRequest request,
+      Authentication authentication);
+
   @PostMapping("/courses/{courseId}")
   @PreAuthorize("hasRole('ADMIN') or hasRole('INSTRUCTOR')")
   @Operation(summary = "Create live class", description = "Create a section-level live class.")

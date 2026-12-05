@@ -9,6 +9,7 @@ import { CheckCircle2, AlertCircle, Loader2 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { useAuthStore } from '@/store/auth.store'
 import { usePaymentStatus } from '@/hooks/usePayment'
+import { useCartStore } from '@/store/cart.store'
 import { paymentView } from '@/lib/payment-status'
 
 function PaymentResultContent() {
@@ -19,6 +20,7 @@ function PaymentResultContent() {
 
 function OrderResult({ orderId }: { orderId: string | null }) {
   const t = useTranslations('enrollment')
+  const tp = useTranslations('purchase')
   const queryClient = useQueryClient()
   const { user, isSessionReady, sessionError } = useAuthStore()
   const [retry, setRetry] = useState(0)
@@ -26,13 +28,25 @@ function OrderResult({ orderId }: { orderId: string | null }) {
   const order = query.data
   const view = paymentView(order)
   const semester = order?.nextAction === 'SELECT_COURSES'
+  const program = order?.actionUrl?.startsWith('/student/collections/')
+  const destination = order?.actionUrl && (order.actionUrl.startsWith('/student/enrollment?') || order.actionUrl.startsWith('/student/collections/')) ? order.actionUrl : '/student/courses'
 
   useEffect(() => {
     if (view === 'complete') {
+      try {
+        const saved = JSON.parse(sessionStorage.getItem('checkout-purchase') || 'null') as { orderId?: string; items?: { itemType: 'COURSE' | 'COLLECTION'; courseId?: string; collectionId?: string }[] } | null
+        if (saved?.orderId === orderId) {
+          for (const item of saved.items ?? []) {
+            const id = item.courseId ?? item.collectionId
+            if (id) useCartStore.getState().removeItem(item.itemType, id)
+          }
+          sessionStorage.removeItem('checkout-purchase')
+        }
+      } catch { /* Optional cart persistence. */ }
       void queryClient.invalidateQueries({ queryKey: ['courses'] })
       void queryClient.invalidateQueries({ queryKey: ['student'] })
     }
-  }, [view, queryClient])
+  }, [view, queryClient, orderId])
 
   if (!orderId) return <ResultShell><Notice title='Order ID missing' message='Open this page from your order to check its payment status.' /><Link href='/courses' className='mt-6 text-blue-700 underline'>Browse courses</Link></ResultShell>
 
@@ -63,14 +77,14 @@ function OrderResult({ orderId }: { orderId: string | null }) {
   return <ResultShell>
     {view === 'complete' ? <CheckCircle2 className='h-16 w-16 text-green-600' /> : <AlertCircle className='h-16 w-16 text-amber-600' />}
     <h1 className='mt-4 text-center font-heading text-2xl font-medium text-[#1c3873]'>{title}</h1>
-    <p role='status' className='mt-2 max-w-sm text-center text-sm text-[#5e5f5c]'>{view === 'complete' && semester ? t('paymentSuccess') : message}</p>
+    <p role='status' className='mt-2 max-w-sm text-center text-sm text-[#5e5f5c]'>{view === 'complete' && semester ? t('paymentSuccess') : view === 'complete' && program ? tp('programPaid') : message}</p>
     <dl className='mt-6 grid w-full gap-3 rounded-2xl border border-gray-100 bg-white p-5 text-sm'>
       <div><dt className='text-slate-500'>Order ID</dt><dd className='break-all font-mono'>{orderId}</dd></div>
       {order?.totalAmount != null && <div><dt className='text-slate-500'>Order total</dt><dd>{order.currency ?? 'BDT'} {order.totalAmount.toLocaleString()}</dd></div>}
       {order?.provider && <div><dt className='text-slate-500'>Payment method</dt><dd>{order.provider}</dd></div>}
     </dl>
     <div className='mt-6 flex flex-wrap justify-center gap-3'>
-      {view === 'complete' ? <Link href={semester && order?.actionUrl?.startsWith('/student/enrollment?') ? order.actionUrl : '/student/courses'}><Button className='btn-blue-gradient text-white'>{semester ? t('startSelecting') : 'Go to My Courses'}</Button></Link> : <Button variant='outline' disabled={query.isFetching} onClick={() => setRetry(value => value + 1)}>{query.isFetching ? 'Checking...' : 'Check again'}</Button>}
+      {view === 'complete' ? <Link href={destination}><Button className='btn-blue-gradient text-white'>{semester ? tp('semesterEnroll') : program ? tp('openProgram') : 'Go to My Courses'}</Button></Link> : <Button variant='outline' disabled={query.isFetching} onClick={() => setRetry(value => value + 1)}>{query.isFetching ? 'Checking...' : 'Check again'}</Button>}
       <Link href='/courses'><Button variant='outline'>Browse courses</Button></Link>
     </div>
   </ResultShell>

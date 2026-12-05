@@ -23,8 +23,9 @@ import { CTASection } from '@/components/public/CTASection'
 import { Star } from 'lucide-react'
 import { useCreateCourseReview } from '@/hooks/useStudentDashboard'
 import { useState } from 'react'
+import { useRouter } from 'next/navigation'
+import { useCartStore } from '@/store/cart.store'
 import { EnrollmentButton } from '@/components/public/EnrollmentButton'
-import { StickyEnrollment } from '@/components/public/StickyEnrollment'
 import { CourseEligibilityNotice } from '@/components/academic/CourseEligibilityNotice'
 import { useTranslations } from 'next-intl'
 import {
@@ -43,6 +44,18 @@ interface CourseDetailClientProps {
 }
 
 export default function CourseDetailClient({ slug, initialData }: CourseDetailClientProps) {
+  const router = useRouter()
+  const cart = useCartStore()
+  function enrollCourse() {
+    if (!course?.id) return
+    if (cart.items.some(item => item.itemType !== 'COURSE')) {
+      router.push(`/courses/${slug}/checkout`)
+      return
+    }
+    cart.addItem({ itemType: 'COURSE', id: course.id, title: course.title ?? '', slug,
+      priceBdt: course.priceBdt ?? 0, thumbnailUrl: course.thumbnailUrl, courseTemplateId: course.courseTemplateId })
+    router.push('/checkout')
+  }
   const ui = useTranslations('privateUi')
   const levelLabel = useTranslations('courses.filters')
 
@@ -118,6 +131,9 @@ export default function CourseDetailClient({ slug, initialData }: CourseDetailCl
 
   const relatedCourses = relatedData?.content
     ?.filter((c) => c.id !== course.id) ?? []
+  const linkedPrograms = [...new Map((course.programs ?? [])
+    .filter(program => program.slug && program.title)
+    .map(program => [program.slug, program])).values()]
 
   return (
     <main className="min-h-screen bg-white">
@@ -182,14 +198,7 @@ export default function CourseDetailClient({ slug, initialData }: CourseDetailCl
             </div>
           </section>
 
-          <StickyEnrollment className="w-full mb-[-105px] lg:mb-[-170px]" compact={<div className="flex h-20 items-stretch">
-            <div className="relative w-14 shrink-0 min-[390px]:w-[81px]">{course.thumbnailUrl && <Image src={course.thumbnailUrl} alt={course.title ?? ''} fill className="object-cover" sizes="81px" />}</div>
-            <div className="flex min-w-0 flex-1 items-center justify-between gap-2 px-3 py-2 sm:px-5">
-              <p className="m-0 whitespace-nowrap font-sans text-lg font-semibold leading-6 tracking-[-1px] text-[#1b1c1a] min-[390px]:text-2xl">{priceDisplay}</p>
-              {!isEnrolled && course.enrollable === false ? <span aria-disabled="true" className="flex h-11 shrink-0 items-center rounded-md bg-[#e8e8e6] px-4 text-sm font-semibold text-[#8a8a86]">{t('courses.detail.closed')}</span>
-                : <EnrollmentButton compact href={isEnrolled ? `/student/courses/${course.id ?? slug}` : `/courses/${slug}/checkout`}>{isEnrolled ? <><PlayCircle className="h-4 w-4" /><span className="sr-only sm:not-sr-only">{t('courses.detail.continueLearning')}</span></> : <>{t('courses.detail.enrollShort')}<ChevronRight className="h-4 w-4" /></>}</EnrollmentButton>}
-            </div>
-          </div>}>
+          <div className="w-full mb-[-105px] lg:mb-[-170px]">
           <section className="flex w-full h-[220px] items-start flex-wrap overflow-hidden rounded-xl border-2 border-white gap-y-5 max-lg:h-[84px] max-lg:flex-nowrap max-lg:items-stretch">
             <div className="relative h-[220px] w-[220px] shrink-0 bg-[#e8ebf1] max-lg:h-[84px] max-lg:w-[118px]">
               {course.thumbnailUrl && (
@@ -254,7 +263,7 @@ export default function CourseDetailClient({ slug, initialData }: CourseDetailCl
                   {t('courses.detail.closed')}
                 </span>
               ) : (
-                <EnrollmentButton href={isEnrolled ? `/student/courses/${course?.id ?? slug}` : `/courses/${slug}/checkout`}>
+                <EnrollmentButton href={isEnrolled ? `/student/courses/${course?.id ?? slug}` : undefined} onClick={enrollCourse}>
                   {isEnrolled ? (
                     <>
                       <PlayCircle className="h-5 w-5" />
@@ -271,7 +280,7 @@ export default function CourseDetailClient({ slug, initialData }: CourseDetailCl
               )}
             </div>
           </section>
-          </StickyEnrollment>
+          </div>
         </div>
       </section>
 
@@ -295,9 +304,9 @@ export default function CourseDetailClient({ slug, initialData }: CourseDetailCl
       {/* This offset clears the hero's overlapping "secure your seat" box (see its
           negative margin above). It lives here, not on the first child, because
           any of the sections below can render null depending on course content. */}
-      <div className="pt-10 mt-10 lg:mt-35">
+      <div className={linkedPrograms.length ? 'pt-3 mt-10 lg:mt-27' : 'pt-10 mt-10 lg:mt-35'}>
         {course.id && <CourseEligibilityNotice courseId={course.id} enrolled={isEnrolled} />}
-        <CourseOverviewRequirements description={course.description ?? undefined} prerequisiteCourses={course.prerequisiteCourses ?? undefined} />
+        <CourseOverviewRequirements description={course.description ?? undefined} prerequisiteCourses={course.prerequisiteCourses ?? undefined} programs={linkedPrograms} />
         <CourseOutcomes outcomes={course.courseOutcomes ?? undefined} />
         <CourseContents lessonCount={course.lessonCount} videoCount={course.videoCount} quizCount={course.quizCount} recordedHoursCount={course.recordedHoursCount} liveSessionCount={course.liveSessionCount} />
         <RequirementsBand title={t('courses.detail.requirementsTitle.title')} requirements={course.requirements ?? undefined} accent="gold" />

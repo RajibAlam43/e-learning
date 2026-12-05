@@ -1,2 +1,6 @@
-import { SemesterCheckout } from '@/components/academic/SemesterCheckout'
-export default async function SemesterCheckoutPage({ params }: { params: Promise<{ id: string }> }) { const { id } = await params; return <SemesterCheckout key={id} semesterId={id} /> }
+import { Checkout } from '@/components/public/Checkout'
+export default async function SemesterCheckoutPage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ programId?: string }> }) {
+  const { id } = await params
+  const { programId } = await searchParams
+  return <Checkout purchase={{ semesterId: id, programId }} />
+}

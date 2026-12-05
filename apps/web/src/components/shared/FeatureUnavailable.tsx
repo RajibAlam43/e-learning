@@ -10,7 +10,7 @@ export function FeatureUnavailable({ feature }: { feature: 'assignments' | 'mess
   return (
     <div className="flex flex-col gap-6">
       <h1 className="text-2xl font-heading font-medium text-[#1c3873]">{t(`${feature}Title`)}</h1>
-      <EmptyState icon={<Icon className="h-10 w-10" />} title={t('unavailable')} description={t(`${feature}Description`)} />
+      <EmptyState icon={<Icon className="h-10 w-10" />} title={t('unavailable')} />
     </div>
   )
 }

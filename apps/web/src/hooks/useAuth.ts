@@ -27,7 +27,7 @@ function destination(user: AuthUser, redirectTo?: string): string {
   return ROUTES.student.dashboard
 }
 
-function useSessionActions() {
+export function useSessionActions() {
   const { login, logout } = useAuthStore()
   const queryClient = useQueryClient()
   const router = useRouter()

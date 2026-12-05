@@ -4,7 +4,6 @@ import { useTranslations } from 'next-intl'
 
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
-import { User } from 'lucide-react'
 
 interface NavItem {
   label: string
@@ -56,21 +55,13 @@ export default function BottomNavBar({ items }: BottomNavBarProps) {
 
         return (
           <div key={item.href} className='flex items-center px-4 py-3'>
-            <Link href={item.href} className='inline-flex items-center'>
+            <Link href={item.href} aria-label={item.label} className='inline-flex items-center'>
               <Icon className='w-6 h-6 text-[#5e5f5c]' />
             </Link>
           </div>
         )
       })}
 
-      {/* Profile avatar */}
-      <div className='flex items-center px-3 py-3'>
-        <Link href={items[0]?.href.replace(/\/[^/]*$/, '/profile') ?? '#'} className='inline-flex items-center rounded-full'>
-          <div className='w-6 h-6 rounded-full border-2 border-solid border-[#3b82f6] bg-[#dbeafe] flex items-center justify-center'>
-            <User className='w-3.5 h-3.5 text-[#3b82f6]' />
-          </div>
-        </Link>
-      </div>
     </nav>
   )
 }

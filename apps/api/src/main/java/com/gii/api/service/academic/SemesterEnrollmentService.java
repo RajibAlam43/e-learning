@@ -46,6 +46,7 @@ public class SemesterEnrollmentService {
   private final CourseRepository courses;
   private final EnrollmentRepository enrollments;
   private final CourseEnrollmentPolicyService coursePolicy;
+  private final com.gii.common.service.payment.CourseTimetableService timetable;
   private final SemesterEnrollmentPolicyService semesterPolicy;
   private final EnrollmentMutationLockService mutationLock;
   private final ProgramCourseAccessService access;
@@ -139,7 +140,17 @@ public class SemesterEnrollmentService {
               reason = "You already have access to this course";
             } else {
               try {
-                coursePolicy.validateManualAdmission(course, userId, now, admin, false, false);
+                coursePolicy.validateManualAdmission(
+                    course,
+                    userId,
+                    now,
+                    admin,
+                    false,
+                    false,
+                    selected.stream()
+                        .filter(r -> r.getCourseTemplateId().equals(course.getTemplate().getId()))
+                        .map(SemesterCourseRegistration::getCourseId)
+                        .collect(java.util.stream.Collectors.toSet()));
               } catch (EnrollmentPolicyViolationException e) {
                 reason = e.getMessage();
               }
@@ -158,7 +169,20 @@ public class SemesterEnrollmentService {
               course.getCredits(),
               course.getTimezone(),
               teachers.getOrDefault(course.getId(), List.of()),
-              times.getOrDefault(course.getId(), List.of()),
+              course.getWeeklyTimetable() != null && !course.getWeeklyTimetable().isEmpty()
+                  ? timetable
+                      .periods(
+                          course,
+                          Instant.now(),
+                          course.getEndsAt() == null
+                              ? Instant.now().plusSeconds(86400L * 90)
+                              : course.getEndsAt())
+                      .stream()
+                      .limit(12)
+                      .map(p ->
+                          new CourseOfferingSummaryResponse.ClassTime(p.startsAt(), p.endsAt()))
+                      .toList()
+                  : times.getOrDefault(course.getId(), List.of()),
               chosen,
               reason == null,
               reason);
@@ -215,7 +239,14 @@ public class SemesterEnrollmentService {
       throw conflict("You already have active access to this course");
     }
     try {
-      coursePolicy.validateManualAdmission(course, userId, now, admin, false, false);
+      coursePolicy.validateManualAdmission(
+          course,
+          userId,
+          now,
+          admin,
+          false,
+          false,
+          previous == null ? java.util.Set.of() : java.util.Set.of(previous.getCourseId()));
     } catch (EnrollmentPolicyViolationException e) {
       throw conflict(e.getMessage());
     }
@@ -347,6 +378,7 @@ public class SemesterEnrollmentService {
         pass.getCreditLimit().subtract(selectedCredits).max(BigDecimal.ZERO),
         pass.isActive() && registrationOpen(pass, Instant.now()),
         pass.getEnrolledAt(),
+        pass.getSourceOrderItem().getOrder().getPreferredProgramId(),
         history.stream()
             .map(r -> {
               var course = r.getEnrollment().getCourse();

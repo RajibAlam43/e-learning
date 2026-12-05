@@ -1,3 +1,4 @@
+import { learningService } from '@/services/learning.service'
 import { coursePreviewService } from '@/services/course-preview.service'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { studentService } from '@/services/student.service'
@@ -108,14 +109,22 @@ export function useLessonPlayback(lessonId: string | null, courseId?: string | n
     queryKey: preview ? ['course-preview', courseId, 'playback', lessonId] : courseId ? QUERY_KEYS.courseLessonPlayback(courseId, lessonId ?? '') : QUERY_KEYS.lessonPlayback(lessonId ?? ''),
     queryFn: () => preview && courseId ? coursePreviewService.playback(courseId, lessonId!) : courseId ? studentService.getCourseLessonPlayback(courseId, lessonId!) : studentService.getLessonPlayback(lessonId!),
     enabled: !!lessonId && isSessionReady && isAuthenticated,
+    // Returning from native fullscreen must not replace a playing signed stream.
+    refetchOnWindowFocus: false,
   })
 }
 
 export function useCompleteLesson(courseId: string) {
   const qc = useQueryClient()
   return useMutation({
-    mutationFn: (lessonId: string) => studentService.completeCourseLesson(courseId, lessonId),
-    onSuccess: (_, lessonId) => {
+    mutationFn: (selection: string | { lessonId: string; completed: boolean }) => {
+      const lessonId = typeof selection === 'string' ? selection : selection.lessonId
+      return typeof selection === 'string' || selection.completed
+        ? studentService.completeCourseLesson(courseId, lessonId)
+        : learningService.setCourseLessonCompletion(courseId, lessonId, false)
+    },
+    onSuccess: (_, selection) => {
+      const lessonId = typeof selection === 'string' ? selection : selection.lessonId
       qc.invalidateQueries({ queryKey: QUERY_KEYS.courseLessonContent(courseId, lessonId) })
       qc.invalidateQueries({ queryKey: QUERY_KEYS.lessonContent(lessonId) })
       qc.invalidateQueries({ queryKey: QUERY_KEYS.courseProgress(courseId) })
@@ -202,8 +211,8 @@ export function useOrderReceipt(orderId: string | null) {
   })
 }
 
-export function useStudentCollections() { const isSessionReady = useAuthStore((s) => s.isSessionReady); const isAuthenticated = useAuthStore((s) => s.isAuthenticated); return useQuery({ queryKey: QUERY_KEYS.studentCollections(), queryFn: studentService.getCollections, enabled: isSessionReady && isAuthenticated }) }
-export function useStudentCollection(id: string | null) { const isSessionReady = useAuthStore((s) => s.isSessionReady); const isAuthenticated = useAuthStore((s) => s.isAuthenticated); return useQuery({ queryKey: QUERY_KEYS.studentCollection(id ?? ''), queryFn: () => studentService.getCollection(id!), enabled: !!id && isSessionReady && isAuthenticated }) }
+export function useStudentCollections() { const isSessionReady = useAuthStore((s) => s.isSessionReady); const isAuthenticated = useAuthStore((s) => s.isAuthenticated); return useQuery({ staleTime: 0, queryKey: QUERY_KEYS.studentCollections(), queryFn: studentService.getCollections, enabled: isSessionReady && isAuthenticated }) }
+export function useStudentCollection(id: string | null) { const isSessionReady = useAuthStore((s) => s.isSessionReady); const isAuthenticated = useAuthStore((s) => s.isAuthenticated); return useQuery({ staleTime: 0, queryKey: QUERY_KEYS.studentCollection(id ?? ''), queryFn: () => studentService.getCollection(id!), enabled: !!id && isSessionReady && isAuthenticated }) }
 export function useIssueCourseCertificate() { const qc=useQueryClient(); return useMutation({ mutationFn: (courseId:string)=>studentService.issueCourseCertificate(courseId), onSuccess:()=>qc.invalidateQueries({queryKey:QUERY_KEYS.certificates()}) }) }
 export function useIssueCollectionCertificate() { const qc=useQueryClient(); return useMutation({ mutationFn: (collectionId:string)=>studentService.issueCollectionCertificate(collectionId), onSuccess:()=>qc.invalidateQueries({queryKey:QUERY_KEYS.certificates()}) }) }
 export function useCreateCourseReview() { const qc=useQueryClient(); return useMutation({ mutationFn: ({courseId,data}:{courseId:string;data:Parameters<typeof studentService.createCourseReview>[1]})=>studentService.createCourseReview(courseId,data), onSuccess:(_,v)=>qc.invalidateQueries({queryKey:QUERY_KEYS.publicCourseReviews(v.courseId)}) }) }

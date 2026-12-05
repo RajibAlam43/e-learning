@@ -104,6 +104,11 @@ public class Course extends BaseUuidEntity {
   @Column(name = "timezone", length = 80)
   private String timezone;
 
+  @JdbcTypeCode(SqlTypes.JSON)
+  @Column(name = "weekly_timetable", columnDefinition = "jsonb", nullable = false)
+  @Builder.Default
+  private List<com.gii.common.dto.course.WeeklyClassTime> weeklyTimetable = List.of();
+
   @Column(name = "enrollment_starts_at")
   private Instant enrollmentStartsAt;
 

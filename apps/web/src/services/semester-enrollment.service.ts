@@ -13,7 +13,7 @@ export interface SemesterRegistration {
 export interface SemesterEnrollment {
   enrollmentId: string; semester: Semester; status: string; active: boolean
   creditLimit: number; selectedCount: number; selectedCredits: number; remainingCredits: number; canChangeSelections: boolean
-  enrolledAt: string; registrations: SemesterRegistration[]
+  enrolledAt: string; preferredProgramId?: string; registrations: SemesterRegistration[]
 }
 export interface SemesterCourse {
   courseId: string; courseTemplateId: string; title: string; slug: string; thumbnailUrl?: string

@@ -23,6 +23,7 @@ import org.springframework.web.server.ResponseStatusException;
 public class SemesterService {
   private final SemesterRepository semesters;
   private final CourseRepository courses;
+  private final org.springframework.jdbc.core.JdbcTemplate jdbc;
 
   @Transactional(readOnly = true)
   public List<SemesterResponse> list() {
@@ -30,6 +31,7 @@ public class SemesterService {
   }
 
   public SemesterResponse save(UUID id, SaveSemesterRequest request) {
+    jdbc.execute("SELECT pg_advisory_xact_lock(71925413)");
     if (!request.endsAt().isAfter(request.startsAt())) {
       throw badRequest("Semester end must be after its start");
     }
@@ -60,11 +62,23 @@ public class SemesterService {
     if (request.enrollmentPriceBdt() != null) {
       semester.setEnrollmentPriceBdt(request.enrollmentPriceBdt());
     }
+    semester.setEnrollmentPriceBdt(semester.getEnrollmentPriceBdt());
     if (request.creditLimit() != null) {
       semester.setCreditLimit(request.creditLimit());
     }
-    if (semester.isEnrollmentEnabled() && semester.getEnrollmentPriceBdt() == null) {
-      throw badRequest("Set a semester enrollment price before enabling enrollment");
+    if (semester.isEnrollmentEnabled()
+        && semesters.findAll().stream()
+            .anyMatch(other ->
+                !other.getId().equals(semester.getId())
+                    && other.isEnrollmentEnabled()
+                    && other.getRegistrationStartsAt().isBefore(semester.getRegistrationEndsAt())
+                    && semester
+                        .getRegistrationStartsAt()
+                        .isBefore(other.getRegistrationEndsAt()))) {
+      throw new ResponseStatusException(
+          HttpStatus.CONFLICT,
+          "Another semester has an overlapping enrollment window. Close it "
+              + "or choose different dates.");
     }
     if (id != null) {
       courses.findBySemesterId(id).forEach(course -> validateDates(course, semester));

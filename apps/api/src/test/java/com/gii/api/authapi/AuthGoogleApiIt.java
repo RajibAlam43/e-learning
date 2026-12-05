@@ -4,6 +4,8 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.Mockito.when;
 import static org.springframework.http.MediaType.APPLICATION_JSON;
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.authentication;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
@@ -33,6 +35,55 @@ class AuthGoogleApiIt extends AbstractAuthApiIntegrationTest {
   @AfterEach
   void cleanup() {
     cleanAuthTables();
+    jdbcTemplate.update("DELETE FROM auth_entry_limits");
+  }
+
+  @Test
+  void googleLinkedPendingAccountCompletesSetupWithOnlyItsName() throws Exception {
+    mockMvc
+        .perform(
+            post("/public/auth/continue")
+                .contentType(APPLICATION_JSON)
+                .content("{\"identifier\":\"pending-google@gmail.com\"}"))
+        .andExpect(status().isOk());
+    var pending = userRepository.findByEmail("pending-google@gmail.com").orElseThrow();
+    assertThat(pending.getFullName()).isEmpty();
+    assertThat(pending.isOnboardingPending()).isTrue();
+    when(googleTokenVerifier.verify("pending-google-token"))
+        .thenReturn(
+            new GoogleProfile("pending-google-subject", "pending-google@gmail.com", "Google Name"));
+    mockMvc
+        .perform(
+            post("/public/auth/google")
+                .contentType(APPLICATION_JSON)
+                .content("{\"credential\":\"pending-google-token\"}"))
+        .andExpect(status().isOk())
+        .andExpect(jsonPath("$.userId").value(pending.getId().toString()));
+    var auth =
+        new org.springframework.security.authentication.UsernamePasswordAuthenticationToken(
+            pending.getId(),
+            null,
+            java.util.List.of(
+                new org.springframework.security.core.authority.SimpleGrantedAuthority(
+                    "ROLE_STUDENT")));
+    mockMvc
+        .perform(get("/me/account-setup").with(authentication(auth)))
+        .andExpect(status().isOk())
+        .andExpect(jsonPath("$.needsPassword").value(false))
+        .andExpect(jsonPath("$.complete").value(false));
+    mockMvc
+        .perform(
+            post("/me/account-setup")
+                .with(authentication(auth))
+                .contentType(APPLICATION_JSON)
+                .content("{\"fullName\":\"Chosen Name\"}"))
+        .andExpect(status().isOk())
+        .andExpect(jsonPath("$.complete").value(true));
+    var completed = userRepository.findById(pending.getId()).orElseThrow();
+    assertThat(completed.getPasswordHash()).isNull();
+    assertThat(completed.getGoogleSubject()).isEqualTo("pending-google-subject");
+    assertThat(completed.getFullName()).isEqualTo("Chosen Name");
+    assertThat(completed.isOnboardingPending()).isFalse();
   }
 
   @Test

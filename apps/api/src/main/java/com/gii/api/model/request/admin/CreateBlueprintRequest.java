@@ -57,7 +57,8 @@ public record CreateBlueprintRequest(
     @PositiveOrZero Integer videoCount,
     @PositiveOrZero Integer quizCount,
     @PositiveOrZero Integer liveSessionCount,
-    @PositiveOrZero Integer recordedHoursCount) {
+    @PositiveOrZero Integer recordedHoursCount,
+    @Size(max = 100) List<@NotNull UUID> prerequisiteCourseIds) {
   @com.fasterxml.jackson.annotation.JsonAnySetter
   public void rejectUnknown(String field, Object value) {
     throw new IllegalArgumentException("Field is not allowed during course creation: " + field);

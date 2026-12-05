@@ -1,5 +1,6 @@
 'use client'
 
+import { keepPlaybackOnFullscreenExit } from '@/lib/video-fullscreen'
 import { useEffect, useRef } from 'react'
 import Hls from 'hls.js'
 import type { ErrorData } from 'hls.js'
@@ -37,6 +38,7 @@ const NATIVE_ERROR_NAMES: Record<number, string> = {
  */
 export function useHlsVideo(src: string | undefined, onError?: (error: VideoLoadError) => void) {
   const videoRef = useRef<HTMLVideoElement>(null)
+  const previous = useRef<{ source: string; position: number; playing: boolean } | null>(null)
   // Keep the callback fresh without re-running the playback effect on every render.
   const onErrorRef = useRef(onError)
   useEffect(() => {
@@ -47,6 +49,20 @@ export function useHlsVideo(src: string | undefined, onError?: (error: VideoLoad
     const video = videoRef.current
     if (!video || !src) return
 
+    let source = src
+    try {
+      const url = new URL(src, window.location.href)
+      source = url.origin + url.pathname
+    } catch { /* Invalid media URLs are reported by the video element. */ }
+    const resume = () => {
+      const saved = previous.current
+      if (!saved || saved.source !== source) return
+      if (saved.position > 0 && saved.position < video.duration) video.currentTime = saved.position
+      if (saved.playing) void video.play().catch(() => {})
+      previous.current = null
+    }
+    video.addEventListener('loadedmetadata', resume, { once: true })
+    const stopFullscreenContinuity = keepPlaybackOnFullscreenExit(video)
     let hls: Hls | null = null
 
     const reportNativeError = () => {
@@ -64,6 +80,9 @@ export function useHlsVideo(src: string | undefined, onError?: (error: VideoLoad
     if (!isHlsManifest) {
       // Direct file (mp4) — every browser handles this natively.
       video.src = src
+    } else if (supportsNativeHls) {
+      // Prefer the platform player on Safari, including native fullscreen transitions.
+      video.src = src
     } else if (Hls.isSupported()) {
       hls = new Hls()
       hls.on(Hls.Events.ERROR, (_event, data: ErrorData) => {
@@ -76,15 +95,15 @@ export function useHlsVideo(src: string | undefined, onError?: (error: VideoLoad
       })
       hls.loadSource(src)
       hls.attachMedia(video)
-    } else if (supportsNativeHls) {
-      // Safari / iOS — native HLS playback.
-      video.src = src
     } else {
       // No MSE (e.g. insecure origin) and no native HLS: nothing can play it.
       onErrorRef.current?.({ source: 'hls.js', code: 'HLS_NO_PLAYBACK_SUPPORT' })
     }
 
     return () => {
+      previous.current = { source, position: video.currentTime, playing: !video.paused && !video.ended }
+      video.removeEventListener('loadedmetadata', resume)
+      stopFullscreenContinuity()
       hls?.destroy()
       video.removeEventListener('error', reportNativeError)
       video.removeAttribute('src')

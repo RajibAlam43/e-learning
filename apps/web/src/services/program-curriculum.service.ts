@@ -13,7 +13,7 @@ export function useSaveProgramCurriculum(id: string) {
  onSuccess: () => { void cache.invalidateQueries({ queryKey: ['admin'] }) } })
 }
 export function useStudentProgramCurriculum(id: string) {
- return useQuery({ queryKey: ['student', 'program-curriculum', id], enabled: !!id, queryFn: async () => (await apiClient.get<StudentCurriculum>(`/student/collections/${id}/curriculum`)).data })
+ return useQuery({ queryKey: ['student', 'program-curriculum', id], staleTime: 0, enabled: !!id, queryFn: async () => (await apiClient.get<StudentCurriculum>(`/student/collections/${id}/curriculum`)).data })
 }
 
 export function programErrorMessage(cause: unknown, fallback: string): string {
@@ -24,6 +24,12 @@ export function programErrorMessage(cause: unknown, fallback: string): string {
 export function useRegisterProgramCourse(id: string) {
  const cache = useQueryClient()
  return useMutation({ mutationFn: async (courseId: string) => (await apiClient.post<ProgramRegistration>(`/student/collections/${id}/registrations`, { courseId })).data,
+ onSuccess: () => cache.invalidateQueries({ queryKey: ['student'] }),
+ onError: () => cache.invalidateQueries({ queryKey: ['student', 'program-curriculum', id] }) })
+}
+export function useConfirmProgramCourses(id: string) {
+ const cache = useQueryClient()
+ return useMutation({ mutationFn: async (courseIds: string[]) => (await apiClient.post<ProgramRegistration[]>(`/student/collections/${id}/registrations/confirm`, { courseIds })).data,
  onSuccess: () => cache.invalidateQueries({ queryKey: ['student'] }),
  onError: () => cache.invalidateQueries({ queryKey: ['student', 'program-curriculum', id] }) })
 }

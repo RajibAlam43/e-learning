@@ -27,6 +27,16 @@ public class LiveClassApiController implements LiveClassApi {
   private final StudentJoinLiveClassesService studentJoinLiveClassesService;
 
   @Override
+  public ResponseEntity<LiveClassUpsertResponse> switchMeetingLink(
+      UUID liveClassId,
+      com.gii.api.model.request.live.SwitchMeetingLinkRequest request,
+      Authentication authentication) {
+    return ResponseEntity.ok(
+        toUpsertResponse(
+            adminLiveClassManagementService.switchMeetingLink(liveClassId, request.meetingUrl())));
+  }
+
+  @Override
   public ResponseEntity<LiveClassUpsertResponse> create(
       UUID courseId,
       com.gii.api.model.request.instructor.CreateLiveClassRequest request,

@@ -9,6 +9,7 @@ import { EmptyState } from '@/components/shared/EmptyState'
 import { Video, Calendar } from 'lucide-react'
 import { GoogleMeetConnectionPanel } from '@/components/instructor/GoogleMeetConnectionPanel'
 import { RecordClassLink } from '@/components/instructor/RecordClassLink'
+import { SwitchMeetingButton } from '@/components/shared/SwitchMeetingButton'
 
 function formatDateTime(iso?: string): { date: string; time: string } {
   if (!iso) return { date: '—', time: '' }
@@ -141,6 +142,7 @@ function ClassCard({ title, date, time, status, joinUrl, recordingUrl, classId }
             {ui('joinNow')}</a>
         )}
         <RecordClassLink classId={classId} meetingUrl={joinUrl} />
+        {status === 'SCHEDULED' && classId && <div className="flex flex-wrap items-center gap-2"><SwitchMeetingButton classId={classId} title={title} /></div>}
         {status === 'COMPLETED' && recordingUrl && (
           <a href={recordingUrl} target='_blank' rel='noopener noreferrer'
             className='w-full h-10 flex items-center justify-center gap-2 rounded-md bg-green-50 text-green-600 text-sm font-semibold hover:bg-green-100 transition-colors'>

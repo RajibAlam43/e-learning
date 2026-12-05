@@ -28,11 +28,16 @@ public class PendingOrderEligibilityService {
   private final CourseRepository courseRepository;
   private final OfferingEnrollmentPolicyService offeringEnrollmentPolicyService;
   private final CheckoutCourseSelectionService courseSelectionService;
+  private final com.gii.common.service.payment.EnrollmentMutationLockService mutationLock;
   private final com.gii.common.service.payment.SemesterEnrollmentPolicyService semesterPolicy;
   private final com.gii.common.repository.academic.SemesterEnrollmentRepository semesterEnrollments;
+  private final com.gii.common.service.payment.SemesterSelectionEnrollmentService
+      semesterSelections;
+  private final com.gii.common.service.payment.CourseCoverageService coverage;
 
   @Transactional
   public void validate(Order order) {
+    mutationLock.lock(order.getUser().getId());
     List<Course> courses = new ArrayList<>();
     for (OrderItem item : orderItemRepository.findByOrderId(order.getId())) {
       if (item.getItemType() == OrderItemType.SEMESTER) {
@@ -47,6 +52,16 @@ public class PendingOrderEligibilityService {
             .isPresent()) {
           throw new ResponseStatusException(
               HttpStatus.CONFLICT, "You are already enrolled in this semester");
+        }
+        try {
+          semesterSelections.validatePurchase(
+              order.getUser().getId(),
+              item.getSemester(),
+              item.getSemesterCreditLimit(),
+              item.getSemesterCourseIds(),
+              order.getId());
+        } catch (com.gii.common.service.payment.EnrollmentPolicyViolationException e) {
+          throw new ResponseStatusException(HttpStatus.CONFLICT, e.getMessage(), e);
         }
         continue;
       }
@@ -83,6 +98,44 @@ public class PendingOrderEligibilityService {
     lockedCourses.forEach(course ->
         offeringEnrollmentPolicyService.validateCheckout(
             course, order.getUser().getId(), now, order.getId()));
+    var lines =
+        orderItemRepository.findByOrderId(order.getId()).stream()
+            .sorted(
+                java.util.Comparator.comparing(
+                        OrderItem::getCheckoutPosition,
+                        java.util.Comparator.nullsLast(java.util.Comparator.naturalOrder()))
+                    .thenComparing(OrderItem::getId))
+            .toList();
+    if (lines.stream().allMatch(i -> i.getItemType() == OrderItemType.COURSE)) {
+      var funding =
+          coverage.plan(
+              order.getUser().getId(),
+              lines.stream().map(OrderItem::getCourse).toList(),
+              order.getId());
+      for (var item : lines) {
+        var source = funding.get(item.getCourse().getId());
+        var previous =
+            item.getCoverageProgramEnrollment() != null
+                ? item.getCoverageProgramEnrollment().getId()
+                : item.getCoverageSemesterEnrollment() != null
+                    ? item.getCoverageSemesterEnrollment().getId()
+                    : null;
+        if (!java.util.Objects.equals(previous, source.enrollmentId())
+            || item.getPriceBdt()
+                    .compareTo(
+                        com.gii.common.service.payment.CourseCoverageService.originalPrice(
+                            item.getCourse()))
+                != 0
+            || item.getDiscountBdt()
+                    .compareTo(
+                        com.gii.common.service.payment.CourseCoverageService.discount(
+                            item.getCourse(), source))
+                != 0) {
+          throw new ResponseStatusException(
+              HttpStatus.CONFLICT, "Enrollment coverage changed. Review checkout before paying.");
+        }
+      }
+    }
   }
 
   private Course lockCourse(UUID courseId) {

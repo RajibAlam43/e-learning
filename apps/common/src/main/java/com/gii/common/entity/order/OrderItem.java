@@ -47,6 +47,22 @@ public class OrderItem {
 
   @JsonIgnore
   @ManyToOne(fetch = FetchType.LAZY)
+  @JoinColumn(name = "coverage_program_enrollment_id")
+  private com.gii.common.entity.collection.CollectionEnrollment coverageProgramEnrollment;
+
+  @JsonIgnore
+  @ManyToOne(fetch = FetchType.LAZY)
+  @JoinColumn(name = "coverage_semester_enrollment_id")
+  private com.gii.common.entity.academic.SemesterEnrollment coverageSemesterEnrollment;
+
+  @Column(name = "coverage_credits", precision = 6, scale = 1)
+  private BigDecimal coverageCredits;
+
+  @Column(name = "checkout_position")
+  private Integer checkoutPosition;
+
+  @JsonIgnore
+  @ManyToOne(fetch = FetchType.LAZY)
   @JoinColumn(name = "course_offering_id")
   private Course course;
 
@@ -62,6 +78,10 @@ public class OrderItem {
 
   @Column(name = "semester_credit_limit", updatable = false, precision = 4, scale = 1)
   private java.math.BigDecimal semesterCreditLimit;
+
+  @org.hibernate.annotations.JdbcTypeCode(org.hibernate.type.SqlTypes.JSON)
+  @Column(name = "semester_course_ids", columnDefinition = "jsonb")
+  private java.util.List<java.util.UUID> semesterCourseIds;
 
   @Enumerated(EnumType.STRING)
   @Column(name = "item_type", nullable = false, length = 20)

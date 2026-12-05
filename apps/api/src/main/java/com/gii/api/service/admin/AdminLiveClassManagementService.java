@@ -532,6 +532,30 @@ public class AdminLiveClassManagementService {
     return toDetail(liveClassRepository.save(liveClass));
   }
 
+  public AdminLiveClassDetailResponse switchMeetingLink(UUID liveClassId, String meetingUrl) {
+    var liveClass =
+        liveClassRepository
+            .findByIdForUpdate(liveClassId)
+            .orElseThrow(
+                () -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Live class not found"));
+    if (liveClass.getStatus() != LiveClassStatus.SCHEDULED) {
+      throw new ResponseStatusException(
+          HttpStatus.BAD_REQUEST, "Only scheduled classes can switch meeting links");
+    }
+    String url = requireHttpsUrl(meetingUrl, "Meeting URL");
+    liveClass.setProvisioningMode(LiveClassProvisioningMode.EXTERNAL_URL);
+    liveClass.setProvider(LiveClassProvider.OTHER);
+    liveClass.setProviderMeetingId(null);
+    liveClass.setParticipantJoinUrl(url);
+    liveClass.setHostStartUrl(url);
+    // Existing personal provider links take precedence over the class link when joining.
+    // Replace those too, while retaining registration status and attendance history.
+    registrantRepository
+        .findByLiveClassIdOrderByCreatedAtAsc(liveClassId)
+        .forEach(registrant -> registrant.setParticipantJoinUrl(url));
+    return toDetail(liveClassRepository.saveAndFlush(liveClass));
+  }
+
   public AdminLiveClassStartResponse start(UUID liveClassId) {
     LiveClass liveClass =
         liveClassRepository

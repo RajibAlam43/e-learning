@@ -40,7 +40,10 @@ class AcademicMigrationCompatibilityIt {
           + "'program_snapshot','program_access_managed','independent_access_available',"
           + "'independent_access_expires_at','term_label','outcomes','outcomes_en',"
           + "'requirements','requirements_en','featured_instructor_ids',"
-          + "'lesson_count','video_count','semester_course_limit','semester_credit_limit']";
+          + "'lesson_count','video_count','semester_course_limit','semester_credit_limit',"
+          + "'curriculum_semester','preferred_program_id','onboarding_pending',"
+          + "'coverage_program_enrollment_id','coverage_semester_enrollment_id',"
+          + "'coverage_credits','checkout_position']";
 
   @Test
   void realUpgradePreservesHistoryAndReadOnlyReviewNeverAwardsHistoricalCredits() throws Exception {
@@ -130,6 +133,26 @@ class AcademicMigrationCompatibilityIt {
                           + "course_offerings c ON cc.linked_course_offering_id=c.id "
                           + "WHERE cc.course_template_id=c.course_template_id"))
               .isEqualTo(query(connection, "SELECT count(*) FROM collection_courses"));
+          assertThat(query(connection, "SELECT count(*) FROM users WHERE onboarding_pending"))
+              .isEqualTo("0");
+          assertThat(
+                  query(
+                      connection,
+                      "SELECT count(*) FROM collection_courses WHERE curriculum_semester<>1"))
+              .isEqualTo("0");
+          assertThat(
+                  query(
+                      connection,
+                      "SELECT count(*) FROM orders WHERE preferred_program_id IS NOT NULL"))
+              .isEqualTo("0");
+          assertThat(
+                  query(
+                      connection,
+                      "SELECT count(*) FROM order_items WHERE"
+                          + " coverage_program_enrollment_id IS NOT NULL"
+                          + " OR coverage_semester_enrollment_id IS NOT NULL"
+                          + " OR coverage_credits IS NOT NULL OR checkout_position IS NOT NULL"))
+              .isEqualTo("0");
           assertThat(snapshot(connection)).isEqualTo(before);
           assertThat(query(connection, "SELECT count(*) FROM academic_achievements"))
               .isEqualTo("0");
@@ -205,6 +228,7 @@ class AcademicMigrationCompatibilityIt {
               statement.executeQuery(
                   "SELECT (to_jsonb(t) - "
                       + ADDED_COLUMNS
+                      + " - ARRAY['weekly_timetable','semester_course_ids']"
                       + (table.equals("course_templates")
                           ? " - ARRAY['slug','study_mode','status','managed_workflow']"
                           : "")

@@ -21,9 +21,9 @@ export function FloatingWhatsAppButton() {
       if (url.protocol === 'https:' && (url.hostname === 'wa.me' || url.hostname === 'whatsapp.com' || url.hostname.endsWith('.whatsapp.com'))) href = url.href
     } catch { /* An invalid optional URL falls back to the configured number. */ }
   }
-  if (!href) return null
+  if (!href) href = 'https://wa.me/8801811200115'
 
-  const hasBottomNavigation = ['/student', '/instructor', '/teacher'].some(prefix => pathname.startsWith(prefix + '/') || pathname === prefix)
+  const hasBottomNavigation = ['/student', '/instructor', '/teacher', '/admin'].some(prefix => pathname.startsWith(prefix + '/') || pathname === prefix)
 
   return (
     <a

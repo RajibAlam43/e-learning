@@ -20,6 +20,7 @@ import org.springframework.transaction.annotation.Transactional;
 public class ProgramRegistrationAllowanceService {
   private final AcademicAchievementRepository achievements;
   private final CollectionCourseRepository courses;
+  private final com.gii.common.repository.order.OrderItemRepository orderItems;
 
   public ProgramAllowanceResponse get(
       CollectionEnrollment program, List<ProgramCourseRegistration> active) {
@@ -52,6 +53,15 @@ public class ProgramRegistrationAllowanceService {
       if (eligible.contains(a.getCourseTemplateId())
           && !mandatory.contains(a.getCourseTemplateId())) {
         used.putIfAbsent(a.getCourseTemplateId(), a.getCredits());
+      }
+    }
+    for (var item :
+        orderItems.findPendingCoverage(
+            program.getUser().getId(), java.time.Instant.now().minusSeconds(1800))) {
+      if (item.getCoverageProgramEnrollment() != null
+          && item.getCoverageProgramEnrollment().getId().equals(program.getId())
+          && !mandatory.contains(item.getCourse().getTemplate().getId())) {
+        used.putIfAbsent(item.getCourse().getTemplate().getId(), item.getCoverageCredits());
       }
     }
     BigDecimal count = used.values().stream().reduce(BigDecimal.ZERO, BigDecimal::add);

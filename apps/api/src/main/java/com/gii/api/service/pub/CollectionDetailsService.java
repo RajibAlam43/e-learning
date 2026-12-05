@@ -50,6 +50,7 @@ public class CollectionDetailsService {
   private final CourseRepository courseRepository;
   private final CourseSectionRepository courseSectionRepository;
   private final com.gii.common.service.payment.CourseEnrollmentPolicyService enrollmentPolicy;
+  private final com.gii.common.service.payment.CourseTimetableService timetable;
   private final AssetUrlService assetUrlService;
   private final LocalizedContentService localizedContentService;
   private final com.gii.common.service.payment.ProgramSnapshotService programSnapshots;
@@ -341,7 +342,24 @@ public class CollectionDetailsService {
                     c.getTimezone(),
                     enrollmentPolicy.isEnrollable(c, java.time.Instant.now()),
                     instructors.getOrDefault(c.getId(), List.of()),
-                    times.getOrDefault(c.getId(), List.of()).stream().limit(12).toList())));
+                    c.getWeeklyTimetable() != null && !c.getWeeklyTimetable().isEmpty()
+                        ? timetable
+                            .periods(
+                                c,
+                                c.getStartsAt() != null
+                                        && c.getStartsAt().isAfter(java.time.Instant.now())
+                                    ? c.getStartsAt()
+                                    : java.time.Instant.now(),
+                                c.getEndsAt() != null
+                                    ? c.getEndsAt()
+                                    : java.time.Instant.now().plusSeconds(86400L * 90))
+                            .stream()
+                            .limit(12)
+                            .map(p ->
+                                new com.gii.api.model.response.CourseOfferingSummaryResponse
+                                    .ClassTime(p.startsAt(), p.endsAt()))
+                            .toList()
+                        : times.getOrDefault(c.getId(), List.of()).stream().limit(12).toList())));
     return result;
   }
 

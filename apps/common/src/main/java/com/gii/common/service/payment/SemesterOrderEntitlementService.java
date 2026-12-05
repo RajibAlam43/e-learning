@@ -15,6 +15,7 @@ import org.springframework.transaction.annotation.Transactional;
 @Transactional
 public class SemesterOrderEntitlementService {
   private final SemesterEnrollmentRepository enrollments;
+  private final SemesterSelectionEnrollmentService selections;
   private final com.gii.common.repository.academic.SemesterCourseRegistrationRepository
       registrations;
 
@@ -47,6 +48,9 @@ public class SemesterOrderEntitlementService {
     existing.setEnrolledAt(order.getPaidAt() == null ? now : order.getPaidAt());
     existing.setRevokedAt(null);
     enrollments.saveAndFlush(existing);
+    if (item.getSemesterCourseIds() != null && !item.getSemesterCourseIds().isEmpty()) {
+      selections.applyPurchased(existing, item.getSemesterCourseIds());
+    }
   }
 
   public void revoke(Order order, Instant now) {

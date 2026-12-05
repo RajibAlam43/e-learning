@@ -27,7 +27,11 @@ import org.springframework.transaction.annotation.Transactional;
 
 @Service
 @RequiredArgsConstructor
-@Transactional
+@Transactional(
+    noRollbackFor = {
+      com.gii.api.exception.BadRequestApiException.class,
+      com.gii.api.exception.ForbiddenApiException.class
+    })
 public class ResetPasswordService {
 
   private final VerificationCodeService verificationCodeService;
@@ -46,6 +50,7 @@ public class ResetPasswordService {
     Optional<User> userOpt = findUserByChannel(request.channel(), normalizedIdentifier);
 
     User user = userOpt.orElseThrow(() -> new BadRequestApiException("Invalid reset code"));
+    ensureActiveUser(user);
 
     verificationCodeService.verifyOtp(
         user.getId(), request.code(), VerificationPurpose.PASSWORD_RESET, request.channel());
@@ -61,8 +66,6 @@ public class ResetPasswordService {
       token.setRevokedAt(now);
     }
     refreshTokenRepository.saveAll(activeTokens);
-
-    ensureActiveUser(user);
 
     String accessToken = jwtService.generateAccessToken(user);
     String refreshToken = refreshTokenStoreService.createRefreshToken(user);

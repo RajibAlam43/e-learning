@@ -17,6 +17,15 @@ import org.springframework.web.bind.annotation.RequestMapping;
 @RequestMapping("/student/collections")
 @PreAuthorize("hasRole('STUDENT')")
 public interface ProgramCurriculumStudentApi {
+  @org.springframework.web.bind.annotation.PostMapping("/{id}/registrations/confirm")
+  @Operation(summary = "Confirm all selected program courses in one transaction")
+  ResponseEntity<java.util.List<com.gii.api.model.response.academic.ProgramRegistrationResponse>>
+      confirm(
+          @PathVariable UUID id,
+          @jakarta.validation.Valid @org.springframework.web.bind.annotation.RequestBody
+              com.gii.api.model.request.academic.ConfirmProgramCoursesRequest request,
+          Authentication authentication);
+
   @org.springframework.web.bind.annotation.PostMapping("/{id}/registrations")
   @Operation(summary = "Register for an included course offering using your active program")
   ResponseEntity<com.gii.api.model.response.academic.ProgramRegistrationResponse> register(

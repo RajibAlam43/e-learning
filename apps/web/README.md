@@ -20,8 +20,23 @@ npm run dev
 Set `NEXT_PUBLIC_APP_URL` to the frontend origin (for local development,
 `http://localhost:3000`), `NEXT_PUBLIC_API_URL` to the browser-reachable API origin
 and `API_URL` to the server-reachable API origin (local API: `http://localhost:8080`).
-Set the public Google client ID if using Google sign-in. Do not put private tokens
+Enable `NEXT_PUBLIC_ENABLE_GOOGLE_SIGN_IN` and set the public Google client ID if using Google sign-in. Do not put private tokens
 or passwords in `NEXT_PUBLIC_*`. Keep `.env.local` untracked.
+
+## Optional UI features
+
+These build-time flags default to `false`. Set a flag to the literal `true` to
+show its controls, then restart local development or rebuild the deployed frontend.
+
+| Variable | Controls |
+| --- | --- |
+| `NEXT_PUBLIC_ENABLE_GOOGLE_SIGN_IN` | Google sign-in in login, signup and checkout |
+| `NEXT_PUBLIC_ENABLE_BKASH` | bKash payment choices in checkout and enrollment |
+| `NEXT_PUBLIC_ENABLE_ZOOM` | Zoom in new live-class scheduling provider choices |
+
+Docker standalone builds accept matching build arguments. Existing payment history,
+scheduled classes and callbacks remain available. These flags control UI visibility;
+the API integrations retain their normal authentication and authorization.
 
 ## Verification
 
@@ -68,6 +83,9 @@ before adopting the workflow:
 | Frontend origin | `WEB_STAGE_APP_URL` | `WEB_PROD_APP_URL` | stage.globalislamicinstitute.com / globalislamicinstitute.com, HTTPS |
 | Browser API origin | `WEB_STAGE_API_URL` | `WEB_PROD_API_URL` | stage-api.globalislamicinstitute.com / api.globalislamicinstitute.com, HTTPS |
 | Google client ID | `WEB_STAGE_GOOGLE_CLIENT_ID` | `WEB_PROD_GOOGLE_CLIENT_ID` | Empty; supply when using Google sign-in |
+| Google sign-in | `WEB_STAGE_ENABLE_GOOGLE_SIGN_IN` | `WEB_PROD_ENABLE_GOOGLE_SIGN_IN` | `false` |
+| bKash checkout | `WEB_STAGE_ENABLE_BKASH` | `WEB_PROD_ENABLE_BKASH` | `false` |
+| Zoom scheduling | `WEB_STAGE_ENABLE_ZOOM` | `WEB_PROD_ENABLE_ZOOM` | `false` |
 | Extra image hosts | `WEB_STAGE_IMAGE_REMOTE_HOSTS` | `WEB_PROD_IMAGE_REMOTE_HOSTS` | Empty; existing allowlisted hosts remain |
 
 All are non-secret build inputs. `NEXT_PUBLIC_BUILD_ID` is set to the source commit.

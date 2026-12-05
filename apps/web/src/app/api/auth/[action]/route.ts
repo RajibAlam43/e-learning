@@ -5,6 +5,7 @@ import { requestOrigin } from '@/lib/request-origin'
 const API_URL = process.env.API_URL || process.env.NEXT_PUBLIC_API_URL || 'https://stage-api.globalislamicinstitute.com'
 const ALLOWED_ACTIONS = new Set([
   'login',
+  'continue',
   'google',
   'register',
   'send-code',

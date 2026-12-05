@@ -13,6 +13,11 @@ import org.springframework.data.repository.query.Param;
 
 public interface EnrollmentRepository extends JpaRepository<Enrollment, UUID> {
 
+  @Query(
+      "select e from Enrollment e join fetch e.course c join fetch "
+          + "c.template where e.user.id=:userId")
+  List<Enrollment> findHistoryByUser(@Param("userId") UUID userId);
+
   @Lock(LockModeType.PESSIMISTIC_WRITE)
   @Query("SELECT e FROM Enrollment e WHERE e.id = :id")
   Optional<Enrollment> findByIdForUpdate(@Param("id") UUID id);

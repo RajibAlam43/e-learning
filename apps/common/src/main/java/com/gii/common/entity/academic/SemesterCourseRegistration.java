@@ -56,6 +56,10 @@ public class SemesterCourseRegistration extends BaseUuidEntity {
   @Column(nullable = false, updatable = false, precision = 4, scale = 1)
   private java.math.BigDecimal credits;
 
+  @Column(nullable = false)
+  @lombok.Builder.Default
+  private boolean automaticallyAssigned = false;
+
   private Instant withdrawnAt;
   private UUID withdrawnBy;
   private String withdrawalReason;

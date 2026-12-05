@@ -63,7 +63,7 @@ export default function VideoPlayer({ playback, isAccessible = true, isLoading, 
             referrerPolicy='strict-origin-when-cross-origin'
           />
         ) : (
-          <HlsVideo key={`${lessonId}:${videoSrc}`} src={videoSrc} courseId={courseId} lessonId={lessonId} initialPosition={initialPosition} />
+          <HlsVideo key={lessonId} src={videoSrc} courseId={courseId} lessonId={lessonId} initialPosition={initialPosition} />
         )}
       </div>
     )
@@ -92,7 +92,7 @@ function HlsVideo({ src, courseId, lessonId, initialPosition }: { src: string | 
 
   return (
     <div className='relative h-full w-full'>
-      <video ref={videoRef} className='h-full w-full object-contain' controls controlsList='nodownload' preload='metadata' />
+      <video ref={videoRef} className='h-full w-full object-contain' playsInline controls controlsList='nodownload' preload='metadata' />
       {progressFailed && <p role='status' className='absolute top-2 left-2 rounded bg-black/80 px-3 py-1 text-xs text-white'>{ui('progressCouldNotBeSavedRetryingAsYouWatch')}</p>}
       {error && (
         <div className='pointer-events-none absolute inset-0 flex flex-col items-center justify-center gap-1 bg-black/80 p-4 text-center'>

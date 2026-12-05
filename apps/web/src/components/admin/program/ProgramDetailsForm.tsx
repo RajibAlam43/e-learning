@@ -13,8 +13,8 @@ const PROGRAM_TYPES = { PACK: 'Pack', TRACK: 'Certificate', DIPLOMA: 'Diploma', 
 const LIST_FIELDS = [
   { key: 'outcomes', label: 'Program outcomes' },
   { key: 'outcomesEn', label: 'Program outcomes (English)' },
-  { key: 'requirements', label: 'Prerequisites / requirements' },
-  { key: 'requirementsEn', label: 'Prerequisites / requirements (English)' },
+  { key: 'requirements', label: 'Requirements' },
+  { key: 'requirementsEn', label: 'Requirements (English)' },
 ] as const
 const DESCRIPTION_FIELDS = [
   { key: 'shortDescription', label: 'Short description', rows: 3 },
@@ -97,7 +97,7 @@ export function ProgramDetailsForm({ item }: { item: AdminCollectionDetail }) {
       </label>)}
     </div>
     <fieldset className="mt-6">
-      <legend className="font-semibold text-[#1c3873]">Outcomes and prerequisites</legend>
+      <legend className="font-semibold text-[#1c3873]">Outcomes and requirements</legend>
       <p className="mt-1 text-sm text-slate-600">Enter one item per line. These lists appear on the public program details page.</p>
       <div className="mt-4 grid gap-4 sm:grid-cols-2">
         {LIST_FIELDS.map(({ key, label }) => <label key={key} className="grid gap-1.5 text-sm font-medium">{label}

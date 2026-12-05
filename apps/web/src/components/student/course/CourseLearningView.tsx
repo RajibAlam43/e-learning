@@ -2,7 +2,7 @@
 
 import { useTranslations } from 'next-intl'
 
-import React, { useMemo } from 'react'
+import React, { useMemo, useRef } from 'react'
 import { useLearningWideLayout } from '@/hooks/useLearningWideLayout'
 import { LearningTabs } from './LearningTabs'
 import { useSearchParams } from 'next/navigation'
@@ -58,6 +58,7 @@ function findFirstAccessibleItem(sections: StudentSectionHome[]): string | null 
 export default function CourseLearningView({ courseId }: { courseId: string }) {
   const ui = useTranslations('privateUi')
 
+  const contentPosition = useRef({ positioned: false, top: 0 })
   const preview = useStudentPreview()
   const searchParams = useSearchParams()
   const queryLessonId = searchParams.get('lessonId')
@@ -150,7 +151,7 @@ export default function CourseLearningView({ courseId }: { courseId: string }) {
     )
   }
 
-  const mobileContent = <CourseContentSidebar course={course} activeLessonId={activeLessonId} embedded />
+  const mobileContent = <CourseContentSidebar course={course} activeLessonId={activeLessonId} position={contentPosition} embedded />
   return (
     <div className='flex min-h-0 w-full flex-col items-start gap-4 min-[960px]:flex-row xl:gap-6'>
       {/* Main lesson, quiz or live class */}
@@ -172,7 +173,7 @@ export default function CourseLearningView({ courseId }: { courseId: string }) {
             isLoading={lessonIsLoading}
             isMarkingComplete={isMarkingComplete}
             onRefreshResources={() => { void reloadLesson() }}
-            onMarkComplete={() => { if (!preview) completeLesson(activeLessonId ?? '') }}
+            onMarkComplete={() => { if (!preview) completeLesson({ lessonId: activeLessonId ?? '', completed: !lesson?.userProgress?.completed }) }}
             courseContent={mobileContent}
             showContentTab={showContentTab}
             instructorName={course.instructor}
@@ -183,7 +184,7 @@ export default function CourseLearningView({ courseId }: { courseId: string }) {
       {(isQuiz || isLiveClass || !activeLessonId || lessonError) && showContentTab && <LearningTabs showContentTab courseContent={mobileContent} />}
       </div>
       <aside aria-label={ui('courseContent')} className='hidden h-[calc(100dvh-2.5rem)] min-h-0 w-[clamp(16rem,21vw,24rem)] shrink-0 self-start min-[960px]:sticky min-[960px]:top-5 min-[960px]:block'>
-        <CourseContentSidebar course={course} activeLessonId={activeLessonId} />
+        <CourseContentSidebar course={course} activeLessonId={activeLessonId} position={contentPosition} />
       </aside>
     </div>
   )

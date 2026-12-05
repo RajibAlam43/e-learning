@@ -58,7 +58,7 @@ export function Footer() {
     ),
   ) as Record<string, unknown>
   const value = (key: string) => typeof settings[key] === 'string' ? settings[key] as string : ''
-  const email = value('site.contact.primaryEmail')
+  const email = value('site.contact.primaryEmail') || value('site.contact.supportEmail')
   const whatsappNumber = value('site.contact.whatsappNumber').replace(/[^\d]/g, '')
   const socialLinks = [
     email ? { label: 'Email', href: `mailto:${email}`, icon: 'email' } : null,
