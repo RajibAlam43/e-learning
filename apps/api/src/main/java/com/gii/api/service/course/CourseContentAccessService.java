@@ -27,6 +27,7 @@ public class CourseContentAccessService {
   private final QuizRepository quizzes;
   private final LessonResourceRepository resources;
   private final MediaAssetRepository media;
+  private final com.gii.common.repository.live.LiveClassRepository liveClasses;
 
   public boolean admin(Authentication auth) {
     return role(auth, "ROLE_ADMIN") || role(auth, "ROLE_SUPER_ADMIN");
@@ -52,6 +53,11 @@ public class CourseContentAccessService {
   public boolean section(UUID id, Authentication auth) {
     return admin(auth)
         || sections.findById(id).map(s -> offering(s.getCourse(), auth)).orElse(false);
+  }
+
+  public boolean liveClass(UUID id, Authentication auth) {
+    return admin(auth)
+        || liveClasses.findById(id).map(live -> offering(live.getCourse(), auth)).orElse(false);
   }
 
   public boolean lesson(UUID id, Authentication auth) {

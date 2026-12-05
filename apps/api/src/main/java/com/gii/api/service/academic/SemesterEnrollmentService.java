@@ -378,6 +378,7 @@ public class SemesterEnrollmentService {
         pass.getCreditLimit().subtract(selectedCredits).max(BigDecimal.ZERO),
         pass.isActive() && registrationOpen(pass, Instant.now()),
         pass.getEnrolledAt(),
+        pass.getSourceOrderItem().getOrder().getPreferredProgramId(),
         history.stream()
             .map(r -> {
               var course = r.getEnrollment().getCourse();

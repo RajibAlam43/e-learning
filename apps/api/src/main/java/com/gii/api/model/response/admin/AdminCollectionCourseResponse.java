@@ -14,4 +14,5 @@ public record AdminCollectionCourseResponse(
     UUID courseTemplateId,
     BigDecimal credits,
     String termLabel,
+    Integer curriculumSemester,
     com.gii.common.enums.PublishStatus status) {}

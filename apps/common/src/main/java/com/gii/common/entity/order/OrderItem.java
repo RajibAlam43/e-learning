@@ -47,6 +47,22 @@ public class OrderItem {
 
   @JsonIgnore
   @ManyToOne(fetch = FetchType.LAZY)
+  @JoinColumn(name = "coverage_program_enrollment_id")
+  private com.gii.common.entity.collection.CollectionEnrollment coverageProgramEnrollment;
+
+  @JsonIgnore
+  @ManyToOne(fetch = FetchType.LAZY)
+  @JoinColumn(name = "coverage_semester_enrollment_id")
+  private com.gii.common.entity.academic.SemesterEnrollment coverageSemesterEnrollment;
+
+  @Column(name = "coverage_credits", precision = 6, scale = 1)
+  private BigDecimal coverageCredits;
+
+  @Column(name = "checkout_position")
+  private Integer checkoutPosition;
+
+  @JsonIgnore
+  @ManyToOne(fetch = FetchType.LAZY)
   @JoinColumn(name = "course_offering_id")
   private Course course;
 

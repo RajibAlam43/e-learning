@@ -12,4 +12,6 @@ public record EnrollmentSelectionResponse(
     BigDecimal usedCredits,
     List<String> errors,
     boolean ownsSemester,
-    List<UUID> availableCourseTemplateIds) {}
+    List<UUID> availableCourseTemplateIds,
+    java.util.Map<UUID, com.gii.common.service.payment.CourseCoverageService.Coverage>
+        coverageByCourseTemplateId) {}

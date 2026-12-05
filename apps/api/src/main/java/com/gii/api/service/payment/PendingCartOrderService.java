@@ -55,6 +55,10 @@ public class PendingCartOrderService {
   private static final long ORDER_EXPIRY_SECONDS = Duration.ofMinutes(30).getSeconds();
 
   private final CheckoutCourseSelectionService courseSelectionService;
+  private final AutoCoveredCourseOrderService automaticCoverage;
+  private final ProgramUpgradeDiscountService upgradeDiscounts;
+  private final CourseCheckoutAccessService access;
+  private final com.gii.common.service.payment.PaidOrderEnrollmentService paidOrders;
   private final com.gii.common.service.payment.EnrollmentMutationLockService mutationLock;
   private final CurrentUserService currentUserService;
   private final CourseRepository courseRepository;
@@ -81,9 +85,13 @@ public class PendingCartOrderService {
       CreateCheckoutOrderRequest request, Authentication authentication) {
     User user = currentUserService.getCurrentUser(authentication);
     mutationLock.lock(user.getId());
-    Instant now = Instant.now();
+    final Instant now = Instant.now();
     List<CreateCheckoutOrderItemRequest> requestedItems = request.items();
     validateNoDuplicateLines(requestedItems);
+    var covered = automaticCoverage.attempt(request, authentication);
+    if (covered != null) {
+      return covered;
+    }
 
     List<UUID> requestedCourseIds =
         requestedItems.stream()
@@ -98,6 +106,11 @@ public class PendingCartOrderService {
 
     final Map<UUID, Course> coursesById = fetchPublishedCourses(requestedCourseIds);
     final Map<UUID, Collection> collectionsById = fetchPublishedCollections(requestedCollectionIds);
+    if (collectionsById.values().stream()
+        .anyMatch(p -> p.getPriceBdt() == null || p.getPriceBdt().signum() <= 0)) {
+      throw new ResponseStatusException(
+          HttpStatus.CONFLICT, "Full-program enrollment is not available for this program.");
+    }
 
     for (UUID courseId : requestedCourseIds) {
       boolean currentlyOwned =
@@ -173,7 +186,7 @@ public class PendingCartOrderService {
       }
     }
 
-    // Case 2: if user owns collection containing the course, block standalone course purchase.
+    // Block standalone purchase only for access that can actually be used.
     Set<UUID> ownedCollectionIds =
         collectionEnrollmentRepository
             .findByUserIdAndStatus(user.getId(), EnrollmentStatus.ACTIVE)
@@ -182,61 +195,10 @@ public class PendingCartOrderService {
             .map(CollectionEnrollment::getCollection)
             .map(Collection::getId)
             .collect(java.util.stream.Collectors.toSet());
-    if (!ownedCollectionIds.isEmpty() && !requestedCourseIds.isEmpty()) {
-      List<CollectionCourse> ownedCollectionCourses =
-          collectionCourseRepository.findByCollection_IdInWithCourse(
-              new ArrayList<>(ownedCollectionIds));
-      Set<UUID> blockedCourseIds =
-          ownedCollectionCourses.stream()
-              .filter(cc -> !cc.getCollection().isCreditBased())
-              .map(cc -> cc.getCourse().getId())
-              .collect(java.util.stream.Collectors.toSet());
-      for (var entitlement :
-          collectionEnrollmentRepository.findByUserIdAndStatus(
-              user.getId(), EnrollmentStatus.ACTIVE)) {
-        if (!com.gii.api.service.academic.ProgramCourseRegistrationService.active(
-            entitlement, now)) {
-          continue;
-        }
-        var selected =
-            programRegistrations.findByProgramEnrollmentIdAndStatus(
-                entitlement.getId(), com.gii.common.enums.ProgramRegistrationStatus.ACTIVE);
-        var budget = programAllowance.get(entitlement, selected);
-        var included = purchasedCurriculum.resolveItems(entitlement);
-        for (UUID requested : requestedCourseIds) {
-          if (blockedCourseIds.contains(requested)) {
-            continue;
-          }
-          var course = coursesById.get(requested);
-          var template = course.getTemplate().getId();
-          if (prerequisites.hasCredit(user.getId(), template)
-              || selected.stream().anyMatch(r -> r.getCourseTemplateId().equals(template))) {
-            continue;
-          }
-          var item =
-              included.stream()
-                  .filter(c -> c.course().getTemplate().getId().equals(template))
-                  .findFirst()
-                  .orElse(null);
-          if (item != null
-              && (item.mandatory()
-                  || budget.remaining() == null
-                  || com.gii.common.service.payment.ProgramSnapshotService.courseCredits(
-                              entitlement, course)
-                          .compareTo(budget.remaining())
-                      <= 0)) {
-            throw new ResponseStatusException(
-                HttpStatus.CONFLICT,
-                "Open My Programs to register for this course using your program access");
-          }
-        }
-      }
-      for (UUID courseId : requestedCourseIds) {
-        if (blockedCourseIds.contains(courseId)) {
-          throw new ResponseStatusException(
-              HttpStatus.CONFLICT,
-              "This course is already covered by one of your owned collections.");
-        }
+    for (UUID id : requestedCourseIds) {
+      String error = access.error(user.getId(), coursesById.get(id));
+      if (error != null) {
+        throw new ResponseStatusException(HttpStatus.CONFLICT, error);
       }
     }
 
@@ -255,7 +217,34 @@ public class PendingCartOrderService {
     Order reusablePendingOrder = findReusablePendingOrder(user.getId(), requestedItems);
     if (reusablePendingOrder != null) {
       pendingOrderEligibilityService.validate(reusablePendingOrder);
-      return toCheckoutResponse(reusablePendingOrder, user);
+      BigDecimal currentTotal = BigDecimal.ZERO;
+      for (var line : requestedItems) {
+        if (line.itemType() == OrderItemType.COURSE) {
+          var c = coursesById.get(line.courseId());
+          currentTotal =
+              currentTotal.add(
+                  Boolean.TRUE.equals(c.getIsFree()) ? BigDecimal.ZERO : c.getPriceBdt());
+        } else {
+          var p = collectionsById.get(line.collectionId());
+          if (!p.isCreditBased()) {
+            currentTotal = reusablePendingOrder.getAmountBdt();
+            break;
+          }
+          currentTotal =
+              currentTotal.add(
+                  p.getPriceBdt()
+                      .subtract(
+                          upgradeDiscounts.calculate(
+                              p,
+                              collectionCoursesByCollectionId.getOrDefault(p.getId(), List.of()),
+                              user.getId())));
+        }
+      }
+      if (currentTotal.compareTo(reusablePendingOrder.getAmountBdt()) == 0) {
+        return toCheckoutResponse(reusablePendingOrder, user);
+      }
+      reusablePendingOrder.setStatus(OrderStatus.CANCELLED);
+      orderRepository.saveAndFlush(reusablePendingOrder);
     }
 
     Set<UUID> offeringsToReserve = new HashSet<>(requestedCourseIds);
@@ -351,6 +340,9 @@ public class PendingCartOrderService {
       if (discount.compareTo(collection.getPriceBdt()) > 0) {
         discount = collection.getPriceBdt();
       }
+      if (collection.isCreditBased()) {
+        discount = upgradeDiscounts.calculate(collection, includedCourses, user.getId());
+      }
       BigDecimal price = collection.getPriceBdt();
 
       orderItems.add(
@@ -381,7 +373,9 @@ public class PendingCartOrderService {
                       ? null
                       : hasCollectionOverlapDiscount
                           ? "OVERLAPPING_COLLECTION_COURSES"
-                          : "ALREADY_OWNED_INCLUDED_COURSES")
+                          : collection.isCreditBased()
+                              ? "PREVIOUS_STANDALONE_CREDITS"
+                              : "ALREADY_OWNED_INCLUDED_COURSES")
               .build());
       subtotal = subtotal.add(price);
       totalDiscount = totalDiscount.add(discount);
@@ -421,7 +415,14 @@ public class PendingCartOrderService {
 
     BigDecimal totalAmount = subtotal.subtract(totalDiscount);
     order.setAmountBdt(totalAmount);
-    Order savedOrder = orderRepository.save(order);
+    if (totalAmount.signum() == 0) {
+      order.setStatus(OrderStatus.PAID);
+      order.setPaidAt(Instant.now());
+    }
+    Order savedOrder = orderRepository.saveAndFlush(order);
+    if (savedOrder.getStatus() == OrderStatus.PAID) {
+      paidOrders.grant(savedOrder.getId());
+    }
 
     Instant expiresAt = savedOrder.getCreatedAt().plusSeconds(ORDER_EXPIRY_SECONDS);
     return CheckoutOrderResponse.builder()

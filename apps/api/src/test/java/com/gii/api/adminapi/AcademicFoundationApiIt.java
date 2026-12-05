@@ -20,6 +20,7 @@ import com.gii.common.entity.user.User;
 import com.gii.common.enums.EnrollmentStatus;
 import com.gii.common.enums.LessonType;
 import com.gii.common.enums.PublishStatus;
+import com.gii.common.enums.StudyMode;
 import com.gii.common.repository.academic.AcademicAchievementRepository;
 import com.gii.common.repository.academic.SemesterRepository;
 import com.gii.common.repository.enrollment.LessonProgressRepository;
@@ -227,7 +228,8 @@ class AcademicFoundationApiIt extends AbstractAdminApiIntegrationTest {
     assertThat(achievements.findByUserIdOrderByAchievedAtDesc(student.getId())).hasSize(1);
     mvc.perform(get("/student/academic-record").with(authentication(studentAuth(student.getId()))))
         .andExpect(status().isOk())
-        .andExpect(jsonPath("$.totalCredits").value(4));
+        .andExpect(jsonPath("$.totalCredits").value(4))
+        .andExpect(jsonPath("$.achievements[0].studyMode").value("COHORT_BASED"));
     User other = user("Other", "credit-other@example.com");
     mvc.perform(get("/student/academic-record").with(authentication(studentAuth(other.getId()))))
         .andExpect(status().isOk())
@@ -236,6 +238,25 @@ class AcademicFoundationApiIt extends AbstractAdminApiIntegrationTest {
             get("/admin/students/{id}/academic-record", student.getId())
                 .with(authentication(studentAuth(other.getId()))))
         .andExpect(status().isForbidden());
+  }
+
+  @Test
+  void academicRecordKeepsSelfPacedModeAndActualCompletionDate() throws Exception {
+    var student = user("Self paced student", "transcript-self-paced@example.com");
+    var course = course("Independent study", "transcript-independent", student);
+    course.setStudyMode(StudyMode.SELF_PACED);
+    // Legacy offerings can carry a semester even when delivery is self-paced.
+    course.setSemester(semester("TRANSCRIPT-2027"));
+    courseRepository.saveAndFlush(course);
+    var enrollment = enrollment(student, course, EnrollmentStatus.ACTIVE);
+    enrollment.setCompletedAt(Instant.parse("2026-11-12T10:00:00Z"));
+    enrollmentRepository.saveAndFlush(enrollment);
+    achievementService.awardCompletion(enrollment);
+    mvc.perform(get("/student/academic-record").with(authentication(studentAuth(student.getId()))))
+        .andExpect(status().isOk())
+        .andExpect(jsonPath("$.achievements[0].studyMode").value("SELF_PACED"))
+        .andExpect(jsonPath("$.achievements[0].achievedAt").value("2026-11-12T10:00:00Z"))
+        .andExpect(jsonPath("$.totalCredits").value(3));
   }
 
   @Test

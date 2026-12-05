@@ -23,6 +23,8 @@ import { CTASection } from '@/components/public/CTASection'
 import { Star } from 'lucide-react'
 import { useCreateCourseReview } from '@/hooks/useStudentDashboard'
 import { useState } from 'react'
+import { useRouter } from 'next/navigation'
+import { useCartStore } from '@/store/cart.store'
 import { EnrollmentButton } from '@/components/public/EnrollmentButton'
 import { CourseEligibilityNotice } from '@/components/academic/CourseEligibilityNotice'
 import { useTranslations } from 'next-intl'
@@ -42,6 +44,18 @@ interface CourseDetailClientProps {
 }
 
 export default function CourseDetailClient({ slug, initialData }: CourseDetailClientProps) {
+  const router = useRouter()
+  const cart = useCartStore()
+  function enrollCourse() {
+    if (!course?.id) return
+    if (cart.items.some(item => item.itemType !== 'COURSE')) {
+      router.push(`/courses/${slug}/checkout`)
+      return
+    }
+    cart.addItem({ itemType: 'COURSE', id: course.id, title: course.title ?? '', slug,
+      priceBdt: course.priceBdt ?? 0, thumbnailUrl: course.thumbnailUrl, courseTemplateId: course.courseTemplateId })
+    router.push('/checkout')
+  }
   const ui = useTranslations('privateUi')
   const levelLabel = useTranslations('courses.filters')
 
@@ -246,7 +260,7 @@ export default function CourseDetailClient({ slug, initialData }: CourseDetailCl
                   {t('courses.detail.closed')}
                 </span>
               ) : (
-                <EnrollmentButton href={isEnrolled ? `/student/courses/${course?.id ?? slug}` : `/courses/${slug}/checkout`}>
+                <EnrollmentButton href={isEnrolled ? `/student/courses/${course?.id ?? slug}` : undefined} onClick={enrollCourse}>
                   {isEnrolled ? (
                     <>
                       <PlayCircle className="h-5 w-5" />

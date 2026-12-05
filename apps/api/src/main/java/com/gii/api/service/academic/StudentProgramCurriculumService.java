@@ -24,10 +24,8 @@ import java.util.Comparator;
 import java.util.HashMap;
 import java.util.UUID;
 import lombok.RequiredArgsConstructor;
-import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-import org.springframework.web.server.ResponseStatusException;
 
 @Service
 @RequiredArgsConstructor
@@ -45,13 +43,13 @@ public class StudentProgramCurriculumService {
   private final CourseEnrollmentPolicyService policy;
   private final CoursePrerequisiteEligibilityService prerequisites;
   private final OrderItemRepository orders;
+  private final com.gii.api.service.student.CourseProgramMembershipService memberships;
 
   public StudentProgramCurriculumResponse get(UUID userId, UUID id) {
-    var e =
-        enrollments
-            .findByUserIdAndCollectionId(userId, id)
-            .orElseThrow(() ->
-                new ResponseStatusException(HttpStatus.NOT_FOUND, "Program enrollment not found"));
+    var e = enrollments.findByUserIdAndCollectionId(userId, id).orElse(null);
+    if (e == null) {
+      return memberships.curriculum(userId, id);
+    }
     Instant now = Instant.now();
     boolean active = ProgramCourseRegistrationService.active(e, now);
     var selected =
@@ -66,6 +64,11 @@ public class StudentProgramCurriculumService {
             .filter(c -> c.getExpiresAt() == null || c.getExpiresAt().isAfter(now))
             .toList();
     var awards = new HashMap<UUID, java.math.BigDecimal>();
+    final var completed =
+        courseEnrollments.findHistoryByUser(userId).stream()
+            .filter(enrollment -> enrollment.getCompletedAt() != null)
+            .map(enrollment -> enrollment.getCourse().getTemplate().getId())
+            .collect(java.util.stream.Collectors.toSet());
     achievements
         .findByUserIdOrderByAchievedAtDesc(userId)
         .forEach(a -> awards.put(a.getCourseTemplateId(), a.getCredits()));
@@ -160,7 +163,8 @@ public class StudentProgramCurriculumService {
                   owned != null,
                   awards.get(template),
                   chosen == null ? null : registrationService.response(chosen),
-                  choices);
+                  choices,
+                  awards.containsKey(template) || completed.contains(template));
             })
             .toList();
     return new StudentProgramCurriculumResponse(

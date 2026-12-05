@@ -62,7 +62,8 @@ class PaidOrderEnrollmentServiceTest {
         enrollmentPolicyService,
         mutationLock,
         programAccess,
-        org.mockito.Mockito.mock(SemesterOrderEntitlementService.class));
+        org.mockito.Mockito.mock(SemesterOrderEntitlementService.class),
+        org.mockito.Mockito.mock(CourseCoverageService.class));
   }
 
   @Test

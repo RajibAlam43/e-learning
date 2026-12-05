@@ -14,7 +14,7 @@ public record SaveSemesterRequest(
     @NotNull Instant registrationStartsAt,
     @NotNull Instant registrationEndsAt,
     Boolean enrollmentEnabled,
-    @jakarta.validation.constraints.DecimalMin("0.00")
+    @jakarta.validation.constraints.DecimalMin("0.01")
         @jakarta.validation.constraints.Digits(integer = 10, fraction = 2)
         java.math.BigDecimal enrollmentPriceBdt,
     @jakarta.validation.constraints.DecimalMin("0.1")

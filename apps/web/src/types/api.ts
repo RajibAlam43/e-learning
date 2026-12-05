@@ -148,6 +148,41 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/live-classes/{liveClassId}/meeting-link": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Switch a scheduled class to a manual meeting link */
+        put: operations["switchMeetingLink"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/learn/quiz-attempts/{attemptId}/answers": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Resume the student's saved answers without exposing correctness */
+        get: operations["get"];
+        /** Save selected answers before the server deadline */
+        put: operations["save"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/editor/blogs/{id}": {
         parameters: {
             query?: never;
@@ -238,6 +273,24 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/admin/courses/{courseId}/timetable": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Read an offering's weekly timetable and affected-student warnings */
+        get: operations["get_1"];
+        /** Save teaching times; warn without blocking changes that affect students */
+        put: operations["save_1"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/admin/courses/{courseId}/prerequisites": {
         parameters: {
             query?: never;
@@ -286,7 +339,7 @@ export interface paths {
             cookie?: never;
         };
         /** Read the shared blueprint, without modifying any offering */
-        get: operations["get"];
+        get: operations["get_2"];
         /** Save an offering's details and curriculum as its blueprint for future offerings */
         put: operations["saveFromOffering"];
         post?: never;
@@ -402,6 +455,74 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/student/enrollment/preview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Choose a compatible set of batches for the selected course definitions */
+        post: operations["preview"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/student/enrollment/guided/preview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Assign up to fifteen credits in curriculum order using an owned semester pass */
+        post: operations["preview_1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/student/enrollment/guided/confirm": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Enroll in the reviewed assignment while preserving existing registrations */
+        post: operations["confirm"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/student/enrollment/confirm": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Save semester selections or create checkout for the exact selected courses */
+        post: operations["confirm_1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/student/courses/{courseId}/reviews": {
         parameters: {
             query?: never;
@@ -509,6 +630,23 @@ export interface paths {
         put?: never;
         /** Register for an included course offering using your active program */
         post: operations["register"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/student/collections/{id}/registrations/confirm": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Confirm all selected program courses in one transaction */
+        post: operations["confirm_2"];
         delete?: never;
         options?: never;
         head?: never;
@@ -676,6 +814,23 @@ export interface paths {
          * @description Submit a support request. Does not require authentication.
          */
         post: operations["createSupportTicket"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/public/checkout/quote": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Price a checkout before sign-in, or personalize it for the current user */
+        post: operations["quote"];
         delete?: never;
         options?: never;
         head?: never;
@@ -882,6 +1037,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/public/auth/continue": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Continue with an email address or Bangladesh phone number */
+        post: operations["start"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/payments/{orderId}/initiate": {
         parameters: {
             query?: never;
@@ -902,6 +1074,24 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/me/account-setup": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Check required account setup */
+        get: operations["setup"];
+        put?: never;
+        /** Finish verified account setup */
+        post: operations["complete_1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/live-classes/{liveClassId}/start": {
         parameters: {
             query?: never;
@@ -915,7 +1105,7 @@ export interface paths {
          * Start live class
          * @description Start a scheduled live class.
          */
-        post: operations["start"];
+        post: operations["start_1"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1002,6 +1192,23 @@ export interface paths {
          * @description Submit answers for a quiz attempt. Triggers automatic scoring and feedback.
          */
         post: operations["submitQuizAttempt"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/learn/quiz-attempts/{attemptId}/finish": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Grade saved answers; after timeout unanswered questions score zero */
+        post: operations["finish"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1142,7 +1349,7 @@ export interface paths {
         get: operations["list"];
         put?: never;
         /** Start a private multipart recording upload */
-        post: operations["start_1"];
+        post: operations["start_2"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1239,6 +1446,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/checkout/quote": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Validate and price the authenticated customer's checkout */
+        post: operations["personalQuote"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/checkout/orders": {
         parameters: {
             query?: never;
@@ -1253,6 +1477,23 @@ export interface paths {
          * @description Create a pending checkout order for mixed COURSE/COLLECTION cart items.
          */
         post: operations["createPendingCartOrder"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/checkout/confirm": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Create the reviewed checkout order for one purchase mode */
+        post: operations["create_1"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1933,7 +2174,7 @@ export interface paths {
         get: operations["list_1"];
         put?: never;
         /** Create a blueprint; self-paced courses also receive one automatic learning offering */
-        post: operations["create_1"];
+        post: operations["create_2"];
         delete?: never;
         options?: never;
         head?: never;
@@ -2345,7 +2586,7 @@ export interface paths {
             cookie?: never;
         };
         /** Read a course blueprint */
-        get: operations["get_1"];
+        get: operations["get_3"];
         put?: never;
         post?: never;
         delete?: never;
@@ -2383,7 +2624,8 @@ export interface paths {
         get?: never;
         put?: never;
         post?: never;
-        delete?: never;
+        /** Delete an unused category */
+        delete: operations["deleteCategory"];
         options?: never;
         head?: never;
         /** Update category */
@@ -2550,6 +2792,23 @@ export interface paths {
          * @description List upcoming live classes across all enrolled courses.
          */
         get: operations["getUpcomingLiveClasses"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/student/enrollment/catalogue": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List program curriculum groups, courses and personalized batch availability */
+        get: operations["catalogue"];
         put?: never;
         post?: never;
         delete?: never;
@@ -4032,6 +4291,47 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        SwitchMeetingLinkRequest: {
+            meetingUrl: string;
+        };
+        LiveClassUpsertResponse: {
+            /** Format: uuid */
+            liveClassId?: string;
+            title?: string;
+            description?: string;
+            /** Format: uuid */
+            courseId?: string;
+            courseName?: string;
+            /** Format: uuid */
+            sectionId?: string;
+            sectionTitle?: string;
+            /** Format: int32 */
+            position?: number;
+            /** Format: date-time */
+            startsAt?: string;
+            /** Format: date-time */
+            endsAt?: string;
+            /** @enum {string} */
+            provider?: "ZOOM" | "GOOGLE_MEET" | "TEAMS" | "OTHER";
+            /** @enum {string} */
+            status?: "SCHEDULED" | "LIVE" | "COMPLETED" | "CANCELLED" | "FAILED";
+            meetingId?: string;
+            hostStartUrl?: string;
+            joinUrl?: string;
+            /** Format: date-time */
+            createdAt?: string;
+            /** Format: date-time */
+            updatedAt?: string;
+        };
+        Answers: {
+            answers: components["schemas"]["QuizAnswerSubmissionRequest"][];
+        };
+        QuizAnswerSubmissionRequest: {
+            /** Format: uuid */
+            questionId: string;
+            /** Format: uuid */
+            choiceId: string;
+        };
         SaveBlogRequest: {
             title: string;
             titleEn?: string;
@@ -4224,6 +4524,33 @@ export interface components {
             visible?: boolean;
             members?: components["schemas"]["FacultyMemberResponse"][];
         };
+        SaveTimetable: {
+            timezone?: string;
+            weeklyTimetable?: components["schemas"]["WeeklyClassTime"][];
+        };
+        WeeklyClassTime: {
+            dayOfWeek?: string;
+            startsAt?: string;
+            endsAt?: string;
+        };
+        Timetable: {
+            timezone?: string;
+            /** Format: date-time */
+            startsAt?: string;
+            /** Format: date-time */
+            endsAt?: string;
+            weeklyTimetable?: components["schemas"]["WeeklyClassTime"][];
+            enrollmentReady?: boolean;
+            warnings?: components["schemas"]["Warning"][];
+        };
+        Warning: {
+            /** Format: uuid */
+            studentId?: string;
+            studentName?: string;
+            /** Format: uuid */
+            otherCourseId?: string;
+            otherCourseTitle?: string;
+        };
         SavePrerequisitesRequest: {
             courseTemplateIds: string[];
         };
@@ -4398,6 +4725,8 @@ export interface components {
             position: number;
             isMandatory?: boolean;
             termLabel?: string;
+            /** Format: int32 */
+            curriculumSemester?: number;
         };
         SaveProgramCurriculumRequest: {
             /** Format: int32 */
@@ -4422,6 +4751,8 @@ export interface components {
             courseTemplateId?: string;
             credits?: number;
             termLabel?: string;
+            /** Format: int32 */
+            curriculumSemester?: number;
             /** @enum {string} */
             status?: "DRAFT" | "PUBLISHED" | "ARCHIVED";
         };
@@ -4582,6 +4913,8 @@ export interface components {
             canChangeSelections?: boolean;
             /** Format: date-time */
             enrolledAt?: string;
+            /** Format: uuid */
+            preferredProgramId?: string;
             registrations?: components["schemas"]["Registration"][];
         };
         CheckoutOrderItemResponse: {
@@ -4617,6 +4950,120 @@ export interface components {
             customerEmail?: string;
             customerPhone?: string;
             nextAction?: string;
+        };
+        EnrollmentSelectionRequest: {
+            /** Format: uuid */
+            programId?: string;
+            semesterLabel?: string;
+            /** Format: uuid */
+            semesterId?: string;
+            courseTemplateIds?: string[];
+            expectedCourseIds?: string[];
+        };
+        Coverage: {
+            type?: string;
+            /** Format: uuid */
+            enrollmentId?: string;
+            /** Format: uuid */
+            sourceId?: string;
+            name?: string;
+            nameEn?: string;
+            programType?: string;
+            credits?: number;
+        };
+        EnrollmentSelectionResponse: {
+            courseTemplateIds?: string[];
+            offerings?: components["schemas"]["Offering"][];
+            selectedCredits?: number;
+            creditLimit?: number;
+            usedCredits?: number;
+            errors?: string[];
+            ownsSemester?: boolean;
+            availableCourseTemplateIds?: string[];
+            coverageByCourseTemplateId?: {
+                [key: string]: components["schemas"]["Coverage"];
+            };
+        };
+        Offering: {
+            /** Format: uuid */
+            courseId?: string;
+            /** Format: uuid */
+            courseTemplateId?: string;
+            title?: string;
+            slug?: string;
+            priceBdt?: number;
+            /** Format: uuid */
+            semesterId?: string;
+            semesterName?: string;
+            timezone?: string;
+            /** Format: date-time */
+            startsAt?: string;
+            /** Format: date-time */
+            endsAt?: string;
+            weeklyTimetable?: components["schemas"]["WeeklyClassTime"][];
+            classTimes?: components["schemas"]["Period"][];
+            instructorNames?: string[];
+            available?: boolean;
+            unavailableReason?: string;
+            enrolled?: boolean;
+            coverage?: components["schemas"]["Coverage"];
+        };
+        Period: {
+            /** Format: date-time */
+            startsAt?: string;
+            /** Format: date-time */
+            endsAt?: string;
+        };
+        GuidedEnrollmentRequest: {
+            /** Format: uuid */
+            semesterId: string;
+            /** Format: uuid */
+            programId: string;
+            expectedCourseIds?: string[];
+            selectedCourseIds?: string[];
+        };
+        GuidedCourse: {
+            /** Format: uuid */
+            courseId?: string;
+            /** Format: uuid */
+            courseTemplateId?: string;
+            title?: string;
+            slug?: string;
+            credits?: number;
+            /** Format: int32 */
+            curriculumSemester?: number;
+            timezone?: string;
+            weeklyTimetable?: components["schemas"]["WeeklyClassTime"][];
+            offerings?: components["schemas"]["GuidedOffering"][];
+        };
+        GuidedEnrollmentResponse: {
+            /** Format: uuid */
+            semesterId?: string;
+            /** Format: uuid */
+            programId?: string;
+            programTitle?: string;
+            creditLimit?: number;
+            usedCredits?: number;
+            assignedCredits?: number;
+            plannedCredits?: number;
+            remainingCredits?: number;
+            courses?: components["schemas"]["GuidedCourse"][];
+            skipped?: components["schemas"]["SkippedCourse"][];
+            enrolled?: boolean;
+        };
+        GuidedOffering: {
+            /** Format: uuid */
+            courseId?: string;
+            timezone?: string;
+            weeklyTimetable?: components["schemas"]["WeeklyClassTime"][];
+        };
+        SkippedCourse: {
+            /** Format: uuid */
+            courseTemplateId?: string;
+            title?: string;
+            /** Format: int32 */
+            curriculumSemester?: number;
+            reason?: string;
         };
         CreateCourseReviewRequest: {
             /** Format: int32 */
@@ -4745,6 +5192,9 @@ export interface components {
             withdrawalReason?: string;
             canWithdraw?: boolean;
         };
+        ConfirmProgramCoursesRequest: {
+            courseIds: string[];
+        };
         PartUrl: {
             url?: string;
         };
@@ -4782,6 +5232,48 @@ export interface components {
             status?: string;
             /** Format: date-time */
             createdAt?: string;
+        };
+        CheckoutRequest: {
+            items?: components["schemas"]["CreateCheckoutOrderItemRequest"][];
+            /** Format: uuid */
+            semesterId?: string;
+            /** Format: uuid */
+            programId?: string;
+            expectedTotal?: number;
+            agreedToTerms?: boolean;
+        };
+        CreateCheckoutOrderItemRequest: {
+            /** @enum {string} */
+            itemType: "COURSE" | "COLLECTION" | "SEMESTER";
+            /** Format: uuid */
+            courseId?: string;
+            /** Format: uuid */
+            collectionId?: string;
+        };
+        CheckoutQuoteResponse: {
+            items?: components["schemas"]["QuoteItem"][];
+            subtotal?: number;
+            totalDiscount?: number;
+            totalAmount?: number;
+            currency?: string;
+            personalized?: boolean;
+            errors?: string[];
+        };
+        QuoteItem: {
+            itemType?: string;
+            /** Format: uuid */
+            id?: string;
+            title?: string;
+            slug?: string;
+            thumbnailUrl?: string;
+            originalPrice?: number;
+            discountAmount?: number;
+            finalPrice?: number;
+            discountReason?: string;
+            error?: string;
+            accessUrl?: string;
+            creditLimit?: number;
+            coverage?: components["schemas"]["Coverage"];
         };
         VerifyRequest: {
             /** @enum {string} */
@@ -4842,6 +5334,17 @@ export interface components {
             channel: "EMAIL" | "PHONE";
             identifier: string;
         };
+        AuthEntryRequest: {
+            identifier: string;
+        };
+        Entry: {
+            nextStep?: string;
+            /** @enum {string} */
+            channel?: "EMAIL" | "PHONE";
+            identifier?: string;
+            /** @enum {string} */
+            purpose?: "EMAIL_VERIFICATION" | "PHONE_VERIFICATION" | "PASSWORD_RESET";
+        };
         InitiatePaymentRequest: {
             /** @enum {string} */
             provider: "SSLCOMMERZ" | "BKASH";
@@ -4861,6 +5364,15 @@ export interface components {
             providerReference?: string;
             successCallbackUrl?: string;
             failureCallbackUrl?: string;
+        };
+        CompleteAccountRequest: {
+            fullName: string;
+            password?: string;
+        };
+        Setup: {
+            fullName?: string;
+            needsPassword?: boolean;
+            complete?: boolean;
         };
         LiveClassStartResponse: {
             /** Format: uuid */
@@ -4923,35 +5435,6 @@ export interface components {
             /** Format: int32 */
             maxCapacity: number;
         };
-        LiveClassUpsertResponse: {
-            /** Format: uuid */
-            liveClassId?: string;
-            title?: string;
-            description?: string;
-            /** Format: uuid */
-            courseId?: string;
-            courseName?: string;
-            /** Format: uuid */
-            sectionId?: string;
-            sectionTitle?: string;
-            /** Format: int32 */
-            position?: number;
-            /** Format: date-time */
-            startsAt?: string;
-            /** Format: date-time */
-            endsAt?: string;
-            /** @enum {string} */
-            provider?: "ZOOM" | "GOOGLE_MEET" | "TEAMS" | "OTHER";
-            /** @enum {string} */
-            status?: "SCHEDULED" | "LIVE" | "COMPLETED" | "CANCELLED" | "FAILED";
-            meetingId?: string;
-            hostStartUrl?: string;
-            joinUrl?: string;
-            /** Format: date-time */
-            createdAt?: string;
-            /** Format: date-time */
-            updatedAt?: string;
-        };
         QuizAttemptStartResponse: {
             /** Format: uuid */
             attemptId?: string;
@@ -4971,12 +5454,6 @@ export interface components {
             totalPoints?: number;
             quizTitle?: string;
             instructions?: string;
-        };
-        QuizAnswerSubmissionRequest: {
-            /** Format: uuid */
-            questionId: string;
-            /** Format: uuid */
-            choiceId: string;
         };
         SubmitQuizAttemptRequest: {
             answers: components["schemas"]["QuizAnswerSubmissionRequest"][];
@@ -5003,9 +5480,6 @@ export interface components {
             feedbackMessage?: string;
         };
         QuizAttemptResultResponse: {
-            answersRevealed?: boolean;
-            totalQuestions?: number;
-            correctAnswersCount?: number;
             /** Format: uuid */
             attemptId?: string;
             /** Format: uuid */
@@ -5031,6 +5505,11 @@ export interface components {
             questionResults?: components["schemas"]["QuizAttemptQuestionResultResponse"][];
             /** Format: int32 */
             totalAttempts?: number;
+            /** Format: int32 */
+            totalQuestions?: number;
+            /** Format: int32 */
+            correctAnswersCount?: number;
+            answersRevealed?: boolean;
             canRetry?: boolean;
             /** Format: int32 */
             bestScorePct?: number;
@@ -5109,14 +5588,6 @@ export interface components {
             sizeBytes?: number;
             /** Format: date-time */
             expiresAt?: string;
-        };
-        CreateCheckoutOrderItemRequest: {
-            /** @enum {string} */
-            itemType: "COURSE" | "COLLECTION" | "SEMESTER";
-            /** Format: uuid */
-            courseId?: string;
-            /** Format: uuid */
-            collectionId?: string;
         };
         CreateCheckoutOrderRequest: {
             items: components["schemas"]["CreateCheckoutOrderItemRequest"][];
@@ -5840,7 +6311,6 @@ export interface components {
             position: number;
         };
         CreateBlueprintRequest: {
-            prerequisiteCourseIds?: string[];
             title: string;
             titleEn?: string;
             slug: string;
@@ -5897,6 +6367,7 @@ export interface components {
             liveSessionCount?: number;
             /** Format: int32 */
             recordedHoursCount?: number;
+            prerequisiteCourseIds?: string[];
         };
         CreateCollectionRequest: {
             title: string;
@@ -6472,6 +6943,43 @@ export interface components {
             hasRecording?: boolean;
             recordingUrl?: string;
         };
+        CourseChoice: {
+            /** Format: uuid */
+            courseTemplateId?: string;
+            title?: string;
+            thumbnailUrl?: string;
+            credits?: number;
+            /** @enum {string} */
+            studyMode?: "COHORT_BASED" | "SELF_PACED";
+            /** @enum {string} */
+            level?: "BEGINNER" | "INTERMEDIATE" | "ADVANCED";
+            /** @enum {string} */
+            language?: "BN" | "EN";
+            categories?: string[];
+            memberships?: components["schemas"]["Membership"][];
+            offerings?: components["schemas"]["Offering"][];
+            missingPrerequisites?: components["schemas"]["MissingPrerequisite"][];
+        };
+        EnrollmentCatalogueResponse: {
+            programs?: components["schemas"]["Program"][];
+            courses?: components["schemas"]["CourseChoice"][];
+        };
+        Membership: {
+            /** Format: uuid */
+            programId?: string;
+            semester?: string;
+        };
+        MissingPrerequisite: {
+            /** Format: uuid */
+            courseTemplateId?: string;
+            title?: string;
+        };
+        Program: {
+            /** Format: uuid */
+            id?: string;
+            title?: string;
+            semesters?: string[];
+        };
         StudentCertificateSummaryResponse: {
             /** Format: uuid */
             certificateId?: string;
@@ -6755,6 +7263,8 @@ export interface components {
             completedAt?: string;
             /** Format: date-time */
             expiresAt?: string;
+            programPurchased?: boolean;
+            programAccessActive?: boolean;
         };
         AvailableProgramCourse: {
             /** Format: uuid */
@@ -6771,6 +7281,7 @@ export interface components {
             earnedCredits?: number;
             registration?: components["schemas"]["ProgramRegistrationResponse"];
             offerings?: components["schemas"]["ProgramOfferingResponse"][];
+            completed?: boolean;
         };
         ProgramAllowanceResponse: {
             /** Format: int32 */
@@ -6808,6 +7319,7 @@ export interface components {
             accessActive?: boolean;
             electiveAllowance?: components["schemas"]["ProgramAllowanceResponse"];
             availableCourses?: components["schemas"]["AvailableProgramCourse"][];
+            programPurchased?: boolean;
         };
         StudentCollectionCourseProgressResponse: {
             /** Format: uuid */
@@ -6857,6 +7369,8 @@ export interface components {
             /** Format: date-time */
             expiresAt?: string;
             courses?: components["schemas"]["StudentCollectionCourseProgressResponse"][];
+            programPurchased?: boolean;
+            programAccessActive?: boolean;
         };
         CertificateDetailResponse: {
             /** Format: uuid */
@@ -6942,6 +7456,8 @@ export interface components {
             source?: "COMPLETION" | "EXEMPTION";
             /** Format: date-time */
             achievedAt?: string;
+            /** @enum {string} */
+            studyMode?: "COHORT_BASED" | "SELF_PACED";
         };
         AcademicProgressResponse: {
             /** Format: uuid */
@@ -7081,6 +7597,8 @@ export interface components {
         CourseDetailsResponse: {
             /** Format: uuid */
             id?: string;
+            /** Format: uuid */
+            courseTemplateId?: string;
             title?: string;
             slug?: string;
             thumbnailUrl?: string;
@@ -7741,12 +8259,12 @@ export interface components {
             empty?: boolean;
         };
         PageableObject: {
-            sort?: components["schemas"]["SortObject"];
             paged?: boolean;
             /** Format: int32 */
             pageNumber?: number;
             /** Format: int32 */
             pageSize?: number;
+            sort?: components["schemas"]["SortObject"];
             unpaged?: boolean;
             /** Format: int64 */
             offset?: number;
@@ -8183,6 +8701,78 @@ export interface operations {
             };
         };
     };
+    switchMeetingLink: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                liveClassId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SwitchMeetingLinkRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["LiveClassUpsertResponse"];
+                };
+            };
+        };
+    };
+    get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                attemptId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["Answers"];
+                };
+            };
+        };
+    };
+    save: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                attemptId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Answers"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
     editorBlog: {
         parameters: {
             query?: never;
@@ -8417,6 +9007,54 @@ export interface operations {
             };
         };
     };
+    get_1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                courseId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["Timetable"];
+                };
+            };
+        };
+    };
+    save_1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                courseId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SaveTimetable"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["Timetable"];
+                };
+            };
+        };
+    };
     prerequisites: {
         parameters: {
             query?: never;
@@ -8536,7 +9174,7 @@ export interface operations {
             };
         };
     };
-    get: {
+    get_2: {
         parameters: {
             query?: never;
             header?: never;
@@ -8750,6 +9388,102 @@ export interface operations {
             cookie?: never;
         };
         requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["CheckoutOrderResponse"];
+                };
+            };
+        };
+    };
+    preview: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["EnrollmentSelectionRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["EnrollmentSelectionResponse"];
+                };
+            };
+        };
+    };
+    preview_1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GuidedEnrollmentRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["GuidedEnrollmentResponse"];
+                };
+            };
+        };
+    };
+    confirm: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GuidedEnrollmentRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["GuidedEnrollmentResponse"];
+                };
+            };
+        };
+    };
+    confirm_1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["EnrollmentSelectionRequest"];
+            };
+        };
         responses: {
             /** @description OK */
             200: {
@@ -9010,6 +9744,32 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["ProgramRegistrationResponse"];
+                };
+            };
+        };
+    };
+    confirm_2: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ConfirmProgramCoursesRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ProgramRegistrationResponse"][];
                 };
             };
         };
@@ -9322,6 +10082,30 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["SupportTicketCreatedResponse"];
+                };
+            };
+        };
+    };
+    quote: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CheckoutRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["CheckoutQuoteResponse"];
                 };
             };
         };
@@ -9695,6 +10479,30 @@ export interface operations {
             };
         };
     };
+    start: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AuthEntryRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["Entry"];
+                };
+            };
+        };
+    };
     initiatePayment: {
         parameters: {
             query?: never;
@@ -9748,7 +10556,51 @@ export interface operations {
             };
         };
     };
-    start: {
+    setup: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["Setup"];
+                };
+            };
+        };
+    };
+    complete_1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CompleteAccountRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["Setup"];
+                };
+            };
+        };
+    };
+    start_1: {
         parameters: {
             query?: never;
             header?: never;
@@ -10032,6 +10884,28 @@ export interface operations {
             };
         };
     };
+    finish: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                attemptId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["QuizAttemptResultResponse"];
+                };
+            };
+        };
+    };
     saveLessonProgress: {
         parameters: {
             query?: never;
@@ -10261,7 +11135,7 @@ export interface operations {
             };
         };
     };
-    start_1: {
+    start_2: {
         parameters: {
             query?: never;
             header?: never;
@@ -10483,6 +11357,30 @@ export interface operations {
             };
         };
     };
+    personalQuote: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CheckoutRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["CheckoutQuoteResponse"];
+                };
+            };
+        };
+    };
     createPendingCartOrder: {
         parameters: {
             query?: never;
@@ -10534,6 +11432,30 @@ export interface operations {
             };
             /** @description Duplicate purchase conflict */
             409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["CheckoutOrderResponse"];
+                };
+            };
+        };
+    };
+    create_1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CheckoutRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -11665,7 +12587,7 @@ export interface operations {
             };
         };
     };
-    create_1: {
+    create_2: {
         parameters: {
             query?: never;
             header?: never;
@@ -12657,7 +13579,7 @@ export interface operations {
             };
         };
     };
-    get_1: {
+    get_3: {
         parameters: {
             query?: never;
             header?: never;
@@ -12750,6 +13672,26 @@ export interface operations {
                 content: {
                     "*/*": components["schemas"]["AdminCollectionDetailResponse"];
                 };
+            };
+        };
+    };
+    deleteCategory: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                categoryId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
         };
     };
@@ -13024,6 +13966,26 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["StudentLiveClassSummaryResponse"][];
+                };
+            };
+        };
+    };
+    catalogue: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["EnrollmentCatalogueResponse"];
                 };
             };
         };

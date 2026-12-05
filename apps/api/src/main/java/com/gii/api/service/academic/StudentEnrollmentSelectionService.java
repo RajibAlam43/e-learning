@@ -60,6 +60,7 @@ public class StudentEnrollmentSelectionService {
   private final SemesterEnrollmentRepository passes;
   private final SemesterCourseRegistrationRepository registrations;
   private final CourseEnrollmentPolicyService policy;
+  private final com.gii.common.service.payment.CoursePrerequisiteEligibilityService prerequisites;
   private final CourseTimetableService timetable;
   private final LocalizedContentService localized;
   private final AssetUrlService assets;
@@ -68,6 +69,7 @@ public class StudentEnrollmentSelectionService {
   private final com.gii.api.service.payment.PendingCartOrderService courseCheckout;
   private final com.gii.common.service.payment.SemesterSelectionEnrollmentService selections;
   private final com.gii.common.service.payment.EnrollmentMutationLockService mutationLock;
+  private final com.gii.api.service.payment.AutoCoveredCourseOrderService coverage;
 
   public EnrollmentCatalogueResponse catalogue(UUID userId) {
     var published =
@@ -152,6 +154,16 @@ public class StudentEnrollmentSelectionService {
                                 owned,
                                 teacherNames.getOrDefault(c.getId(), List.of()),
                                 Set.of()))
+                        .toList(),
+                    prerequisites.missing(userId, t.getId()).stream()
+                        .map(required ->
+                            new EnrollmentCatalogueResponse.MissingPrerequisite(
+                                required.courseTemplateId(),
+                                templates
+                                    .findById(required.courseTemplateId())
+                                    .map(template ->
+                                        localized.text(template.getTitle(), template.getTitleEn()))
+                                    .orElse(required.title())))
                         .toList()))
             .toList();
     var options =
@@ -296,9 +308,45 @@ public class StudentEnrollmentSelectionService {
     if (selected.isEmpty() && pass == null) {
       problems.add("EMPTY_SELECTION");
     }
+    chosen.sort(Comparator.comparingInt(c -> selected.indexOf(c.getTemplate().getId())));
+    var funding = coverage.plan(userId, chosen);
+    var coverageByTemplate =
+        new LinkedHashMap<UUID, com.gii.common.service.payment.CourseCoverageService.Coverage>();
+    chosen.forEach(c -> coverageByTemplate.put(c.getTemplate().getId(), funding.get(c.getId())));
+    for (var entry : candidates.entrySet()) {
+      if (!coverageByTemplate.containsKey(entry.getKey()) && !entry.getValue().isEmpty()) {
+        var candidate = entry.getValue().getFirst();
+        var proposed = new ArrayList<>(chosen);
+        proposed.add(candidate);
+        coverageByTemplate.put(
+            entry.getKey(), coverage.plan(userId, proposed).get(candidate.getId()));
+      }
+    }
     return new EnrollmentSelectionResponse(
         selected,
-        chosen.stream().map(c -> offeredById.get(c.getId())).toList(),
+        chosen.stream()
+            .map(c -> {
+              var original = offeredById.get(c.getId());
+              return new Offering(
+                  original.courseId(),
+                  original.courseTemplateId(),
+                  original.title(),
+                  original.slug(),
+                  original.priceBdt(),
+                  original.semesterId(),
+                  original.semesterName(),
+                  original.timezone(),
+                  original.startsAt(),
+                  original.endsAt(),
+                  original.weeklyTimetable(),
+                  original.classTimes(),
+                  original.instructorNames(),
+                  original.available(),
+                  original.unavailableReason(),
+                  original.enrolled(),
+                  funding.get(c.getId()));
+            })
+            .toList(),
         credits,
         limit,
         used,
@@ -307,7 +355,8 @@ public class StudentEnrollmentSelectionService {
         candidates.entrySet().stream()
             .filter(e -> !e.getValue().isEmpty())
             .map(Map.Entry::getKey)
-            .toList());
+            .toList(),
+        coverageByTemplate);
   }
 
   @Transactional
@@ -453,7 +502,8 @@ public class StudentEnrollmentSelectionService {
         names,
         reason == null,
         reason,
-        owned.contains(c.getId()));
+        owned.contains(c.getId()),
+        coverage.plan(userId, List.of(c)).get(c.getId()));
   }
 
   private String label(String value) {

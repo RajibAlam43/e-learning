@@ -30,7 +30,45 @@ public record EnrollmentCatalogueResponse(List<Program> programs, List<CourseCho
       List<String> instructorNames,
       boolean available,
       String unavailableReason,
-      boolean enrolled) {}
+      boolean enrolled,
+      com.gii.common.service.payment.CourseCoverageService.Coverage coverage) {
+    public Offering(
+        UUID courseId,
+        UUID courseTemplateId,
+        String title,
+        String slug,
+        BigDecimal priceBdt,
+        UUID semesterId,
+        String semesterName,
+        String timezone,
+        Instant startsAt,
+        Instant endsAt,
+        List<WeeklyClassTime> weeklyTimetable,
+        List<com.gii.common.service.payment.CourseTimetableService.Period> classTimes,
+        List<String> instructorNames,
+        boolean available,
+        String unavailableReason,
+        boolean enrolled) {
+      this(
+          courseId,
+          courseTemplateId,
+          title,
+          slug,
+          priceBdt,
+          semesterId,
+          semesterName,
+          timezone,
+          startsAt,
+          endsAt,
+          weeklyTimetable,
+          classTimes,
+          instructorNames,
+          available,
+          unavailableReason,
+          enrolled,
+          null);
+    }
+  }
 
   public record CourseChoice(
       UUID courseTemplateId,
@@ -42,5 +80,8 @@ public record EnrollmentCatalogueResponse(List<Program> programs, List<CourseCho
       CourseLanguage language,
       List<String> categories,
       List<Membership> memberships,
-      List<Offering> offerings) {}
+      List<Offering> offerings,
+      List<MissingPrerequisite> missingPrerequisites) {}
+
+  public record MissingPrerequisite(UUID courseTemplateId, String title) {}
 }

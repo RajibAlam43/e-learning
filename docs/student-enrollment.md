@@ -1,35 +1,51 @@
 # Student enrollment and offering timetables
 
-The student Enrollment page has Semester, Course by course, and Credit waiver tabs.
+The student Enrollment page has Semester enroll, Program enroll for purchased
+programs, Self enroll, and Credit waiver tabs. Checkout uses a shared page for multiple individual courses,
+one full program, or one semester pass, with prices visible before sign-in.
 
-## Curriculum semesters and semester passes
+## Semester passes and guided enrollment
 
-The Semester tab filters a program by its existing curriculum labels (`term_label`,
-shown as “Semester 1”, “Semester 2”, etc.). These are groupings of course definitions,
-not dated academic semesters. The dated semester with open registration (or the
-student's existing open semester pass) funds those choices. Its snapshotted credit
-limit still applies; a program choice does not restrict the institution-wide pass.
-Self-paced courses can use that pass too.
+A semester pass buys an allowance for a dated academic semester. The default is
+18 credits. After confirmed payment, Semester enroll proposes up to 15 credits
+for a chosen program, leaving 3 credits for the student's own choices. The program
+from checkout is preselected and is remembered with the purchased pass.
 
-The initial program-group preview selects available courses. Students can deselect
-any course, including all courses when editing an existing pass. Other curriculum
-groups keep their registrations. The individual-course tab can edit selections using
-an existing open pass, or create a normal course checkout instead. Filters do not
-silently drop selections outside the filtered view.
+The planner follows explicit curriculum semester numbers, then mandatory-course
+priority and course position. It skips recognized completed credits, existing
+access, unavailable offerings and courses with unmet prerequisites. It can advance
+to later curriculum semesters when prerequisites permit, while earlier unfinished
+requirements remain outstanding. It tries alternative compatible batches before
+skipping a course for timetable conflicts. Unavailable choices are skipped; operational rules are not shown in student copy.
 
-The server chooses one available batch per course, preferring an existing selection
-and then finding a set with no class overlap. If no complete solution is found,
-checkout is disabled and the student can deselect courses. Exceeding the credit limit
-also requires an explicit change rather than silently dropping a course. A full,
-unscheduled, closed, prerequisite-blocked or not-running course stays visible.
+Students review the proposed courses and confirm Sign up for classes. The server
+rechecks the exact offering IDs, eligibility, capacity, timetable and remaining
+allowance before saving atomically. Existing registrations are preserved, and
+repeated guided enrollment does not allocate another fifteen credits. Automatically
+assigned credits are tracked separately from manual choices.
 
-Before confirmation the client sends the exact batch IDs it previewed. If availability
-has changed enough to choose different batches, the server rejects confirmation so
-the student can review the new times. Semester purchases persist the chosen IDs on
-the order item. Free purchases and paid payment callbacks grant the pass and selected
-course registrations together, transactionally and idempotently. An existing pass's
-bulk changes are atomic and enforce its original credit limit and registration window.
-Course access retains each course's normal duration.
+## Manual course selection
+
+Self enroll combines the former Semester and Course by course tools. Students
+filter by program, curriculum semester, category or study mode, and search courses.
+Ineligible courses are hidden by default; a toggle reveals their unmet prerequisites
+and other blocking reasons. Filters preserve selections outside the filtered view.
+
+Funding is automatic: purchased program coverage, then an eligible semester pass,
+then the listed course price. A semester allowance covers whole courses that fit;
+there is no per-credit overage fee. Self enroll and checkout identify the funding
+source for each course. The remaining payable total is reviewed in shared checkout.
+
+The server selects compatible offerings and rechecks eligibility, allowance and
+seats. Pending course orders reserve covered allowances; payment retries preserve
+registration identity. Existing registrations are not silently withdrawn. A class
+in any program also makes that program appear in My Programs for progress tracking,
+without granting access to its other courses. My Programs details contain progress
+and curriculum, with green checks for recognized completed courses.
+
+See [Checkout and login decisions](checkout-decisions.md) for purchase eligibility,
+program upgrade discounts and authentication rules, and
+[Checkout and enrollment preview](checkout-preview.md) for local testing.
 
 ## Timetable and conflict policy
 
@@ -65,3 +81,27 @@ legacy cohorts before accepting new enrollments.
 The student waiver form, file guidance, validation messages, request history, statuses
 and download controls have Bangla and English labels. Existing evidence access and
 administrator approval rules are unchanged.
+
+## Program enrollment interface
+
+Program enroll reuses the program-details curriculum rows, grouped by curriculum
+semester. Completed courses show a green check, including completed course records
+without a separate academic-achievement row. Existing course access has a Continue
+action. The collapsed plus selects the sole eligible offering; multiple eligible
+offerings expand for selection. Offering cards fit two across on phones and show
+the next class date and time together. Students review selected courses and credits,
+then use Confirm enrollment. Selection does not grant access. Confirmation validates
+and registers the whole selection in one transaction; a failure keeps the selection
+for correction or retry. Repeated confirmations do not duplicate registrations.
+
+My Programs is a progress view for every student, regardless of payment source. It
+shows earned credits, remaining credits, completed and active courses, and curriculum
+status by semester. Active courses link to the classroom. It has no purchase,
+selection or registration controls; Program details links to the public program page.
+
+## Academic record
+
+The student academic tab is an unofficial transcript: course history and total earned
+credits. Cohort-based completions show the semester; self-paced completions show the
+completion date, even if a legacy offering has a semester assigned. Credit waivers
+remain labeled separately. Awarded credits stay deduplicated by course curriculum.

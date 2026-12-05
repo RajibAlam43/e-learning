@@ -104,9 +104,19 @@ public class OrderStatusService {
               .filter(i -> i.getItemType() == OrderItemType.SEMESTER)
               .findFirst();
       if (semester.isPresent()) {
-        return "/student/enrollment?semesterId=" + semester.get().getSemester().getId();
+        return "/student/enrollment?tab=guided&semesterId="
+            + semester.get().getSemester().getId()
+            + (order.getPreferredProgramId() == null
+                ? ""
+                : "&programId=" + order.getPreferredProgramId());
       }
-      return "/student/courses";
+      var program =
+          orderItemRepository.findByOrderId(order.getId()).stream()
+              .filter(i -> i.getItemType() == OrderItemType.COLLECTION)
+              .findFirst();
+      return program
+          .map(i -> "/student/collections/" + i.getCollection().getId())
+          .orElse("/student/courses");
     }
     return null;
   }

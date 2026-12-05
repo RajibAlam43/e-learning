@@ -170,6 +170,9 @@ jobs:
           NEXT_PUBLIC_API_URL: ${{ vars.WEB_STAGE_API_URL || 'https://stage-api.globalislamicinstitute.com' }}
           API_URL: ${{ vars.WEB_STAGE_API_URL || 'https://stage-api.globalislamicinstitute.com' }}
           NEXT_PUBLIC_GOOGLE_CLIENT_ID: ${{ vars.WEB_STAGE_GOOGLE_CLIENT_ID }}
+          NEXT_PUBLIC_ENABLE_GOOGLE_SIGN_IN: ${{ vars.WEB_STAGE_ENABLE_GOOGLE_SIGN_IN || 'false' }}
+          NEXT_PUBLIC_ENABLE_BKASH: ${{ vars.WEB_STAGE_ENABLE_BKASH || 'false' }}
+          NEXT_PUBLIC_ENABLE_ZOOM: ${{ vars.WEB_STAGE_ENABLE_ZOOM || 'false' }}
           IMAGE_REMOTE_HOSTS: ${{ vars.WEB_STAGE_IMAGE_REMOTE_HOSTS }}
         run: npm run build
       - name: Publish stage frontend
@@ -229,6 +232,9 @@ jobs:
           NEXT_PUBLIC_API_URL: ${{ vars.WEB_PROD_API_URL || 'https://api.globalislamicinstitute.com' }}
           API_URL: ${{ vars.WEB_PROD_API_URL || 'https://api.globalislamicinstitute.com' }}
           NEXT_PUBLIC_GOOGLE_CLIENT_ID: ${{ vars.WEB_PROD_GOOGLE_CLIENT_ID }}
+          NEXT_PUBLIC_ENABLE_GOOGLE_SIGN_IN: ${{ vars.WEB_PROD_ENABLE_GOOGLE_SIGN_IN || 'false' }}
+          NEXT_PUBLIC_ENABLE_BKASH: ${{ vars.WEB_PROD_ENABLE_BKASH || 'false' }}
+          NEXT_PUBLIC_ENABLE_ZOOM: ${{ vars.WEB_PROD_ENABLE_ZOOM || 'false' }}
           IMAGE_REMOTE_HOSTS: ${{ vars.WEB_PROD_IMAGE_REMOTE_HOSTS }}
         run: npm run build
       - name: Publish prod frontend

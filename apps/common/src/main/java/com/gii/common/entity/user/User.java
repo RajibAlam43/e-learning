@@ -48,6 +48,10 @@ public class User extends BaseUuidEntity {
   @Column(name = "password_hash")
   private String passwordHash;
 
+  @Column(name = "onboarding_pending", nullable = false)
+  @Builder.Default
+  private boolean onboardingPending = false;
+
   @JsonIgnore
   @Column(name = "google_subject", unique = true, length = 255)
   private String googleSubject;

@@ -45,6 +45,23 @@ public class ProgramCourseRegistrationService {
   private final UserRepository users;
 
   @Transactional
+  public List<ProgramRegistrationResponse> confirm(
+      UUID userId, UUID programId, List<UUID> courseIds) {
+    if (courseIds == null
+        || courseIds.isEmpty()
+        || courseIds.size() > 50
+        || courseIds.stream().anyMatch(java.util.Objects::isNull)) {
+      throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Select between 1 and 50 courses");
+    }
+    // Consistent course lock order across students; the outer transaction makes this atomic.
+    return courseIds.stream()
+        .distinct()
+        .sorted()
+        .map(courseId -> register(userId, programId, courseId))
+        .toList();
+  }
+
+  @Transactional
   public ProgramRegistrationResponse register(UUID userId, UUID programId, UUID courseId) {
     return register(userId, programId, courseId, false, false);
   }

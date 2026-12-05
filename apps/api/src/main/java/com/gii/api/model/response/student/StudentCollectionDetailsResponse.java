@@ -26,4 +26,6 @@ public record StudentCollectionDetailsResponse(
     Instant enrolledAt,
     Instant completedAt,
     Instant expiresAt,
-    List<StudentCollectionCourseProgressResponse> courses) {}
+    List<StudentCollectionCourseProgressResponse> courses,
+    boolean programPurchased,
+    boolean programAccessActive) {}

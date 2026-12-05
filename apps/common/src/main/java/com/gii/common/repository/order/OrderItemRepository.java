@@ -11,6 +11,23 @@ public interface OrderItemRepository extends JpaRepository<OrderItem, UUID> {
 
   List<OrderItem> findByOrderId(UUID orderId);
 
+  @Query(
+      "select i from OrderItem i where i.order.user.id=:userId and "
+          + "i.order.status=com.gii.common.enums.OrderStatus.PENDING and "
+          + "i.order.createdAt>:after and (i.coverageProgramEnrollment is not "
+          + "null or i.coverageSemesterEnrollment is not null)")
+  List<OrderItem> findPendingCoverage(
+      @Param("userId") UUID userId, @Param("after") java.time.Instant after);
+
+  @Query(
+      "SELECT oi FROM OrderItem oi JOIN FETCH oi.course c JOIN FETCH c.template "
+          + "WHERE oi.order.user.id=:userId "
+          + "AND oi.order.status=com.gii.common.enums.OrderStatus.PAID "
+          + "AND oi.itemType=com.gii.common.enums.OrderItemType.COURSE "
+          + "AND oi.coverageProgramEnrollment is null AND oi.coverageSemesterEnrollment is null "
+          + "AND oi.priceBdt>oi.discountBdt")
+  List<OrderItem> findPaidStandaloneCourses(@Param("userId") UUID userId);
+
   boolean existsByCollectionId(UUID collectionId);
 
   @Query(
@@ -19,7 +36,8 @@ public interface OrderItemRepository extends JpaRepository<OrderItem, UUID> {
           SELECT oi.* FROM order_items oi JOIN orders o ON o.id=oi.order_id
           WHERE o.user_id=:userId AND o.status='PAID' AND o.id<>:excludedOrderId
           AND (
-            (oi.item_type='COURSE' AND oi.course_offering_id=:courseId)
+            (oi.item_type='COURSE' AND oi.course_offering_id=:courseId
+              AND oi.coverage_program_enrollment_id IS NULL AND oi.coverage_semester_enrollment_id IS NULL)
             OR (oi.item_type='COLLECTION' AND oi.program_snapshot->>'requiredCredits' IS NULL
               AND EXISTS(SELECT 1 FROM order_item_courses s
                 WHERE s.order_item_id=oi.id AND s.course_offering_id=:courseId))

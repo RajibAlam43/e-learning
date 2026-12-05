@@ -17,6 +17,13 @@ Blueprint changes never update existing offering content. Teachers manage only t
 assigned offerings; all assigned teachers have equal access. Pricing, enrollment
 settings and academic definition changes remain administrative actions.
 
+Admins and assigned teachers can use **Switch** beside a scheduled live class in
+the curriculum or live-class list. Paste one HTTPS meeting URL and save. It replaces
+the class's participant and host links, including existing registrants' personal
+links, without recreating the class or changing its schedule or registrations.
+The meeting uses manual delivery; switching and starting it do not call the meeting
+provider. Finished and ongoing classes cannot be switched.
+
 ## Cohort courses
 
 Creation opens **Overview**, **Curriculum** and **Offerings** on the blueprint.

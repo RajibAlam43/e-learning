@@ -1,5 +1,7 @@
 'use client'
 
+import { liveClassProviders } from '@/config/features'
+
 import { staffErrorMessage } from '@/lib/staff-errors'
 
 import { useState, useMemo } from 'react'
@@ -22,12 +24,7 @@ import { Select, SelectTrigger, SelectContent, SelectItem } from '@/components/u
 
 type Provider = 'ZOOM' | 'GOOGLE_MEET' | 'TEAMS' | 'OTHER'
 
-const PROVIDER_OPTIONS: { value: Provider; label: string }[] = [
-  { value: 'ZOOM', label: 'Zoom' },
-  { value: 'GOOGLE_MEET', label: 'Google Meet' },
-  { value: 'TEAMS', label: 'Microsoft Teams' },
-  { value: 'OTHER', label: 'Other' },
-]
+
 
 const initialForm = {
   courseId: '',
@@ -220,13 +217,13 @@ export function CreateLiveClassDialog() {
               >
                 <SelectTrigger className="h-10">
                   {form.provider ? (
-                    <span>{PROVIDER_OPTIONS.find((o) => o.value === form.provider)?.label ?? form.provider}</span>
+                    <span>{liveClassProviders.find((o) => o.value === form.provider)?.label ?? form.provider}</span>
                   ) : (
                     <span className="text-gray-400">Select provider</span>
                   )}
                 </SelectTrigger>
                 <SelectContent>
-                  {PROVIDER_OPTIONS.map((opt) => (
+                  {liveClassProviders.map((opt) => (
                     <SelectItem key={opt.value} value={opt.value}>
                       {opt.label}
                     </SelectItem>

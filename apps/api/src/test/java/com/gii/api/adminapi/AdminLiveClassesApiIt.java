@@ -4,6 +4,8 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.authentication;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -25,6 +27,112 @@ class AdminLiveClassesApiIt extends AbstractAdminApiIntegrationTest {
   @AfterEach
   void cleanup() {
     cleanupAdminData();
+  }
+
+  @Test
+  void manualMeetingSwitchPreservesClassAndRegistrantsAndUpdatesStudentJoin() throws Exception {
+    var admin = user("Switch Admin", "switch-admin@example.com");
+    var teacher = user("Switch Teacher", "switch-teacher@example.com");
+    final var student = user("Switch Student", "switch-student@example.com");
+    var course = course("Switch Course", "switch-course", admin);
+    assignment(course, teacher);
+    var section = section(course, 1);
+    var meeting = liveClass(course, section, lesson(course, section, 1));
+    meeting.setStartsAt(Instant.now().plusSeconds(60));
+    meeting.setEndsAt(Instant.now().plusSeconds(3600));
+    liveClassRepository.saveAndFlush(meeting);
+    final var originalStart = meeting.getStartsAt();
+    var registered = registrant(meeting, student, LiveClassRegistrantStatus.APPROVED);
+    registered.setParticipantJoinUrl("https://old.example/personal-link");
+    liveClassRegistrantRepository.saveAndFlush(registered);
+    enrollment(student, course, com.gii.common.enums.EnrollmentStatus.ACTIVE);
+    var instructorAuth =
+        new UsernamePasswordAuthenticationToken(
+            teacher.getId(), null, List.of(new SimpleGrantedAuthority("ROLE_INSTRUCTOR")));
+    var endpoint = "/live-classes/" + meeting.getId() + "/meeting-link";
+    mockMvc
+        .perform(
+            put(endpoint)
+                .with(authentication(instructorAuth))
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("{\"meetingUrl\":\"https://meet.example/replacement\"}"))
+        .andExpect(status().isOk())
+        .andExpect(jsonPath("$.liveClassId").value(meeting.getId().toString()))
+        .andExpect(jsonPath("$.joinUrl").value("https://meet.example/replacement"))
+        .andExpect(jsonPath("$.hostStartUrl").value("https://meet.example/replacement"));
+    assertThat(liveClassRepository.findById(meeting.getId()).orElseThrow().getStartsAt())
+        .isEqualTo(originalStart);
+    assertThat(liveClassRegistrantRepository.findById(registered.getId()).orElseThrow().getStatus())
+        .isEqualTo(LiveClassRegistrantStatus.APPROVED);
+    // Admins can replace the manual URL again without creating a second class.
+    mockMvc
+        .perform(
+            put(endpoint)
+                .with(authentication(adminAuth(admin.getId())))
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("{\"meetingUrl\":\"https://meet.example/final\"}"))
+        .andExpect(status().isOk());
+    mockMvc
+        .perform(
+            post("/live-classes/{id}/start", meeting.getId())
+                .with(authentication(adminAuth(admin.getId()))))
+        .andExpect(status().isOk())
+        .andExpect(jsonPath("$.hostStartUrl").value("https://meet.example/final"));
+    var studentAuth =
+        new UsernamePasswordAuthenticationToken(
+            student.getId(), null, List.of(new SimpleGrantedAuthority("ROLE_STUDENT")));
+    mockMvc
+        .perform(post("/live-classes/{id}/join", meeting.getId()).with(authentication(studentAuth)))
+        .andExpect(status().isOk())
+        .andExpect(jsonPath("$.joinUrl").value("https://meet.example/final"));
+    org.mockito.Mockito.verifyNoInteractions(liveMeetingProvisioningService);
+  }
+
+  @Test
+  void manualMeetingSwitchRejectsUnassignedUsersInvalidUrlsAndFinishedClasses() throws Exception {
+    var admin = user("Link Admin", "link-admin@example.com");
+    var outsider = user("Outsider", "link-outsider@example.com");
+    var course = course("Link Validation", "link-validation", admin);
+    var section = section(course, 1);
+    var meeting = liveClass(course, section, lesson(course, section, 1));
+    var endpoint = "/live-classes/" + meeting.getId() + "/meeting-link";
+    for (String role : List.of("ROLE_INSTRUCTOR", "ROLE_STUDENT")) {
+      var auth =
+          new UsernamePasswordAuthenticationToken(
+              outsider.getId(), null, List.of(new SimpleGrantedAuthority(role)));
+      mockMvc
+          .perform(
+              put(endpoint)
+                  .with(authentication(auth))
+                  .contentType(MediaType.APPLICATION_JSON)
+                  .content("{\"meetingUrl\":\"https://meet.example/replacement\"}"))
+          .andExpect(status().isForbidden());
+    }
+    for (String url :
+        List.of(
+            "",
+            "http://meet.example/insecure",
+            "javascript:alert(1)",
+            "https://name:pass@meet.example/room")) {
+      mockMvc
+          .perform(
+              put(endpoint)
+                  .with(authentication(adminAuth(admin.getId())))
+                  .contentType(MediaType.APPLICATION_JSON)
+                  .content("{\"meetingUrl\":\"" + url + "\"}"))
+          .andExpect(status().isBadRequest());
+    }
+    meeting.setStatus(com.gii.common.enums.LiveClassStatus.COMPLETED);
+    liveClassRepository.saveAndFlush(meeting);
+    mockMvc
+        .perform(
+            put(endpoint)
+                .with(authentication(adminAuth(admin.getId())))
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("{\"meetingUrl\":\"https://meet.example/replacement\"}"))
+        .andExpect(status().isBadRequest());
+    assertThat(liveClassRepository.findById(meeting.getId()).orElseThrow().getParticipantJoinUrl())
+        .isEqualTo("https://zoom.test/join");
   }
 
   @Test

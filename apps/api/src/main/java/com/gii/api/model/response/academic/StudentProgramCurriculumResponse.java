@@ -13,7 +13,25 @@ public record StudentProgramCurriculumResponse(
     Instant expiresAt,
     boolean accessActive,
     ProgramAllowanceResponse electiveAllowance,
-    List<AvailableProgramCourse> availableCourses) {
+    List<AvailableProgramCourse> availableCourses,
+    boolean programPurchased) {
+  public StudentProgramCurriculumResponse(
+      ProgramSnapshot graduationRequirements,
+      ProgramCreditProgressResponse creditProgress,
+      Instant expiresAt,
+      boolean accessActive,
+      ProgramAllowanceResponse electiveAllowance,
+      List<AvailableProgramCourse> availableCourses) {
+    this(
+        graduationRequirements,
+        creditProgress,
+        expiresAt,
+        accessActive,
+        electiveAllowance,
+        availableCourses,
+        true);
+  }
+
   public record AvailableProgramCourse(
       UUID courseId,
       UUID courseTemplateId,
@@ -25,5 +43,6 @@ public record StudentProgramCurriculumResponse(
       boolean enrolled,
       BigDecimal earnedCredits,
       ProgramRegistrationResponse registration,
-      List<ProgramOfferingResponse> offerings) {}
+      List<ProgramOfferingResponse> offerings,
+      boolean completed) {}
 }

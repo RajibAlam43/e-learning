@@ -241,7 +241,12 @@ public class PaymentFlowSupportService {
                 ? items.stream()
                     .filter(i -> i.getItemType() == OrderItemType.SEMESTER)
                     .findFirst()
-                    .map(i -> "/student/enrollment?semesterId=" + i.getSemester().getId())
+                    .map(i ->
+                        "/student/enrollment?tab=guided&semesterId="
+                            + i.getSemester().getId()
+                            + (order.getPreferredProgramId() == null
+                                ? ""
+                                : "&programId=" + order.getPreferredProgramId()))
                     .orElse("/student/courses")
                 : "/payments/" + order.getId() + "/initiate")
         .message(

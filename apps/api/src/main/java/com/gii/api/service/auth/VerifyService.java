@@ -23,7 +23,11 @@ import org.springframework.transaction.annotation.Transactional;
 
 @Service
 @RequiredArgsConstructor
-@Transactional
+@Transactional(
+    noRollbackFor = {
+      com.gii.api.exception.BadRequestApiException.class,
+      com.gii.api.exception.ForbiddenApiException.class
+    })
 public class VerifyService {
 
   private final VerificationCodeService verificationCodeService;
@@ -44,6 +48,7 @@ public class VerifyService {
       throw new BadRequestApiException("Invalid verification code");
     }
     User user = userOpt.orElseThrow();
+    ensureActiveUser(user);
 
     verificationCodeService.verifyOtp(
         user.getId(), request.code(), request.purpose(), request.channel());
@@ -60,7 +65,6 @@ public class VerifyService {
       userRepository.save(user);
     }
 
-    ensureActiveUser(user);
     return createLoginResponse(user, response);
   }
 

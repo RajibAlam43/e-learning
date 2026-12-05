@@ -16,6 +16,7 @@ public record SemesterEnrollmentResponse(
     java.math.BigDecimal remainingCredits,
     boolean canChangeSelections,
     Instant enrolledAt,
+    UUID preferredProgramId,
     List<Registration> registrations) {
   public record Registration(
       UUID registrationId,

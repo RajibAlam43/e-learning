@@ -47,7 +47,43 @@ class StudentEnrollmentSelectionApiIt extends AbstractPaymentApiIntegrationTest 
   @Autowired private CourseTimetableService timetables;
   @Autowired private com.gii.common.service.payment.PaidOrderEnrollmentService paid;
   @Autowired private com.gii.api.service.student.FreeCourseEnrollmentService freeEnrollment;
+  @Autowired private org.springframework.jdbc.core.JdbcTemplate jdbc;
   private final ObjectMapper json = new ObjectMapper();
+
+  @Test
+  void catalogueNamesTheUnmetPrerequisitesWithoutAllowingEnrollment() throws Exception {
+    final var student = user("Student", "missing-prerequisites@example.test");
+    final var semester = semester();
+    final var required = cohort(student, semester, "Foundations", "09:00", "10:00");
+    final var advanced = cohort(student, semester, "Advanced studies", "11:00", "12:00");
+    jdbc.update(
+        "INSERT INTO course_prerequisite_links(course_template_id, "
+            + "prerequisite_template_id) VALUES (?, ?)",
+        advanced.getTemplate().getId(),
+        required.getTemplate().getId());
+    final var response =
+        mvc.perform(
+                get("/student/enrollment/catalogue")
+                    .with(authentication(studentAuth(student.getId()))))
+            .andExpect(status().isOk())
+            .andReturn()
+            .getResponse()
+            .getContentAsString();
+    final var rows = json.readTree(response).path("courses");
+    final var row =
+        java.util.stream.StreamSupport.stream(rows.spliterator(), false)
+            .filter(item ->
+                item.path("courseTemplateId")
+                    .asText()
+                    .equals(advanced.getTemplate().getId().toString()))
+            .findFirst()
+            .orElseThrow();
+    assertThat(row.path("missingPrerequisites").get(0).path("title").asText())
+        .isEqualTo("Foundations");
+    assertThat(row.path("offerings").get(0).path("unavailableReason").asText())
+        .isEqualTo("PREREQUISITE");
+    assertThat(row.path("offerings").get(0).path("available").asBoolean()).isFalse();
+  }
 
   @Test
   void concurrentConflictingFreeEnrollmentsCannotBothSucceed() throws Exception {
@@ -182,6 +218,7 @@ class StudentEnrollmentSelectionApiIt extends AbstractPaymentApiIntegrationTest 
 
   @AfterEach
   void cleanup() {
+    jdbc.update("DELETE FROM course_prerequisite_links");
     registrations.deleteAll();
     passes.deleteAll();
     cleanupPaymentData();

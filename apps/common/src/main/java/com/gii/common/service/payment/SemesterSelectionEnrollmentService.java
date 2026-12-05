@@ -34,6 +34,17 @@ public class SemesterSelectionEnrollmentService {
   private final CourseTimetableService timetable;
   private final SemesterEnrollmentPolicyService semesterPolicy;
   private final ProgramCourseAccessService access;
+  private final com.gii.common.repository.order.OrderItemRepository orderItems;
+
+  public BigDecimal reserved(UUID userId, UUID passId, UUID excludedOrderId) {
+    return orderItems.findPendingCoverage(userId, Instant.now().minusSeconds(1800)).stream()
+        .filter(i ->
+            !i.getOrder().getId().equals(excludedOrderId)
+                && i.getCoverageSemesterEnrollment() != null
+                && i.getCoverageSemesterEnrollment().getId().equals(passId))
+        .map(i -> i.getCoverageCredits())
+        .reduce(BigDecimal.ZERO, BigDecimal::add);
+  }
 
   public void applyPurchased(SemesterEnrollment pass, List<UUID> ids) {
     var scope =
@@ -64,8 +75,26 @@ public class SemesterSelectionEnrollmentService {
     return selected;
   }
 
+  public void applyCovered(
+      SemesterEnrollment pass, List<UUID> ids, com.gii.common.entity.order.Order order) {
+    var scope =
+        courses.findAllById(ids).stream()
+            .map(c -> c.getTemplate().getId())
+            .collect(Collectors.toSet());
+    apply(pass, scope, ids, true, order);
+  }
+
   public void apply(
       SemesterEnrollment pass, Set<UUID> scope, List<UUID> ids, boolean paidActivation) {
+    apply(pass, scope, ids, paidActivation, pass.getSourceOrderItem().getOrder());
+  }
+
+  private void apply(
+      SemesterEnrollment pass,
+      Set<UUID> scope,
+      List<UUID> ids,
+      boolean paidActivation,
+      com.gii.common.entity.order.Order order) {
     UUID userId = pass.getUser().getId();
     mutationLock.lock(userId);
     if (!pass.isActive()) {
@@ -94,7 +123,12 @@ public class SemesterSelectionEnrollmentService {
                     SemesterCourseRegistration::getCourseTemplateId,
                     SemesterCourseRegistration::getCredits));
     validateIdentity(
-        pass.getSemester(), chosen, pass.getCreditLimit().subtract(used), reservedCredits);
+        pass.getSemester(),
+        chosen,
+        pass.getCreditLimit()
+            .subtract(used)
+            .subtract(reserved(userId, pass.getId(), paidActivation ? order.getId() : null)),
+        reservedCredits);
     for (var course : chosen) {
       if (!scope.contains(course.getTemplate().getId())) {
         throw violation("Course is outside the selected curriculum");
@@ -103,12 +137,7 @@ public class SemesterSelectionEnrollmentService {
       if (!same) {
         rejectOtherAccess(userId, course, ignored, now);
         if (paidActivation) {
-          policy.validateActivation(
-              course,
-              userId,
-              pass.getSourceOrderItem().getOrder().getId(),
-              pass.getSourceOrderItem().getOrder().getCreatedAt(),
-              now);
+          policy.validateActivation(course, userId, order.getId(), order.getCreatedAt(), now);
         } else {
           policy.validateCandidate(course, userId, now, ignored);
         }

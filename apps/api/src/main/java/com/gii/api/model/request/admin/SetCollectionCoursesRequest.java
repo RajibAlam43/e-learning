@@ -12,11 +12,16 @@ public record SetCollectionCoursesRequest(@NotEmpty List<@Valid Item> items) {
       @NotNull UUID courseId,
       @NotNull Integer position,
       Boolean isMandatory,
-      @Size(max = 255) String termLabel) {
+      @Size(max = 255) String termLabel,
+      @jakarta.validation.constraints.Min(1) Integer curriculumSemester) {
+    public Item(UUID courseId, Integer position, Boolean isMandatory, String termLabel) {
+      this(courseId, position, isMandatory, termLabel, null);
+    }
+
     // Pre-existing call sites (production and tests) construct this with three
     // arguments; keep that source-compatible instead of touching every caller.
     public Item(UUID courseId, Integer position, Boolean isMandatory) {
-      this(courseId, position, isMandatory, null);
+      this(courseId, position, isMandatory, null, null);
     }
   }
 }

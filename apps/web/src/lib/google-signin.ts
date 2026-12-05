@@ -1,3 +1,4 @@
+import { features } from '@/config/features'
 import { getSessionSignal } from '@/lib/api-client'
 
 declare global {
@@ -36,6 +37,7 @@ function loadIdentityScript(): Promise<void> {
 
 export async function startGoogleSignIn(onCredential: (credential: string) => void, componentSignal?: AbortSignal): Promise<void> {
   const signal = componentSignal ? AbortSignal.any([getSessionSignal(), componentSignal]) : getSessionSignal()
+  if (!features.googleSignIn) throw new Error('GOOGLE_NOT_CONFIGURED')
   const clientId = process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID
   if (!clientId || clientId === 'your-google-client-id') throw new Error('GOOGLE_NOT_CONFIGURED')
   await loadIdentityScript()

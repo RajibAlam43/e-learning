@@ -92,6 +92,13 @@ public class SemesterCheckoutService {
                   ? List.<UUID>of()
                   : lines.getFirst().getSemesterCourseIds().stream().sorted().toList())
               .equals(requestedIds)) {
+        if (pending.getAmountBdt().compareTo(semester.getEnrollmentPriceBdt()) != 0
+            || lines.getFirst().getSemesterCreditLimit().compareTo(semester.getCreditLimit())
+                != 0) {
+          pending.setStatus(OrderStatus.CANCELLED);
+          orders.saveAndFlush(pending);
+          continue;
+        }
         eligibility.validate(pending);
         return response(pending, lines.getFirst());
       }

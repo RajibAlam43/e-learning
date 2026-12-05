@@ -22,4 +22,6 @@ public record StudentCollectionSummaryResponse(
     EnrollmentStatus enrollmentStatus,
     Instant enrolledAt,
     Instant completedAt,
-    Instant expiresAt) {}
+    Instant expiresAt,
+    boolean programPurchased,
+    boolean programAccessActive) {}

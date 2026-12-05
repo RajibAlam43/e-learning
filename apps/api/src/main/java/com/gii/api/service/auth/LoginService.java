@@ -24,6 +24,7 @@ import org.springframework.transaction.annotation.Transactional;
 public class LoginService {
 
   private final UserRepository userRepository;
+  private final AuthEntryLimitService entryLimits;
   private final PasswordEncoder passwordEncoder;
   private final JwtService jwtService;
   private final RefreshTokenStoreService refreshTokenStoreService;
@@ -36,6 +37,7 @@ public class LoginService {
       throw new UnauthorizedApiException("Invalid credentials");
     }
 
+    entryLimits.check("password:" + normalizedIdentifier, 15);
     User user;
     switch (request.channel()) {
       case EMAIL -> {
