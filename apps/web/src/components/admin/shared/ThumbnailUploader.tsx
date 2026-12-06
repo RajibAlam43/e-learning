@@ -36,7 +36,9 @@ export interface ThumbnailUploaderProps {
    *  the API response), pass it so the user sees the current image. */
   previewUrl?: string
   label?: string
+  disabled?: boolean
   onUploadingChange?: (uploading: boolean) => void
+  /** Persistent public URL after upload, or an empty string when removed. */
   onPreviewChange?: (url: string) => void
 }
 
@@ -46,6 +48,7 @@ export function ThumbnailUploader({
   ownerType,
   previewUrl,
   label = 'Thumbnail',
+  disabled = false,
   onUploadingChange,
   onPreviewChange,
 }: ThumbnailUploaderProps) {
@@ -55,8 +58,10 @@ export function ThumbnailUploader({
   const presign = useRequestThumbnailUpload()
 
   const shownPreview = localPreview ?? previewUrl
+  const isBusy = isUploading || disabled
 
   async function handleFile(file: File) {
+    if (isBusy) return
     const normalized = normalizeThumbnailFile(file)
     if (!normalized) {
       toast.error('Please pick a PNG, JPG, or WebP image.')
@@ -86,6 +91,9 @@ export function ThumbnailUploader({
       if (!presignRes.uploadUrl || !presignRes.objectKey) {
         throw new Error('Backend did not return a valid presign response')
       }
+      if (onPreviewChange && !presignRes.publicUrl) {
+        throw new Error('The public image URL is not configured. Please contact support.')
+      }
       const method = (presignRes.method || 'PUT').toUpperCase()
       // The storage signature can include Content-Type. Use the value returned
       // by the presign endpoint instead of recalculating it in the browser.
@@ -107,7 +115,7 @@ export function ThumbnailUploader({
 
       // Step 4: emit the objectKey to the parent form
       onChange(presignRes.objectKey)
-      onPreviewChange?.(presignRes.publicUrl || objectUrl)
+      if (presignRes.publicUrl) onPreviewChange?.(presignRes.publicUrl)
       toast.success('Thumbnail uploaded.')
     } catch (err) {
       staffErrorMessage(err)
@@ -158,11 +166,13 @@ export function ThumbnailUploader({
         {/* Preview / Drop zone */}
         <div
           className='relative w-32 h-20 rounded-lg border border-dashed border-gray-300 bg-gray-50 flex items-center justify-center overflow-hidden cursor-pointer hover:border-blue-400 hover:bg-blue-50/30 transition-colors'
-          onClick={() => !isUploading && inputRef.current?.click()}
+          onClick={() => !isBusy && inputRef.current?.click()}
           role='button'
-          tabIndex={0}
+          aria-label={`${shownPreview ? 'Change' : 'Upload'} ${label.toLowerCase()}`}
+          aria-disabled={isBusy}
+          tabIndex={isBusy ? -1 : 0}
           onKeyDown={(e) => {
-            if ((e.key === 'Enter' || e.key === ' ') && !isUploading) {
+            if ((e.key === 'Enter' || e.key === ' ') && !isBusy) {
               e.preventDefault()
               inputRef.current?.click()
             }
@@ -190,6 +200,8 @@ export function ThumbnailUploader({
           <input
             ref={inputRef}
             type='file'
+            aria-label={label}
+            disabled={isBusy}
             accept={ALLOWED_TYPES.join(',')}
             className='hidden'
             onChange={(e) => {
@@ -200,7 +212,7 @@ export function ThumbnailUploader({
           <button
             type='button'
             onClick={() => inputRef.current?.click()}
-            disabled={isUploading}
+            disabled={isBusy}
             className='text-xs font-medium text-blue-600 hover:text-blue-700 disabled:opacity-50'
           >
             {shownPreview ? 'Change image' : 'Upload image'}
@@ -208,6 +220,7 @@ export function ThumbnailUploader({
           {shownPreview && !isUploading && (
             <button
               type='button'
+              disabled={disabled}
               onClick={handleRemove}
               className='inline-flex items-center gap-1 text-xs font-medium text-red-600 hover:text-red-700'
             >

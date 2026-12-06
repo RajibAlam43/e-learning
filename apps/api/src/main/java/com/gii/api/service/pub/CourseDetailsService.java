@@ -210,6 +210,7 @@ public class CourseDetailsService {
         .semester(course.getSemester() == null ? null : SemesterResponse.from(course.getSemester()))
         .programs(getPrograms(course))
         .timezone(course.getTimezone())
+        .weeklyTimetable(course.getWeeklyTimetable())
         .enrollmentStartsAt(course.getEnrollmentStartsAt())
         .enrollmentEndsAt(course.getEnrollmentEndsAt())
         .startsAt(course.getStartsAt())

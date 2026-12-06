@@ -61,10 +61,9 @@ public class CertificateVerificationService {
           completion.totalItems() == 0 && !completion.permanentlyCompleted()
               ? null
               : completion.completionPercentage();
-      completionCriteria = "Completed all published lessons and passed all published quizzes";
+      completionCriteria = "Completed all published lessons and quizzes";
     } else {
-      completionCriteria =
-          "Completed all published lessons and passed all published quizzes in collection";
+      completionCriteria = "Completed all published lessons and quizzes in collection";
     }
 
     String status = certificate.getRevokedAt() == null ? "VALID" : "REVOKED";

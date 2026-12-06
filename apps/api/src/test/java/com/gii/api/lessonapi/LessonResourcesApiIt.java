@@ -91,6 +91,11 @@ class LessonResourcesApiIt extends AbstractLessonApiIntegrationTest {
     lessonResourceRepository.save(primary);
     var supplementary = resource(lesson, 2, "Workbook");
     when(r2PresignedUrlService.generateDownloadUrl(
+            any(), any(), any(), eq(R2PresignedUrlService.Disposition.ATTACHMENT)))
+        .thenReturn(
+            new R2PresignedUrlService.PresignedDownload(
+                "https://signed.test/download", Instant.now().plusSeconds(600)));
+    when(r2PresignedUrlService.generateDownloadUrl(
             any(), any(), any(), eq(R2PresignedUrlService.Disposition.INLINE)))
         .thenReturn(
             new R2PresignedUrlService.PresignedDownload(
@@ -103,6 +108,8 @@ class LessonResourcesApiIt extends AbstractLessonApiIntegrationTest {
         .andExpect(status().isOk())
         .andExpect(jsonPath("$.primaryResource.resourceId").value(primary.getId().toString()))
         .andExpect(jsonPath("$.primaryResource.purpose").value("PRIMARY_CONTENT"))
+        .andExpect(jsonPath("$.primaryResource.downloadUrl").value("https://signed.test/download"))
+        .andExpect(jsonPath("$.primaryResource.viewUrl").value("https://signed.test/view"))
         .andExpect(jsonPath("$.resources.length()").value(1))
         .andExpect(jsonPath("$.resources[0].resourceId").value(supplementary.getId().toString()))
         .andExpect(jsonPath("$.resources[0].purpose").value("SUPPLEMENTARY"));

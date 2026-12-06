@@ -145,8 +145,8 @@ public class EnrolledCourseDetailsService {
     }
 
     String instructorName = resolveInstructorName(courseId);
-    Set<UUID> passedQuizIds =
-        userId == null ? Set.of() : courseCompletionService.getPassedQuizIds(userId, courseId);
+    Set<UUID> completedQuizIds =
+        userId == null ? Set.of() : courseCompletionService.getCompletedQuizIds(userId, courseId);
     Set<UUID> attendedLiveClassIds =
         userId == null
             ? Set.of()
@@ -182,7 +182,7 @@ public class EnrolledCourseDetailsService {
                     liveClassBySlotId,
                     liveClassSlotById,
                     progressByLessonId,
-                    passedQuizIds,
+                    completedQuizIds,
                     attendedLiveClassIds,
                     resourcesByLessonId,
                     enrollment))
@@ -260,7 +260,7 @@ public class EnrolledCourseDetailsService {
       Map<UUID, LiveClass> liveClassBySlotId,
       Map<UUID, LiveClassSlot> liveClassSlotById,
       Map<UUID, LessonProgress> progressByLessonId,
-      Set<UUID> passedQuizIds,
+      Set<UUID> completedQuizIds,
       Set<UUID> attendedLiveClassIds,
       Map<UUID, List<LessonResource>> resourcesByLessonId,
       Enrollment enrollment) {
@@ -290,7 +290,7 @@ public class EnrolledCourseDetailsService {
             : 0;
     int completedQuizzes =
         sectionMandatory
-            ? (int) quizzes.stream().map(Quiz::getId).filter(passedQuizIds::contains).count()
+            ? (int) quizzes.stream().map(Quiz::getId).filter(completedQuizIds::contains).count()
             : 0;
     Set<UUID> completableLiveClassIds =
         sectionItems.stream()
@@ -377,7 +377,7 @@ public class EnrolledCourseDetailsService {
                     .passingScorePct(quiz.getPassingScorePct())
                     .maxAttempts(quiz.getMaxAttempts())
                     .timeLimitSec(quiz.getTimeLimitSec())
-                    .completed(passedQuizIds.contains(quiz.getId()))
+                    .completed(completedQuizIds.contains(quiz.getId()))
                     .build())
             .toList();
     Map<UUID, StudentLessonHomeResponse> lessonResponseById =

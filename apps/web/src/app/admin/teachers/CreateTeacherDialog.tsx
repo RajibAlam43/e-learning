@@ -17,6 +17,7 @@ import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Textarea } from '@/components/ui/textarea'
 import { Button } from '@/components/ui/button'
+import { ThumbnailUploader } from '@/components/admin/shared/ThumbnailUploader'
 import { Plus } from 'lucide-react'
 import type { ApiError } from '@/types'
 
@@ -25,6 +26,7 @@ export function CreateTeacherDialog() {
   const createInstructor = useCreateInstructor()
   const instructors = useAdminInstructors()
   const [submitError, setSubmitError] = useState('')
+  const [photoUploading, setPhotoUploading] = useState(false)
   const [createdTeacher, setCreatedTeacher] = useState<{ name: string; email?: string; temporaryPassword?: string } | null>(null)
 
   const [form, setForm] = useState({
@@ -80,6 +82,7 @@ export function CreateTeacherDialog() {
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault()
+    if (photoUploading || createInstructor.isPending) return
     setSubmitError('')
     if (!form.fullName.trim() || !form.displayName.trim()) {
       toast.error('Full name and display name are required')
@@ -154,7 +157,7 @@ export function CreateTeacherDialog() {
     })
   }, [form])
 
-  const isSaving = createInstructor.isPending
+  const isSaving = createInstructor.isPending || photoUploading
 
   function handleOpenChange(next: boolean) {
     if (next) {
@@ -280,14 +283,15 @@ export function CreateTeacherDialog() {
             />
           </div>
           <div className="flex flex-col gap-1.5"><Label>About (English)</Label><Textarea value={form.aboutEn} onChange={(e) => handleChange('aboutEn', e.target.value)} rows={3} /></div>
-          <div className="flex flex-col gap-1.5">
-            <Label>Photo URL</Label>
-            <Input
-              value={form.photoUrl}
-              onChange={(e) => handleChange('photoUrl', e.target.value)}
-              placeholder="https://..."
-            />
-          </div>
+          <ThumbnailUploader
+            ownerType="FACULTY"
+            label="Teacher photo"
+            previewUrl={form.photoUrl || undefined}
+            disabled={createInstructor.isPending}
+            onUploadingChange={setPhotoUploading}
+            onChange={key => { if (!key) handleChange('photoUrl', '') }}
+            onPreviewChange={url => handleChange('photoUrl', url)}
+          />
           <div className="flex flex-col gap-1.5"><Label>Specialties — English (comma-separated)</Label><Input value={form.specialtiesEn} onChange={(e) => handleChange('specialtiesEn', e.target.value)} /></div>
           <div className="flex flex-col gap-1.5">
             <Label>Specialties (Bangla, comma-separated)</Label>
@@ -341,7 +345,7 @@ export function CreateTeacherDialog() {
               disabled={isSaving || !form.fullName.trim() || !form.displayName.trim()}
               className="btn-blue-gradient text-white"
             >
-              {isSaving ? 'Creating…' : 'Create Teacher'}
+              {photoUploading ? 'Uploading photo…' : isSaving ? 'Creating…' : 'Create Teacher'}
             </Button>
           </DialogFooter>
         </form>}

@@ -147,7 +147,14 @@ public class LessonContentService {
         .purpose(resource.getPurpose())
         .mimeType(resource.getMimeType())
         .position(resource.getPosition())
-        .downloadUrl(null)
+        .downloadUrl(
+            r2PresignedUrlService
+                .generateDownloadUrl(
+                    resource.getFileObjectKey(),
+                    title,
+                    resource.getMimeType(),
+                    Disposition.ATTACHMENT)
+                .downloadUrl())
         .viewUrl(viewUrl)
         .build();
   }

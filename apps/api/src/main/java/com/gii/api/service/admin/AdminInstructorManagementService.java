@@ -68,6 +68,16 @@ public class AdminInstructorManagementService {
         .toList();
   }
 
+  @Transactional(readOnly = true)
+  public AdminInstructorDetailResponse get(UUID instructorId) {
+    InstructorProfile profile =
+        instructorProfileRepository
+            .findById(instructorId)
+            .orElseThrow(() ->
+                new ResponseStatusException(HttpStatus.NOT_FOUND, "Instructor profile not found"));
+    return toDetail(profile, null);
+  }
+
   public AdminInstructorDetailResponse create(CreateInstructorRequest request) {
     validateUniqueContacts(request.email(), request.phone(), null);
     String temporaryPassword = generateTemporaryPassword();

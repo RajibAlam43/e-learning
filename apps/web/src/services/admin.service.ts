@@ -201,6 +201,11 @@ export const adminService = {
     return res.data
   },
 
+  getInstructor: async (id: string) => {
+    const res = await apiClient.get<AdminInstructorDetail>(`/admin/instructors/${id}`)
+    return res.data
+  },
+
   createInstructor: async (data: CreateInstructorRequest) => {
     const res = await apiClient.post<AdminInstructorDetail>('/admin/instructors', data)
     return res.data

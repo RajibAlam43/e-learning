@@ -29,6 +29,10 @@ import org.springframework.test.web.servlet.MockMvc;
 class StudentUnifiedCompletionApiIt extends AbstractStudentApiIntegrationTest {
 
   @Autowired private MockMvc mockMvc;
+
+  @Autowired
+  private com.gii.common.repository.academic.AcademicAchievementRepository academicAchievements;
+
   @MockitoBean private CertificateDocumentService certificateDocumentService;
 
   @BeforeEach
@@ -40,6 +44,68 @@ class StudentUnifiedCompletionApiIt extends AbstractStudentApiIntegrationTest {
   @AfterEach
   void cleanup() {
     cleanupStudentData();
+  }
+
+  @Test
+  void exhaustedFailedQuizCompletesCourseAndAllowsCertificateAndCredits() throws Exception {
+    var creator = user("Quiz Creator", "exhausted-creator@example.com");
+    var student = user("Quiz Student", "exhausted-student@example.com");
+    var course = course("Exhausted Quiz", "exhausted-quiz", creator, PublishStatus.PUBLISHED);
+    var section = section(course, 1, PublishStatus.PUBLISHED);
+    var quiz = quiz(course, section, 1, PublishStatus.PUBLISHED, "Two attempts");
+    quiz.setMaxAttempts(2);
+    quizRepository.saveAndFlush(quiz);
+    var enrollment = enrollment(student, course, EnrollmentStatus.ACTIVE, null);
+    quizAttemptRepository.saveAndFlush(
+        QuizAttempt.builder()
+            .quiz(quiz)
+            .user(student)
+            .enrollment(enrollment)
+            .attemptNo(1)
+            .scorePct(30)
+            .passed(false)
+            .startedAt(Instant.now().minusSeconds(20))
+            .submittedAt(Instant.now().minusSeconds(10))
+            .build());
+    var last =
+        quizAttemptRepository.saveAndFlush(
+            QuizAttempt.builder()
+                .quiz(quiz)
+                .user(student)
+                .enrollment(enrollment)
+                .attemptNo(2)
+                .startedAt(Instant.now())
+                .build());
+    mockMvc
+        .perform(
+            get("/student/courses/{id}", course.getId())
+                .with(authentication(studentAuth(student.getId()))))
+        .andExpect(status().isOk())
+        .andExpect(jsonPath("$.completedItems").value(0))
+        .andExpect(jsonPath("$.sections[0].quizzes[0].completed").value(false));
+    last.setSubmittedAt(Instant.now());
+    last.setScorePct(40);
+    last.setPassed(false);
+    quizAttemptRepository.saveAndFlush(last);
+    mockMvc
+        .perform(
+            get("/student/courses/{id}", course.getId())
+                .with(authentication(studentAuth(student.getId()))))
+        .andExpect(status().isOk())
+        .andExpect(jsonPath("$.completionPercentage").value(100.0))
+        .andExpect(jsonPath("$.sections[0].quizzes[0].completed").value(true));
+    mockMvc
+        .perform(
+            post("/student/courses/{id}/certificate", course.getId())
+                .with(authentication(studentAuth(student.getId()))))
+        .andExpect(status().isOk())
+        .andExpect(jsonPath("$.wasEligible").value(true));
+    org.assertj.core.api.Assertions.assertThat(
+            academicAchievements.findByUserIdOrderByAchievedAtDesc(student.getId()))
+        .hasSize(1);
+    org.assertj.core.api.Assertions.assertThat(
+            quizAttemptRepository.findById(last.getId()).orElseThrow().getPassed())
+        .isFalse();
   }
 
   @Test

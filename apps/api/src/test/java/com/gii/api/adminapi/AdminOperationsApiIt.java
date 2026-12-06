@@ -43,6 +43,53 @@ class AdminOperationsApiIt extends AbstractAdminApiIntegrationTest {
   }
 
   @Test
+  void instructorPhotoCanBeCreatedReadReplacedAndRemoved() throws Exception {
+    var admin = user("Photo Admin", "photo-admin@example.com");
+    ensureInstructorRolePresent();
+    mockMvc
+        .perform(
+            post("/admin/instructors")
+                .with(authentication(adminAuth(admin.getId())))
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(
+                    """
+                    {"fullName":"Photo Teacher","email":"photo-teacher@example.com",
+                     "displayName":"Teacher","photoUrl":"https://assets.example.com/photo.jpg"}
+                    """))
+        .andExpect(status().isOk())
+        .andExpect(jsonPath("$.photoUrl").value("https://assets.example.com/photo.jpg"));
+    var teacher = userRepository.findByEmail("photo-teacher@example.com").orElseThrow();
+    mockMvc
+        .perform(
+            get("/admin/instructors/{id}", teacher.getId())
+                .with(authentication(adminAuth(admin.getId()))))
+        .andExpect(status().isOk())
+        .andExpect(jsonPath("$.photoUrl").value("https://assets.example.com/photo.jpg"))
+        .andExpect(jsonPath("$.temporaryPassword").doesNotExist());
+    mockMvc
+        .perform(
+            patch("/admin/instructors/{id}", teacher.getId())
+                .with(authentication(adminAuth(admin.getId())))
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("{\"photoUrl\":\"https://assets.example.com/replacement.jpg\"}"))
+        .andExpect(status().isOk())
+        .andExpect(jsonPath("$.photoUrl").value("https://assets.example.com/replacement.jpg"));
+    mockMvc
+        .perform(
+            patch("/admin/instructors/{id}", teacher.getId())
+                .with(authentication(adminAuth(admin.getId())))
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("{\"photoUrl\":\"\"}"))
+        .andExpect(status().isOk());
+    mockMvc
+        .perform(
+            get("/admin/instructors/{id}", teacher.getId())
+                .with(authentication(adminAuth(admin.getId()))))
+        .andExpect(status().isOk())
+        .andExpect(jsonPath("$.photoUrl").doesNotExist());
+  }
+
+  @Test
   void mediaInstructorLiveQuizAndOrderFlowsShouldWork() throws Exception {
     var admin = user("Admin Ops", "admin-ops@example.com");
     var creator = user("Creator Ops", "creator-ops@example.com");

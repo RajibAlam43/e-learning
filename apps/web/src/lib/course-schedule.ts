@@ -7,18 +7,30 @@ export interface ClassSchedule {
   time: string
 }
 
-// Deviates from Figma: there is no dedicated "class days/times" field anywhere in the
-// schema. This derives the recurring day/time pattern from the course's already-published
-// live class items (each section item's liveClass.startsAt/endsAt), which the public course
-// details API already returns, instead of adding new schema for it.
-export function deriveClassSchedule(course: CourseDetails): ClassSchedule | null {
+export function deriveClassSchedule(course: CourseDetails): ClassSchedule[] {
+  if (course.weeklyTimetable?.length) {
+    const formatter = new Intl.DateTimeFormat('en-US', { hour: 'numeric', minute: '2-digit', hour12: true, timeZone: 'UTC' })
+    const groups = new Map<string, Set<string>>()
+    for (const slot of course.weeklyTimetable) {
+      if (!slot.dayOfWeek || !slot.startsAt || !slot.endsAt) continue
+      const day = slot.dayOfWeek[0] + slot.dayOfWeek.slice(1, 3).toLowerCase()
+      const start = new Date(`2000-01-01T${slot.startsAt}Z`)
+      const end = new Date(`2000-01-01T${slot.endsAt}Z`)
+      if (!WEEKDAY_ORDER.includes(day) || !Number.isFinite(start.getTime()) || !Number.isFinite(end.getTime())) continue
+      const time = `${formatter.format(start)} – ${formatter.format(end)}`
+      const days = groups.get(time) ?? new Set<string>()
+      days.add(day)
+      groups.set(time, days)
+    }
+    if (groups.size) return [...groups].map(([time, days]) => ({ days: WEEKDAY_ORDER.filter(day => days.has(day)).join(' & '), time }))
+  }
   const timeZone = course.timezone || 'UTC'
   const liveClasses = (course.sections ?? [])
     .flatMap((section) => section.items ?? [])
     .filter((item) => item.itemType === 'LIVE_CLASS' && item.liveClass?.scheduled && item.liveClass.startsAt && item.liveClass.endsAt)
     .map((item) => item.liveClass!)
 
-  if (liveClasses.length === 0) return null
+  if (liveClasses.length === 0) return []
 
   const dayFormatter = new Intl.DateTimeFormat('en-US', { weekday: 'short', timeZone })
   const timeFormatter = new Intl.DateTimeFormat('en-US', { hour: 'numeric', minute: '2-digit', hour12: true, timeZone })
@@ -37,9 +49,9 @@ export function deriveClassSchedule(course: CourseDetails): ClassSchedule | null
   const sortedDays = WEEKDAY_ORDER.filter((day) => days.has(day))
   const mostCommonTime = [...timeRangeCounts.entries()].sort((a, b) => b[1] - a[1])[0]?.[0] ?? ''
 
-  if (sortedDays.length === 0 || !mostCommonTime) return null
+  if (sortedDays.length === 0 || !mostCommonTime) return []
 
-  return { days: sortedDays.join(' & '), time: mostCommonTime }
+  return [{ days: sortedDays.join(' & '), time: mostCommonTime }]
 }
 
 export function formatCourseDate(iso: string | undefined, timeZone: string): string {

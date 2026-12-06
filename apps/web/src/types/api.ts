@@ -7619,6 +7619,7 @@ export interface components {
             /** @enum {string} */
             studyMode?: "COHORT_BASED" | "SELF_PACED";
             timezone?: string;
+            weeklyTimetable?: components["schemas"]["WeeklyClassTime"][];
             /** Format: date-time */
             enrollmentStartsAt?: string;
             /** Format: date-time */

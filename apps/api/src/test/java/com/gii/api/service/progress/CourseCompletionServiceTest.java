@@ -50,7 +50,7 @@ class CourseCompletionServiceTest {
         .thenReturn(List.<Object[]>of(new Object[] {courseId, 2L}));
     when(quizRepository.countByCourseIdsAndStatus(courseIds, PublishStatus.PUBLISHED))
         .thenReturn(List.<Object[]>of(new Object[] {courseId, 2L}));
-    when(quizAttemptRepository.countPassedQuizzesByUserIdAndCourseIds(
+    when(quizAttemptRepository.countCompletedQuizzesByUserIdAndCourseIds(
             userId, courseIds, PublishStatus.PUBLISHED))
         .thenReturn(List.<Object[]>of(new Object[] {courseId, 1L}));
     when(liveClassSlotRepository.countMandatoryByCourseIdsAndSectionStatus(
@@ -88,7 +88,7 @@ class CourseCompletionServiceTest {
         .thenReturn(List.of());
     when(quizRepository.countByCourseIdsAndStatus(courseIds, PublishStatus.PUBLISHED))
         .thenReturn(List.of());
-    when(quizAttemptRepository.countPassedQuizzesByUserIdAndCourseIds(
+    when(quizAttemptRepository.countCompletedQuizzesByUserIdAndCourseIds(
             userId, courseIds, PublishStatus.PUBLISHED))
         .thenReturn(List.of());
     when(liveClassSlotRepository.countMandatoryByCourseIdsAndSectionStatus(
@@ -125,7 +125,7 @@ class CourseCompletionServiceTest {
         .thenReturn(List.<Object[]>of(new Object[] {courseId, 3L}));
     when(quizRepository.countByCourseIdsAndStatus(courseIds, PublishStatus.PUBLISHED))
         .thenReturn(List.of());
-    when(quizAttemptRepository.countPassedQuizzesByUserIdAndCourseIds(
+    when(quizAttemptRepository.countCompletedQuizzesByUserIdAndCourseIds(
             userId, courseIds, PublishStatus.PUBLISHED))
         .thenReturn(List.of());
     when(liveClassSlotRepository.countMandatoryByCourseIdsAndSectionStatus(
@@ -164,7 +164,7 @@ class CourseCompletionServiceTest {
         .thenReturn(List.of());
     when(quizRepository.countByCourseIdsAndStatus(courseIds, PublishStatus.PUBLISHED))
         .thenReturn(List.of());
-    when(quizAttemptRepository.countPassedQuizzesByUserIdAndCourseIds(
+    when(quizAttemptRepository.countCompletedQuizzesByUserIdAndCourseIds(
             userId, courseIds, PublishStatus.PUBLISHED))
         .thenReturn(List.of());
     when(liveClassSlotRepository.countMandatoryByCourseIdsAndSectionStatus(

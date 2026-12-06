@@ -4,7 +4,7 @@ import { useTranslations } from 'next-intl'
 import { useStudentPreview } from './StudentPreviewContext'
 
 import Link from 'next/link'
-import { CalendarDays, CheckCircle2, FileQuestion, Lock, Play, Video } from 'lucide-react'
+import { CalendarDays, CheckCircle2, FileQuestion, FileText, Lock, Play, Video } from 'lucide-react'
 import type { StudentCourseItem } from '@/lib/student-course-items'
 
 interface LessonItemProps {
@@ -29,6 +29,8 @@ const LessonItem = ({ item, isActive, courseId, sectionAccessible = true }: Less
     : item.itemType === 'LIVE_CLASS'
       ? item.liveClass.completed || item.liveClass.status === 'COMPLETED'
       : item.lesson.completed
+  const isVideo = item.itemType === 'LESSON' && item.lesson.lessonType === 'VIDEO'
+  const isPdf = item.itemType === 'LESSON' && item.lesson.lessonType === 'PDF'
   const subtitle = item.itemType === 'QUIZ'
     ? item.quiz.timeLimitSec
       ? `${Math.ceil(item.quiz.timeLimitSec / 60)} min quiz`
@@ -41,12 +43,12 @@ const LessonItem = ({ item, isActive, courseId, sectionAccessible = true }: Less
           : item.liveClass.startsAt
             ? `Starts ${formatDateTime(item.liveClass.startsAt)}`
             : 'Live class'
-      : item.lesson.durationLabel
+      : isPdf ? 'PDF' : item.lesson.durationLabel
   const Icon = item.itemType === 'QUIZ'
     ? FileQuestion
     : item.itemType === 'LIVE_CLASS'
       ? item.liveClass.status === 'LIVE' ? Video : CalendarDays
-      : Play
+      : isPdf ? FileText : Play
   const href = `${preview?.route ?? `/student/courses/${courseId}`}?lessonId=${item.itemId}`
 
   // Locked item
@@ -73,7 +75,7 @@ const LessonItem = ({ item, isActive, courseId, sectionAccessible = true }: Less
         className='flex items-center gap-4 px-6 py-4 bg-[#1d4ed8] transition-colors'
       >
         <div className='flex items-center justify-center w-5 h-5'>
-          <Icon className={`w-4 h-4 text-white ${item.itemType === 'LESSON' ? 'fill-white' : ''}`} />
+          <Icon className={`w-4 h-4 text-white ${isVideo ? 'fill-white' : ''}`} />
         </div>
         <div className='flex flex-col gap-1 flex-1'>
           <span className='text-sm font-medium text-white'>{title ?? ui('untitledItem')}</span>
@@ -109,7 +111,7 @@ const LessonItem = ({ item, isActive, courseId, sectionAccessible = true }: Less
       className='flex items-center gap-4 px-6 py-4 hover:bg-gray-50 transition-colors'
     >
       <div className='flex items-center justify-center w-5 h-5'>
-        <Icon className={`w-4 h-4 text-[#1c3873] ${item.itemType === 'LESSON' ? 'fill-[#1c3873]' : ''}`} />
+        <Icon className={`w-4 h-4 text-[#1c3873] ${isVideo ? 'fill-[#1c3873]' : ''}`} />
       </div>
       <div className='flex flex-col gap-1 flex-1'>
         <span className='text-sm text-[#1c3873]'>{title ?? ui('untitledItem')}</span>
