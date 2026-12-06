@@ -167,6 +167,7 @@ export default function CourseLearningView({ courseId }: { courseId: string }) {
             courseName={course.courseName ?? ''} moduleName={moduleName} />
         ) : (
           <LessonOverviewSection
+            key={activeContentLessonId}
             course={course}
             lesson={lesson}
             playback={playback}

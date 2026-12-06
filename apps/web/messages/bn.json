@@ -1330,7 +1330,11 @@
     "zoomIn": "বড় করুন",
     "fitWidth": "প্রস্থ অনুযায়ী দেখুন",
     "zoom": "জুম",
-    "readerControls": "রিডার নিয়ন্ত্রণ"
+    "readerControls": "রিডার নিয়ন্ত্রণ",
+    "resourcePreview": "রিসোর্স প্রিভিউ",
+    "closePreview": "রিসোর্স প্রিভিউ বন্ধ করুন",
+    "view": "দেখুন",
+    "viewFile": "{title} দেখুন"
   },
   "learningView": {
     "lessonNavigation": "পাঠ নেভিগেশন",

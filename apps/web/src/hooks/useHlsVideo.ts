@@ -109,6 +109,8 @@ export function useHlsVideo(src: string | undefined, onError?: (error: VideoLoad
       previous.current = { source, position: video.currentTime, playing: !video.paused && !video.ended }
       video.removeEventListener('loadedmetadata', resume)
       stopFullscreenContinuity()
+      // Stop native playback explicitly before detaching MSE or removing the node.
+      video.pause()
       hls?.destroy()
       video.removeEventListener('error', reportNativeError)
       video.removeAttribute('src')
