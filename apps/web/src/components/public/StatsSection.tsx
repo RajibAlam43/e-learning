@@ -62,7 +62,7 @@ function StatCard({
   const count = useCounter(target, shouldAnimate)
 
   return (
-    <article className="flex flex-1 items-center gap-6 rounded-lg bg-white/80 px-6 py-6 backdrop-blur-md max-sm:gap-4 max-sm:px-4 max-sm:py-4">
+    <article className="flex min-w-0 flex-1 items-center gap-6 rounded-lg bg-white/80 px-6 py-6 backdrop-blur-md max-sm:flex-col max-sm:gap-3 max-sm:px-3 max-sm:py-4 max-sm:text-center">
       <div className="flex h-[72px] w-[72px] shrink-0 items-center justify-center rounded-lg bg-white max-sm:h-12 max-sm:w-12">
         <Image
           src={iconSrc}
@@ -73,11 +73,11 @@ function StatCard({
           aria-hidden="true"
         />
       </div>
-      <div className="flex flex-1 flex-col justify-center gap-2 max-sm:gap-1">
-        <p className="font-sans text-[32px] font-semibold leading-8 tracking-[-1px] text-[var(--color-text-headline-primary)] max-sm:text-xl max-sm:leading-6">
+      <div className="flex min-w-0 max-w-full flex-1 flex-col justify-center gap-2 max-sm:gap-1">
+        <p className="break-words font-sans text-[32px] font-semibold leading-8 tracking-[-1px] text-[var(--color-text-headline-primary)] max-sm:text-xl max-sm:leading-6">
           {shouldAnimate ? `${count}${suffix}` : quantity}
         </p>
-        <p className="font-sans text-lg font-medium leading-7 text-[var(--color-text-body-secondary)] max-sm:text-sm max-sm:leading-5">
+        <p className="break-words font-sans text-lg font-medium leading-7 text-[var(--color-text-body-secondary)] max-sm:text-sm max-sm:leading-5">
           {label}
         </p>
       </div>
