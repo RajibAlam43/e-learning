@@ -31,6 +31,7 @@ public record CourseDetailsResponse(
     CourseLanguage language,
     StudyMode studyMode,
     String timezone,
+    List<com.gii.common.dto.course.WeeklyClassTime> weeklyTimetable,
     Instant enrollmentStartsAt,
     Instant enrollmentEndsAt,
     Instant startsAt,

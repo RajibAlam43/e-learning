@@ -119,7 +119,7 @@ export default function CourseDetailClient({ slug, initialData }: CourseDetailCl
   const introVideoUrl = getLessonEmbedUrl(course.video)
   const isCohortBased = course.studyMode === 'COHORT_BASED'
   const timeZone = course.timezone || 'UTC'
-  const classSchedule = isCohortBased ? deriveClassSchedule(course) : null
+  const classSchedule = isCohortBased ? deriveClassSchedule(course) : []
   const courseDateRange = course.startsAt && course.endsAt
     ? `${formatCourseDate(course.startsAt, timeZone)} – ${formatCourseDate(course.endsAt, timeZone)}`
     : null
@@ -174,10 +174,10 @@ export default function CourseDetailClient({ slug, initialData }: CourseDetailCl
                         <span className="font-sans text-xs font-semibold text-white">{courseDateRange}</span>
                       </div>
                     )}
-                    {classSchedule && (
+                    {classSchedule.length > 0 && (
                       <div className="flex flex-col gap-0.5 rounded-lg border border-white/20 bg-white/10 px-3 py-1.5 backdrop-blur-sm">
                         <span className="font-sans text-[11px] font-medium uppercase tracking-wide text-white/70">{t('courses.detail.scheduleInfo.scheduleLabel')}</span>
-                        <span className="font-sans text-xs font-semibold text-white">{classSchedule.days} · {classSchedule.time}</span>
+                        {classSchedule.map(slot => <span key={`${slot.days}:${slot.time}`} className="font-sans text-xs font-semibold text-white">{slot.days} · {slot.time}</span>)}
                       </div>
                     )}
                   </>

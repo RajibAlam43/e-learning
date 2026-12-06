@@ -3,7 +3,7 @@
 import dynamic from 'next/dynamic'
 import { useId, useState } from 'react'
 import { useTranslations } from 'next-intl'
-import { ExternalLink, FileText } from 'lucide-react'
+import { Download, ExternalLink, FileText } from 'lucide-react'
 import { ReaderToolbar, readerToolClass, type ReaderToolbarSlots } from './ReaderToolbar'
 import type { components } from '@/types/api'
 
@@ -24,7 +24,10 @@ export function LessonResourceReader({ resources, primaryId, onRefresh, secondar
       {resources.map((resource,index) => <option key={resource.resourceId ?? index} value={resource.resourceId}>{resource.title || t('untitled')}{resource.resourceId === primaryId ? ` · ${t('primary')}` : ''}</option>)}
     </select>
   </>
-  const fileAction = url && <a href={url} target='_blank' rel='noopener noreferrer' referrerPolicy='no-referrer' aria-label={t('openSeparate')} title={t('openSeparate')} className={readerToolClass}><ExternalLink className='h-3.5 w-3.5' aria-hidden /></a>
+  const fileAction = <>
+    {selected.downloadUrl && <a href={selected.downloadUrl} download referrerPolicy='no-referrer' aria-label={t('download')} title={t('download')} className={readerToolClass}><Download className='h-3.5 w-3.5' aria-hidden /></a>}
+    {url && <a href={url} target='_blank' rel='noopener noreferrer' referrerPolicy='no-referrer' aria-label={t('openSeparate')} title={t('openSeparate')} className={readerToolClass}><ExternalLink className='h-3.5 w-3.5' aria-hidden /></a>}
+  </>
   return <section aria-label={t('reader')} className='min-w-0 overflow-hidden rounded-xl border border-blue-100 bg-white'>
     {!url ? <><ReaderToolbar filePicker={filePicker} zoom={1} onZoomChange={() => {}} disabled /><p role='status' className='p-6 text-sm text-slate-600'>{t('unavailable')}</p></> : selected.resourceType === 'PDF' ? <PdfLessonReader key={`${selected.resourceId}:${url}`} url={url} onRefresh={onRefresh} filePicker={filePicker} fileAction={fileAction} secondary={secondary} /> : <ImageReader key={`${selected.resourceId}:${url}`} url={url} title={title} onRefresh={onRefresh} filePicker={filePicker} fileAction={fileAction} secondary={secondary} />}
   </section>

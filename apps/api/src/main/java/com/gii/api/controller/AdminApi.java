@@ -512,6 +512,10 @@ public interface AdminApi {
   @Operation(summary = "List instructors")
   ResponseEntity<List<AdminInstructorSummaryResponse>> listInstructors();
 
+  @GetMapping("/instructors/{instructorId}")
+  @Operation(summary = "Get instructor profile for editing")
+  ResponseEntity<AdminInstructorDetailResponse> getInstructor(@PathVariable UUID instructorId);
+
   @PostMapping("/instructors")
   @Operation(summary = "Create instructor")
   ResponseEntity<AdminInstructorDetailResponse> createInstructor(

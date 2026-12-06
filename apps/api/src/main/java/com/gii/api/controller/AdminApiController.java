@@ -463,6 +463,11 @@ public class AdminApiController implements AdminApi {
   }
 
   @Override
+  public ResponseEntity<AdminInstructorDetailResponse> getInstructor(UUID instructorId) {
+    return ResponseEntity.ok(instructorManagementService.get(instructorId));
+  }
+
+  @Override
   public ResponseEntity<AdminInstructorDetailResponse> createInstructor(
       CreateInstructorRequest request) {
     return ResponseEntity.ok(instructorManagementService.create(request));

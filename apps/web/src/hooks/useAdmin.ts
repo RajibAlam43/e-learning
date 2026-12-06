@@ -114,7 +114,7 @@ export function useAdminInstructors() {
 export function useAdminInstructor(id: string | null) {
   return useQuery({
     queryKey: QUERY_KEYS.adminInstructor(id ?? ''),
-    queryFn: async () => (await adminService.getInstructors()).find((item) => item.userId === id) ?? null,
+    queryFn: () => adminService.getInstructor(id!),
     enabled: !!id,
   })
 }

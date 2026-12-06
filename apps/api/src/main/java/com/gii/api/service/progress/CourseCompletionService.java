@@ -56,7 +56,7 @@ public class CourseCompletionService {
         toCountMap(quizRepository.countByCourseIdsAndStatus(courseIds, PublishStatus.PUBLISHED));
     Map<UUID, Integer> completedQuizzes =
         toCountMap(
-            quizAttemptRepository.countPassedQuizzesByUserIdAndCourseIds(
+            quizAttemptRepository.countCompletedQuizzesByUserIdAndCourseIds(
                 userId, courseIds, PublishStatus.PUBLISHED));
     Map<UUID, Integer> totalLiveClasses =
         toCountMap(
@@ -95,9 +95,9 @@ public class CourseCompletionService {
     return getByCourseIds(userId, List.of(courseId)).get(courseId);
   }
 
-  public Set<UUID> getPassedQuizIds(UUID userId, UUID courseId) {
+  public Set<UUID> getCompletedQuizIds(UUID userId, UUID courseId) {
     return quizAttemptRepository
-        .findPassedQuizIds(userId, courseId, PublishStatus.PUBLISHED)
+        .findCompletedQuizIds(userId, courseId, PublishStatus.PUBLISHED)
         .stream()
         .collect(Collectors.toUnmodifiableSet());
   }

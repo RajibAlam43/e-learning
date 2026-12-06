@@ -24,9 +24,8 @@ const NATIVE_ERROR_NAMES: Record<number, string> = {
 }
 
 /**
- * Desktop Chrome/Edge/Firefox cannot play HLS (.m3u8 — the format Mux serves)
- * in a plain <video src>; only Safari supports it natively. Attach hls.js via
- * MSE for manifests; keep native playback for direct files (mp4) and Safari.
+ * Chromium may advertise native HLS support yet fail to play a valid manifest.
+ * Prefer hls.js there; keep native playback for Safari/iOS and direct files.
  *
  * The hook owns the src: the <video> element must NOT set a src attribute.
  * Failures are reported through `onError` — element errors (native path) and
@@ -76,12 +75,15 @@ export function useHlsVideo(src: string | undefined, onError?: (error: VideoLoad
 
     const isHlsManifest = /\.m3u8($|\?)/i.test(src)
     const supportsNativeHls = !!video.canPlayType(HLS_MIME)
+    const prefersNativeHls = supportsNativeHls
+      && /AppleWebKit/.test(navigator.userAgent)
+      && !/Chrome|Chromium|Android|Edg|OPR/.test(navigator.userAgent)
 
     if (!isHlsManifest) {
       // Direct file (mp4) — every browser handles this natively.
       video.src = src
-    } else if (supportsNativeHls) {
-      // Prefer the platform player on Safari, including native fullscreen transitions.
+    } else if (prefersNativeHls) {
+      // Safari and iOS browsers retain native fullscreen playback.
       video.src = src
     } else if (Hls.isSupported()) {
       hls = new Hls()
@@ -95,6 +97,9 @@ export function useHlsVideo(src: string | undefined, onError?: (error: VideoLoad
       })
       hls.loadSource(src)
       hls.attachMedia(video)
+    } else if (supportsNativeHls) {
+      // Native HLS is still a fallback on platforms without MSE support.
+      video.src = src
     } else {
       // No MSE (e.g. insecure origin) and no native HLS: nothing can play it.
       onErrorRef.current?.({ source: 'hls.js', code: 'HLS_NO_PLAYBACK_SUPPORT' })

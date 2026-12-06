@@ -30,6 +30,11 @@ class LessonContentApiIt extends AbstractLessonApiIntegrationTest {
   @BeforeEach
   void stubResourceViewUrls() {
     when(r2PresignedUrlService.generateDownloadUrl(
+            any(), any(), any(), eq(R2PresignedUrlService.Disposition.ATTACHMENT)))
+        .thenReturn(
+            new R2PresignedUrlService.PresignedDownload(
+                "https://signed.test/download", Instant.now().plusSeconds(600)));
+    when(r2PresignedUrlService.generateDownloadUrl(
             any(), any(), any(), eq(R2PresignedUrlService.Disposition.INLINE)))
         .thenReturn(
             new R2PresignedUrlService.PresignedDownload(
@@ -76,6 +81,8 @@ class LessonContentApiIt extends AbstractLessonApiIntegrationTest {
         .andExpect(jsonPath("$.courseId").value(course.getId().toString()))
         .andExpect(jsonPath("$.userProgress.lastPositionSec").value(84))
         .andExpect(jsonPath("$.resources[0].title").value("Worksheet"))
+        .andExpect(jsonPath("$.resources[0].downloadUrl").value("https://signed.test/download"))
+        .andExpect(jsonPath("$.resources[0].viewUrl").value("https://signed.test/view"))
         .andExpect(jsonPath("$.resources[1].title").value("Slides"))
         .andExpect(jsonPath("$.mediaPlayback.provider").value("BUNNY"))
         .andExpect(jsonPath("$.thumbnailUrl").doesNotExist())

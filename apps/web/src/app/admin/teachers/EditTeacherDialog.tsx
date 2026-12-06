@@ -17,6 +17,7 @@ import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Textarea } from '@/components/ui/textarea'
 import { Button } from '@/components/ui/button'
+import { ThumbnailUploader } from '@/components/admin/shared/ThumbnailUploader'
 import type { AdminInstructorSummary } from '@/types'
 
 interface EditTeacherDialogProps {
@@ -101,6 +102,7 @@ export function EditTeacherDialog({ teacher, onClose }: EditTeacherDialogProps) 
   const [form, setForm] = useState<FormState>(() => detailToForm({}))
   const [loadedFor, setLoadedFor] = useState<string | null>(null)
   const [submitError, setSubmitError] = useState('')
+  const [photoUploading, setPhotoUploading] = useState(false)
 
   // When the detail arrives (or teacher changes), populate the form once.
   useEffect(() => {
@@ -125,7 +127,7 @@ export function EditTeacherDialog({ teacher, onClose }: EditTeacherDialogProps) 
     )
   }, [form, initialForm])
 
-  const isSaving = updateInstructor.isPending
+  const isSaving = updateInstructor.isPending || photoUploading
 
   function handleOpenChange(next: boolean) {
     if (next) return
@@ -144,6 +146,7 @@ export function EditTeacherDialog({ teacher, onClose }: EditTeacherDialogProps) 
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault()
+    if (photoUploading || updateInstructor.isPending) return
     setSubmitError('')
     if (!teacher?.userId || !form.fullName.trim() || !form.displayName.trim()) {
       const message = 'Full name and display name are required'
@@ -168,7 +171,7 @@ export function EditTeacherDialog({ teacher, onClose }: EditTeacherDialogProps) 
           expertiseAreaEn: form.expertiseAreaEn.trim() || undefined,
           about: form.about.trim() || undefined,
           aboutEn: form.aboutEn.trim() || undefined,
-          photoUrl: form.photoUrl.trim() || undefined,
+          photoUrl: form.photoUrl.trim(),
           isPublic: form.isPublic,
           credentialsText: form.credentialsText.trim() || undefined,
           credentialsTextEn: form.credentialsTextEn.trim() || undefined,
@@ -261,10 +264,16 @@ export function EditTeacherDialog({ teacher, onClose }: EditTeacherDialogProps) 
               <Textarea id="edit-about" value={form.about} onChange={(e) => handleChange('about', e.target.value)} placeholder="Short bio" rows={3} />
             </div>
             <div className="flex flex-col gap-1.5"><Label htmlFor="edit-about-en">About (English)</Label><Textarea id="edit-about-en" value={form.aboutEn} onChange={(e) => handleChange('aboutEn', e.target.value)} rows={3} /></div>
-            <div className="flex flex-col gap-1.5">
-              <Label htmlFor="edit-photo">Photo URL</Label>
-              <Input id="edit-photo" value={form.photoUrl} onChange={(e) => handleChange('photoUrl', e.target.value)} placeholder="https://..." />
-            </div>
+            <ThumbnailUploader
+              key={teacher?.userId}
+              ownerType="FACULTY"
+              label="Teacher photo"
+              previewUrl={form.photoUrl || undefined}
+              disabled={updateInstructor.isPending}
+              onUploadingChange={setPhotoUploading}
+              onChange={key => { if (!key) handleChange('photoUrl', '') }}
+              onPreviewChange={url => handleChange('photoUrl', url)}
+            />
             <div className="flex flex-col gap-1.5">
               <Label htmlFor="edit-specialties">Specialties (Bangla, comma-separated)</Label>
               <Input id="edit-specialties" value={form.specialties} onChange={(e) => handleChange('specialties', e.target.value)} placeholder="Algebra, Calculus, Geometry" />
@@ -290,7 +299,7 @@ export function EditTeacherDialog({ teacher, onClose }: EditTeacherDialogProps) 
                 Cancel
               </Button>
               <Button type="submit" disabled={isSaving || !isDirty} className="btn-blue-gradient text-white">
-                {isSaving ? 'Saving…' : 'Save Changes'}
+                {photoUploading ? 'Uploading photo…' : isSaving ? 'Saving…' : 'Save Changes'}
               </Button>
             </DialogFooter>
           </form>

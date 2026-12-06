@@ -21,7 +21,7 @@ export default function LessonOverviewSection({ course, lesson, playback, isLoad
   const ui = useTranslations('privateUi')
   const t = useTranslations('learningView')
   const preview = useStudentPreview()
-  const isVideo = !lesson || lesson.lessonType === 'VIDEO'
+  const isVideo = lesson?.lessonType === 'VIDEO'
   const attachments = [...(lesson?.resources ?? [])].sort((a,b) => (a.position ?? 0) - (b.position ?? 0))
   const readerResources = lesson?.primaryResource ? [lesson.primaryResource,...attachments.filter(resource => resource.resourceId !== lesson.primaryResource?.resourceId)] : attachments
   const completed = lesson?.userProgress?.completed ?? false
@@ -35,7 +35,7 @@ export default function LessonOverviewSection({ course, lesson, playback, isLoad
   return <div className='flex min-w-0 flex-col gap-6'>
     <Breadcrumb items={[{label:ui('myCourses'),href:preview ? undefined : '/student/courses'},{label:course.courseName ?? ''},...(lesson?.sectionId ? [{label:ui('currentLesson')}] : [])]} />
     {heading}
-    {isVideo ? <VideoPlayer key={lesson?.lessonId} courseId={preview ? undefined : course.courseId} lessonId={preview ? undefined : lesson?.lessonId} initialPosition={lesson?.userProgress?.lastPositionSec} playback={playback} isAccessible={lesson?.isAccessible} isLoading={isLoading} /> : readerResources.length ? <LessonResourceReader key={lesson?.lessonId} resources={readerResources} primaryId={lesson?.primaryResource?.resourceId} onRefresh={onRefreshResources} /> : <p role='status' className='p-6 text-sm text-slate-600'>{ui('lessonContentUnavailable')}</p>}
+    {!lesson ? <div role='status' aria-label={ui('loadingLesson')} className='min-h-32 animate-pulse rounded-xl bg-slate-100' /> : isVideo ? <VideoPlayer key={lesson?.lessonId} courseId={preview ? undefined : course.courseId} lessonId={preview ? undefined : lesson?.lessonId} initialPosition={lesson?.userProgress?.lastPositionSec} playback={playback} isAccessible={lesson?.isAccessible} isLoading={isLoading} /> : readerResources.length ? <LessonResourceReader key={lesson?.lessonId} resources={readerResources} primaryId={lesson?.primaryResource?.resourceId} onRefresh={onRefreshResources} /> : <p role='status' className='p-6 text-sm text-slate-600'>{ui('lessonContentUnavailable')}</p>}
     <LearningTabs key={lesson?.lessonId ?? 'loading'} showContentTab={showContentTab} courseContent={courseContent} completion={completion}
       overview={<LessonInfoCard lesson={lesson} isLoading={isLoading} moduleName={moduleName} instructorName={instructorName} instructorBio={instructorBio} />}
       resources={attachments.length ? <div className='p-3 sm:p-4'><LessonResourceReader key={lesson?.lessonId} resources={attachments} onRefresh={onRefreshResources} secondary={isVideo} /></div> : <p className='px-4 py-6 text-sm text-slate-600'>{t('noResources')}</p>} />

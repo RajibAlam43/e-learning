@@ -35,10 +35,11 @@ public interface QuizAttemptRepository extends JpaRepository<QuizAttempt, UUID> 
         AND qa.quiz.status = :status
         AND qa.quiz.section.status = :status
         AND qa.quiz.section.isMandatory = true
-        AND qa.passed = true
+        AND qa.submittedAt IS NOT NULL
+        AND (qa.passed = true OR qa.attemptNo >= qa.quiz.maxAttempts)
         GROUP BY qa.enrollment.course.id
       """)
-  List<Object[]> countPassedQuizzesByUserIdAndCourseIds(
+  List<Object[]> countCompletedQuizzesByUserIdAndCourseIds(
       @Param("userId") UUID userId,
       @Param("courseIds") List<UUID> courseIds,
       @Param("status") PublishStatus status);
@@ -51,9 +52,10 @@ public interface QuizAttemptRepository extends JpaRepository<QuizAttempt, UUID> 
         AND qa.enrollment.course.id = :courseId
         AND qa.quiz.status = :status
         AND qa.quiz.section.status = :status
-        AND qa.passed = true
+        AND qa.submittedAt IS NOT NULL
+        AND (qa.passed = true OR qa.attemptNo >= qa.quiz.maxAttempts)
       """)
-  List<UUID> findPassedQuizIds(
+  List<UUID> findCompletedQuizIds(
       @Param("userId") UUID userId,
       @Param("courseId") UUID courseId,
       @Param("status") PublishStatus status);

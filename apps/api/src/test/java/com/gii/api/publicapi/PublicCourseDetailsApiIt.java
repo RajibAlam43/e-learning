@@ -23,6 +23,7 @@ import com.gii.common.enums.QuestionType;
 import com.gii.common.enums.SectionItemType;
 import com.gii.common.enums.UserStatus;
 import java.time.Instant;
+import java.util.List;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.test.web.servlet.MockMvc;
@@ -44,6 +45,9 @@ class PublicCourseDetailsApiIt extends AbstractPublicApiIntegrationTest {
             CourseLanguage.EN,
             Instant.now());
     published.setYoutubeVideoId("dQw4w9WgXcQ");
+    published.setTimezone("Asia/Dhaka");
+    published.setWeeklyTimetable(
+        List.of(new com.gii.common.dto.course.WeeklyClassTime("FRIDAY", "08:00", "09:00")));
     courseRepository.save(published);
     CourseSection publishedSection =
         section(published, uniqueSlug("sec-p"), 1, PublishStatus.PUBLISHED);
@@ -155,6 +159,8 @@ class PublicCourseDetailsApiIt extends AbstractPublicApiIntegrationTest {
     mockMvc
         .perform(get("/public/courses/{slug}", published.getSlug()))
         .andExpect(status().isOk())
+        .andExpect(jsonPath("$.weeklyTimetable[0].dayOfWeek").value("FRIDAY"))
+        .andExpect(jsonPath("$.weeklyTimetable[0].startsAt").value("08:00"))
         .andExpect(jsonPath("$.title").value("Public Course"))
         .andExpect(jsonPath("$.video.provider").value("YOUTUBE"))
         .andExpect(jsonPath("$.video.sourceId").value("dQw4w9WgXcQ"))
