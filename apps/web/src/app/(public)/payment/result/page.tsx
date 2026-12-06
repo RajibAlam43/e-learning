@@ -28,6 +28,7 @@ function OrderResult({ orderId }: { orderId: string | null }) {
   const view = paymentView(order)
   const semester = order?.nextAction === 'SELECT_COURSES'
   const program = order?.actionUrl?.startsWith('/student/collections/')
+  const needsClassSelection = semester || program
   const destination = order?.actionUrl && (order.actionUrl.startsWith('/student/enrollment?') || order.actionUrl.startsWith('/student/collections/')) ? order.actionUrl : '/student/courses'
 
   useEffect(() => {
@@ -84,8 +85,8 @@ function OrderResult({ orderId }: { orderId: string | null }) {
     </dl>
     <div className='mt-6 flex flex-wrap justify-center gap-3'>
       {view === 'complete' ? <>
-        <Link href={destination} className={buttonVariants({ className: 'btn-blue-gradient min-h-11 text-white' })}>{tp('completeEnrollment')}</Link>
-        <Link href='/student/dashboard' className={buttonVariants({ variant: 'outline', className: 'min-h-11' })}>{tp('goToDashboard')}</Link>
+        {needsClassSelection && <Link href={destination} className={buttonVariants({ className: 'btn-blue-gradient min-h-11 text-white' })}>{tp('completeEnrollment')}</Link>}
+        <Link href='/student/dashboard' className={buttonVariants({ variant: needsClassSelection ? 'outline' : 'default', className: needsClassSelection ? 'min-h-11' : 'btn-blue-gradient min-h-11 text-white' })}>{tp('goToDashboard')}</Link>
       </> : <>
         <Button variant='outline' disabled={query.isFetching} onClick={() => setRetry(value => value + 1)}>{query.isFetching ? 'Checking...' : 'Check again'}</Button>
         <Link href='/courses' className={buttonVariants({ variant: 'outline' })}>Browse courses</Link>

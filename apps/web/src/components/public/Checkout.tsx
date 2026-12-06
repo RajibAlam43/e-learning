@@ -36,6 +36,7 @@ export function Checkout({ purchase: supplied }: { purchase?: Purchase }) {
   const quote = useQuery({ queryKey: ['checkout-quote', purchase, isSessionReady ? user?.id ?? 'guest' : 'guest'], queryFn: () => checkoutService.quote(purchase, isSessionReady && !!user), enabled: ready && valid, staleTime: 0, retry: false })
   const setup = useQuery({ queryKey: ['account-setup', user?.id], queryFn: checkoutService.setup, enabled: isSessionReady && !!user, retry: false })
   const data = quote.data
+  const coursesOnly = !!data && data.items.length > 0 && data.items.every(item => item.itemType === 'COURSE')
   const issues = [...(data?.errors ?? []), ...(data?.items.filter(item => item.error).map(item => `${item.title}: ${item.error}`) ?? [])]
   const coveredAmount = data?.items.filter(item => item.coverage?.type === 'PROGRAM' || item.coverage?.type === 'SEMESTER').reduce((sum, item) => sum + item.discountAmount, 0) ?? 0
   const purchaseDiscount = (data?.totalDiscount ?? 0) - coveredAmount
@@ -47,6 +48,13 @@ export function Checkout({ purchase: supplied }: { purchase?: Purchase }) {
     if (window.history.length > 1) { router.back(); return }
     const item = data?.items[0]
     router.push(purchase.semesterId ? '/student/enrollment' : item?.slug ? `${item.itemType === 'COLLECTION' ? '/programs' : '/courses'}/${item.slug}` : '/courses')
+  }
+
+  function keepSelectedCourses() {
+    for (const item of data?.items ?? []) {
+      if (item.itemType !== 'COURSE') continue
+      cart.addItem({ itemType: 'COURSE', id: item.id, title: item.title, slug: item.slug ?? '', priceBdt: item.originalPrice, thumbnailUrl: item.thumbnailUrl })
+    }
   }
 
   async function pay(provider: 'BKASH' | 'SSLCOMMERZ') {
@@ -89,6 +97,7 @@ export function Checkout({ purchase: supplied }: { purchase?: Purchase }) {
         </>}
         <p className="mt-7 flex items-center gap-2 text-xs text-[#5e5f5c]"><LockKeyhole className="h-4 w-4" />{t('securePayment')}</p>
       </aside>
+      {coursesOnly && <Link href="/courses" onClick={event => { if (busy) event.preventDefault(); else keepSelectedCourses() }} aria-disabled={busy} className="mt-5 inline-flex min-h-11 items-center justify-center rounded-md bg-[#1c3873] px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-[#152b59] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1c3873] aria-disabled:pointer-events-none aria-disabled:opacity-50">{t('addMoreCourses')}</Link>}
       <section className="min-w-0 py-8 sm:py-10">
         <div className="grid gap-3" aria-live="polite">
           {issues.length > 0 && <div role="alert" className="rounded-md bg-red-50 p-4 text-sm leading-6 text-red-800"><p className="font-semibold">{t('resolveAccess')}</p><ul className="mt-2 list-disc space-y-2 pl-5">{data?.errors.map(issue => <li key={issue}>{issue}</li>)}{data?.items.filter(item => item.error).map(item => <li key={item.id}>{item.title}: {item.accessUrl ? item.error?.replace(/ Open My (Courses|Programs)\.$/, '') : item.error}{item.accessUrl && <> <Link className="underline underline-offset-4" href={item.accessUrl.startsWith('/student/courses') ? '/student/courses' : item.accessUrl}>{t(item.accessUrl.startsWith('/student/courses') ? 'openMyCourses' : 'openMyPrograms')}</Link></>}</li>)}</ul></div>}

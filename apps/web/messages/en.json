@@ -1534,6 +1534,7 @@
     "pricing": "Updating your total…",
     "emptyCart": "Your cart is empty. Choose a course to get started.",
     "browse": "Browse courses",
+    "addMoreCourses": "Add more courses",
     "separatePurchases": "Courses, semesters and full programs use separate purchases. Remove an item to continue.",
     "removeNamed": "Remove {title}",
     "semesterPurchase": "Semester enrollment",
