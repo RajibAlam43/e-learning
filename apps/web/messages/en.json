@@ -1330,7 +1330,11 @@
     "zoomIn": "Zoom in",
     "fitWidth": "Fit to width",
     "zoom": "Zoom",
-    "readerControls": "Reader controls"
+    "readerControls": "Reader controls",
+    "resourcePreview": "Resource preview",
+    "closePreview": "Close resource preview",
+    "view": "View",
+    "viewFile": "View {title}"
   },
   "learningView": {
     "lessonNavigation": "Lesson navigation",

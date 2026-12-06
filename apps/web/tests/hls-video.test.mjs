@@ -22,6 +22,7 @@ function mount({ userAgent = chrome, nativeSupport = 'maybe', mseSupport = true,
     src: '', currentTime: 0, paused: true, ended: false,
     canPlayType: () => nativeSupport,
     removeAttribute: () => { video.src = '' },
+    pause: () => { video.paused = true },
     load: () => {},
   })
   class Hls {
@@ -57,7 +58,9 @@ test('Chrome reporting native HLS support uses HLS.js and preserves the signed U
   assert.equal(players.length, 1)
   assert.equal(players[0].source, manifest)
   assert.equal(players[0].media, video)
+  video.paused = false
   unmount()
+  assert.equal(video.paused, true)
   assert.equal(players[0].destroyed, true)
 })
 
@@ -66,7 +69,10 @@ test('Safari and iOS browsers retain native playback', () => {
     const { video, players, unmount } = mount({ userAgent })
     assert.equal(video.src, manifest)
     assert.equal(players.length, 0)
+    video.paused = false
     unmount()
+    assert.equal(video.paused, true)
+    assert.equal(video.src, '')
   }
 })
 

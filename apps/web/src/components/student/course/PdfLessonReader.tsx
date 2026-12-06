@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useRef, useState, type ReactNode } from 'react'
+import { useEffect, useRef, useState, type ReactNode, type RefObject } from 'react'
 import { useTranslations } from 'next-intl'
 import { ChevronLeft, ChevronRight } from 'lucide-react'
 import { ReaderToolbar, readerToolClass, type ReaderToolbarSlots } from './ReaderToolbar'
@@ -22,6 +22,7 @@ export default function PdfLessonReader({ url, onRefresh, filePicker, fileAction
   const [zoom, setZoom] = useState(1)
   const [attempt, setAttempt] = useState(0)
   const [failed, setFailed] = useState(false)
+  const [pageAspectRatio, setPageAspectRatio] = useState(Math.SQRT2)
   useEffect(() => {
     const element = container.current
     if (!element) return
@@ -30,22 +31,26 @@ export default function PdfLessonReader({ url, onRefresh, filePicker, fileAction
     return () => observer.disconnect()
   }, [])
   useEffect(() => {
+    const root = viewport.current
+    if (!root) return
     const observer = new IntersectionObserver(entries => {
       for (const entry of entries) {
         if (entry.isIntersecting) setPage(Number((entry.target as HTMLElement).dataset.pdfPage))
       }
-    }, { rootMargin: `-80px 0px -${Math.max(0, window.innerHeight - 160)}px 0px` })
-    viewport.current?.querySelectorAll('[data-pdf-page]').forEach(element => observer.observe(element))
+    }, { root, rootMargin: `0px 0px -${Math.max(0, root.clientHeight - 80)}px 0px` })
+    root.querySelectorAll('[data-pdf-page]').forEach(element => observer.observe(element))
     return () => observer.disconnect()
-  }, [pages, attempt, width])
+  }, [pages, attempt, width, pageAspectRatio])
   function goTo(value: number) {
     const next = Math.min(pages || 1, Math.max(1, value))
     setPage(next)
-    viewport.current?.querySelector(`[data-pdf-page="${next}"]`)?.scrollIntoView({ block: 'start' })
+    const root = viewport.current
+    const target = root?.querySelector(`[data-pdf-page="${next}"]`)
+    if (root && target) root.scrollTo({ top: root.scrollTop + target.getBoundingClientRect().top - root.getBoundingClientRect().top - 12, left: 0 })
   }
   const loading = <p role='status' className='p-6 text-sm text-slate-600'>{t('loading')}</p>
   const error = <div role='alert' className='grid justify-items-start gap-3 p-6 text-sm text-slate-700'><p>{t('failed')}</p><button type='button' onClick={() => { setFailed(false); setPages(0); setAttempt(value => value + 1); onRefresh?.() }} className='min-h-10 rounded-md border border-slate-300 bg-white px-4 font-medium text-[#1c3873]'>{t('retry')}</button></div>
-  return <div ref={container} className='min-w-0'>
+  return <div ref={container} className='w-full min-w-0'>
     <ReaderToolbar filePicker={filePicker} fileAction={fileAction} zoom={zoom} onZoomChange={setZoom} disabled={failed}>
       <div className='flex shrink-0 items-center gap-0.5'>
         <button type='button' className={readerToolClass} disabled={!pages || page === 1} onClick={() => goTo(page - 1)} aria-label={t('previousPage')} title={t('previousPage')}><ChevronLeft className='h-3.5 w-3.5' aria-hidden /></button>
@@ -54,25 +59,25 @@ export default function PdfLessonReader({ url, onRefresh, filePicker, fileAction
         <button type='button' className={readerToolClass} disabled={!pages || page >= pages} onClick={() => goTo(page + 1)} aria-label={t('nextPage')} title={t('nextPage')}><ChevronRight className='h-3.5 w-3.5' aria-hidden /></button>
       </div>
     </ReaderToolbar>
-    <div ref={viewport} tabIndex={0} role='region' aria-label={t('document')} className='min-h-80 overflow-x-auto bg-slate-100 p-3'>
+    <div ref={viewport} tabIndex={0} role='region' aria-label={t('document')} style={{ height: Math.max(320, width * pageAspectRatio + 24) }} className='overflow-auto bg-slate-100 p-3'>
       {width > 0 && <Document key={attempt} file={url} options={options} className='flex flex-col gap-4' suspense={false} loading={loading} error={error} onLoadError={() => setFailed(true)} onSourceError={() => setFailed(true)} onLoadSuccess={({ numPages }) => { setPages(numPages); setPage(value => Math.min(value, numPages)); setFailed(false) }} externalLinkTarget='_blank'>
-        {Array.from({ length: pages }, (_, index) => <ReaderPage key={index + 1} number={index + 1} width={width * zoom} loading={loading} error={error} onError={() => setFailed(true)} />)}
+        {Array.from({ length: pages }, (_, index) => <ReaderPage key={index + 1} number={index + 1} width={width * zoom} scrollRoot={viewport} onAspectRatio={index === 0 ? setPageAspectRatio : undefined} loading={loading} error={error} onError={() => setFailed(true)} />)}
       </Document>}
     </div>
   </div>
 }
 
 /** Reserve full page space, but keep distant PDF canvases out of memory. */
-function ReaderPage({ number, width, loading, error, onError }: { number: number; width: number; loading: ReactNode; error: ReactNode; onError: () => void }) {
+function ReaderPage({ number, width, scrollRoot, onAspectRatio, loading, error, onError }: { number: number; width: number; scrollRoot: RefObject<HTMLDivElement | null>; onAspectRatio?: (ratio: number) => void; loading: ReactNode; error: ReactNode; onError: () => void }) {
   const element = useRef<HTMLDivElement>(null)
   const [visible, setVisible] = useState(false)
   const [aspectRatio, setAspectRatio] = useState(Math.SQRT2)
   useEffect(() => {
-    const observer = new IntersectionObserver(([entry]) => setVisible(!!entry?.isIntersecting), { rootMargin: '1000px 0px' })
+    const observer = new IntersectionObserver(([entry]) => setVisible(!!entry?.isIntersecting), { root: scrollRoot.current, rootMargin: '1000px 0px' })
     if (element.current) observer.observe(element.current)
     return () => observer.disconnect()
-  }, [])
+  }, [scrollRoot])
   return <div ref={element} data-pdf-page={number} className='shrink-0 bg-white' style={{ width, minHeight: width * aspectRatio }}>
-    {visible && <Page pageNumber={number} width={width} devicePixelRatio={Math.min(window.devicePixelRatio || 1, 2)} suspense={false} loading={loading} error={error} onLoadSuccess={({ originalWidth, originalHeight }) => setAspectRatio(originalHeight / originalWidth)} onLoadError={onError} onRenderError={onError} />}
+    {visible && <Page pageNumber={number} width={width} devicePixelRatio={Math.min(window.devicePixelRatio || 1, 2)} suspense={false} loading={loading} error={error} onLoadSuccess={({ originalWidth, originalHeight }) => { const ratio = originalHeight / originalWidth; setAspectRatio(ratio); onAspectRatio?.(ratio) }} onLoadError={onError} onRenderError={onError} />}
   </div>
 }
