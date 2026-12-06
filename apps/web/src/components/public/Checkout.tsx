@@ -27,6 +27,7 @@ export function Checkout({ purchase: supplied }: { purchase?: Purchase }) {
   const cart = useCartStore()
   const [agreed, setAgreed] = useState(false)
   const [busy, setBusy] = useState(false)
+  const [provider, setProvider] = useState<'SSLCOMMERZ' | 'BKASH'>('SSLCOMMERZ')
   const [error, setError] = useState('')
   const flight = useRef(false)
   const purchase: Purchase = supplied ?? { items: cart.items.map(item => item.itemType === 'COURSE' ? { itemType: 'COURSE', courseId: item.id } : { itemType: 'COLLECTION', collectionId: item.id }) }
@@ -74,18 +75,16 @@ export function Checkout({ purchase: supplied }: { purchase?: Purchase }) {
       <header>
         <button type="button" onClick={goBack} className="mb-4 inline-flex min-h-11 items-center gap-2 text-sm font-medium text-[#80674a] transition-colors hover:text-[#1c3873]"><ArrowLeft className="h-4 w-4" />{t('back')}</button>
         <h1 className="font-heading text-3xl font-medium text-[#1c3873]">{t('checkoutTitle')}</h1>
-        <p className="mt-3 max-w-md text-sm leading-6 text-[#5e5f5c]">{t('checkoutIntro')}</p>
       </header>
       <aside aria-label={t('summary')} className="mt-7 min-w-0 rounded-lg bg-[#f5f5f5] px-5 py-6 sm:px-8">
         <h2 className="font-heading text-2xl font-medium text-[#49608f]">{t('summary')}</h2>
         {!ready || quote.isPending && valid ? <p role="status" className="mt-6 text-sm text-[#5e5f5c]">{t('pricing')}</p> : !valid ? <div className="mt-6 grid gap-4"><p>{t('emptyCart')}</p><Link href="/courses" className="inline-flex min-h-11 items-center text-[#1c3873] underline">{t('browse')}</Link></div> : quote.isError ? <div role="alert" className="mt-6 grid gap-3 text-sm text-red-800"><p>{quote.error.message}</p>{!supplied && <p>{t('separatePurchases')}</p>}<button type="button" onClick={() => quote.refetch()} className="min-h-11 justify-self-start underline">{t('retry')}</button>{!supplied && cart.items.map(item => <button key={item.id} type="button" onClick={() => cart.removeItem(item.itemType, item.id)} className="min-h-11 text-left underline">{t('removeNamed', { title: item.title })}</button>)}</div> : data && <>
           <ul className="mt-6 divide-y divide-[#e5e7eb] rounded-lg bg-white px-5">{data.items.map(item => <li key={item.id} className="flex items-start gap-4 py-5">
             {item.thumbnailUrl && <div className="relative h-16 w-20 shrink-0 overflow-hidden rounded-sm"><Image src={item.thumbnailUrl} fill sizes="80px" className="object-cover" alt="" /></div>}
-            <div className="min-w-0 flex-1"><p className="font-heading text-lg text-[#1c3873]">{item.title}</p><p className="mt-1 text-xs text-[#5e5f5c]">{t(item.itemType === 'SEMESTER' ? 'semesterPurchase' : item.itemType === 'COLLECTION' ? 'programPurchase' : 'coursePurchase')}</p>{item.creditLimit != null && <p className="mt-2 text-sm text-[#5e5f5c]">{t('semesterAllowance', { credits: item.creditLimit })}</p>}<p className="mt-3 font-semibold text-[#80674a]">{money(item.finalPrice)}</p>{item.coverage?.type !== 'PAYMENT' && <EnrollmentCoverageNote coverage={item.coverage} price={item.finalPrice} />}{item.discountAmount > 0 && !item.coverage?.enrollmentId && <p className="mt-1 text-xs text-[#5e5f5c]">{t('previousCreditDiscount', { amount: money(item.discountAmount) })}</p>}</div>
+            <div className="min-w-0 flex-1"><p className="font-heading text-lg text-[#1c3873]">{item.title}</p><p className="mt-1 text-xs text-[#5e5f5c]">{t(item.itemType === 'SEMESTER' ? 'semesterPurchase' : item.itemType === 'COLLECTION' ? 'programPurchase' : 'coursePurchase')}</p><p className="mt-3 font-semibold text-[#80674a]">{money(item.finalPrice)}</p>{item.coverage?.type !== 'PAYMENT' && <EnrollmentCoverageNote coverage={item.coverage} price={item.finalPrice} />}{item.discountAmount > 0 && !item.coverage?.enrollmentId && <p className="mt-1 text-xs text-[#5e5f5c]">{t('previousCreditDiscount', { amount: money(item.discountAmount) })}</p>}</div>
             {!supplied && <button type="button" aria-label={t('removeNamed', { title: item.title })} onClick={() => cart.removeItem(item.itemType === 'COLLECTION' ? 'COLLECTION' : 'COURSE', item.id)} disabled={busy} className="flex h-11 w-11 shrink-0 items-center justify-center rounded-md text-[#5e5f5c] hover:bg-[#f5f9ff]"><X className="h-4 w-4" /></button>}
           </li>)}</ul>
           <dl className="mt-6 grid gap-4 border-b border-[#d4d4d4] pb-6 text-sm"><div className="flex justify-between gap-3"><dt className="text-[#5e5f5c]">{t('subtotal')}</dt><dd className="font-semibold text-[#49608f]">{money(data.subtotal)}</dd></div>{coveredAmount > 0 && <div className="flex justify-between gap-3"><dt className="text-[#5e5f5c]">{t('enrollmentCoverage')}</dt><dd className="font-semibold text-[#49608f]">−{money(coveredAmount)}</dd></div>}{purchaseDiscount > 0 && <div className="flex justify-between gap-3"><dt className="text-[#5e5f5c]">{t('discount')}</dt><dd className="font-semibold text-[#49608f]">−{money(purchaseDiscount)}</dd></div>}<div className="flex justify-between gap-3 text-lg font-semibold text-[#1c3873]"><dt>{t('total')}</dt><dd>{money(data.totalAmount)}</dd></div></dl>
-          {!data.personalized && <p className="mt-5 text-sm leading-6 text-[#5e5f5c]">{t('signInDiscount')}</p>}
           {quote.isFetching && <p role="status" className="mt-3 text-sm text-[#5e5f5c]">{t('pricing')}</p>}
         </>}
         <p className="mt-7 flex items-center gap-2 text-xs text-[#5e5f5c]"><LockKeyhole className="h-4 w-4" />{t('securePayment')}</p>
@@ -100,8 +99,14 @@ export function Checkout({ purchase: supplied }: { purchase?: Purchase }) {
         {user && setup.data?.complete && <section className="mt-8 grid gap-5 border-t border-[#e5e7eb] pt-6">
           <h2 className="font-heading text-xl text-[#1c3873]">{t('reviewAndPay')}</h2>
           <LegalAgreement checked={agreed} onChange={setAgreed} disabled={busy} />
-          {data && <p className="text-sm text-[#5e5f5c]">{t('finalTotal', { amount: money(data.totalAmount) })}</p>}
-          <div className="grid gap-3">{(data?.totalAmount === 0 ? ['SSLCOMMERZ'] as const : checkoutProviders).map(provider => <button key={provider} type="button" disabled={!canPay} onClick={() => void pay(provider)} className="btn-blue-gradient flex min-h-12 items-center justify-center gap-3 rounded-md px-4 py-3 text-base font-semibold text-white transition-opacity hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1c3873] disabled:cursor-not-allowed disabled:opacity-50">{busy ? t('processing') : data?.totalAmount === 0 ? t('completeEnrollment') : t('payAmount', { amount: data ? money(data.totalAmount) : '', provider: provider === 'BKASH' ? 'bKash' : 'SSLCommerz' })}</button>)}</div>
+          {data && data.totalAmount > 0 && checkoutProviders.length > 1 && <fieldset className="flex flex-wrap gap-4" disabled={busy}>
+            <legend className="sr-only">{t('paymentMethod')}</legend>
+            {checkoutProviders.map(option => <label key={option} className="flex min-h-11 items-center gap-2 text-sm text-[#1c3873]">
+              <input type="radio" name="payment-provider" value={option} checked={provider === option} onChange={() => setProvider(option)} className="h-4 w-4 accent-[#1c3873]" />
+              {option === 'BKASH' ? 'bKash' : 'SSLCommerz'}
+            </label>)}
+          </fieldset>}
+          <button type="button" disabled={!canPay} onClick={() => void pay(data?.totalAmount === 0 ? 'SSLCOMMERZ' : provider)} className="btn-blue-gradient flex min-h-12 items-center justify-center gap-3 rounded-md px-4 py-3 text-base font-semibold text-white transition-opacity hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1c3873] disabled:cursor-not-allowed disabled:opacity-50">{busy ? t('processing') : t('enrollNow')}</button>
         </section>}
       </section>
     </div>

@@ -1,8 +1,8 @@
 import { getRequestConfig } from 'next-intl/server'
-import { cookies } from 'next/headers'
+import { cookies, headers } from 'next/headers'
 import en from '../../messages/en.json'
 import bn from '../../messages/bn.json'
-import { resolveLocale } from '@/lib/navigation'
+import { resolveInitialLocale } from '@/lib/initial-locale'
 
 // Catalogs are imported statically rather than via `import(\`...${locale}.json\`)`.
 // A template-literal import compiles to a dynamic-context module, which the dev
@@ -12,9 +12,12 @@ const MESSAGES = { en, bn } as const
 
 export default getRequestConfig(async () => {
   const cookieStore = await cookies()
-  // Validated against the catalogs we actually ship: an unrecognised `locale`
-  // cookie previously resolved to a missing module and 500'd every route.
-  const locale = resolveLocale(cookieStore.get('locale')?.value)
+  const requestHeaders = await headers()
+  const locale = resolveInitialLocale(
+    cookieStore.get('locale')?.value,
+    requestHeaders.get('cf-ipcountry'),
+    requestHeaders.get('accept-language'),
+  )
 
   return {
     locale,

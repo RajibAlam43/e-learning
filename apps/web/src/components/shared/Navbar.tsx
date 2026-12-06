@@ -201,9 +201,9 @@ export function Navbar() {
           scrolled ? 'shadow-[0px_1px_3px_0px_rgba(0,0,0,0.08)]' : ''
         }`}
       >
-        <div ref={headerRowRef} className="container mx-auto flex items-center justify-between gap-4 px-5 py-2">
+        <div ref={headerRowRef} className="container mx-auto flex items-center justify-between gap-4 px-5 py-2 max-[400px]:gap-2">
           {/* Left: Logo + Search */}
-          <div ref={leftRef} className="flex flex-1 items-center gap-4 min-w-0 md:gap-6">
+          <div ref={leftRef} className="flex flex-1 items-center gap-4 min-w-0 md:gap-6 max-[400px]:gap-2">
             <Link
               ref={logoRef}
               href="/"
@@ -221,7 +221,7 @@ export function Navbar() {
                 alt="GII Logo"
                 width={83}
                 height={50}
-                className="h-auto shrink-0"
+                className="h-auto shrink-0 max-[400px]:w-14"
                 sizes="83px"
                 loading="eager"
               />
@@ -234,7 +234,7 @@ export function Navbar() {
               method="get"
               onSubmit={submitSearch}
               style={{ minWidth: desktopNav ? searchMinWidth : searchIconMinWidth }}
-              className="flex items-center gap-2 rounded-xl border border-solid border-[var(--color-brand-primary-50)] p-2 transition-all duration-200 focus-within:border-[var(--color-secondary-blue-400)] focus-within:shadow-[0_0_0_3px_rgba(59,130,246,0.15)] w-[180px] sm:w-[200px] md:w-[200px] lg:w-[295px] max-md:flex-1"
+              className="flex items-center gap-2 rounded-xl border border-solid border-[var(--color-brand-primary-50)] p-2 transition-all duration-200 focus-within:border-[var(--color-secondary-blue-400)] focus-within:shadow-[0_0_0_3px_rgba(59,130,246,0.15)] w-[180px] sm:w-[200px] md:w-[200px] lg:w-[295px] max-md:flex-1 max-[400px]:gap-1 max-[400px]:p-1"
             >
               <label htmlFor="course-search" className="sr-only">
                 {t('searchCourses')}
@@ -293,12 +293,12 @@ export function Navbar() {
             </DropdownMenu>}
           </nav>
 
-          {/* Right: Cart (always visible) + Language/Auth (desktop only) */}
+          {/* Right: Cart and language, with account actions on desktop */}
           <div ref={actionsRef} className={`${searchExpanded ? 'hidden' : 'flex'} items-center justify-end gap-1 shrink-0 md:gap-3`}>
             <Link
               href="/cart"
               aria-label={cartCount > 0 ? `Shopping cart, ${cartCount} items` : 'Shopping cart'}
-              className="relative flex h-11 w-11 items-center justify-center rounded-sm transition-colors duration-200 hover:bg-[var(--color-neutral-100)] cursor-pointer shrink-0"
+              className="relative flex h-11 w-11 items-center justify-center rounded-sm transition-colors duration-200 hover:bg-[var(--color-neutral-100)] cursor-pointer shrink-0 max-[320px]:hidden"
             >
               <ShoppingCart
                 className="h-5 w-5 text-[var(--color-secondary-blue-600)]"
@@ -311,20 +311,20 @@ export function Navbar() {
               )}
             </Link>
 
-            <div className="hidden md:flex items-center justify-end gap-3 shrink-0">
-              <button
-                type="button"
-                onClick={() => {
-                  const next = LOCALE_OPTIONS.find((l) => l.code !== locale) ?? { code: 'en', label: 'En' }
-                  switchLocale(next.code)
-                }}
-                className="hidden md:flex items-center gap-[3px] rounded-sm bg-[var(--color-secondary-blue-50)] p-2 font-sans text-base leading-none text-[#1d4ed8] transition-colors duration-200 hover:bg-[var(--color-secondary-blue-50)]/70 hover:text-[var(--color-secondary-blue-600)] cursor-pointer"
-                aria-label="Change language"
-              >
-                <Globe className="h-5 w-5 text-[var(--color-secondary-blue-600)]" />
-                <span>{LOCALE_OPTIONS.find((l) => l.code !== locale)?.label ?? 'En'}</span>
-              </button>
+            <button
+              type="button"
+              onClick={() => {
+                const next = LOCALE_OPTIONS.find((l) => l.code !== locale) ?? { code: 'en', label: 'En' }
+                switchLocale(next.code)
+              }}
+              className="flex h-11 min-w-11 shrink-0 items-center justify-center gap-[3px] rounded-sm bg-[var(--color-secondary-blue-50)] px-2 font-sans text-sm md:text-base leading-none text-[#1d4ed8] transition-colors duration-200 hover:bg-[var(--color-secondary-blue-50)]/70 hover:text-[var(--color-secondary-blue-600)] cursor-pointer"
+              aria-label="Change language"
+            >
+              <Globe className="hidden h-5 w-5 text-[var(--color-secondary-blue-600)] md:block" aria-hidden />
+              <span>{LOCALE_OPTIONS.find((l) => l.code !== locale)?.label ?? 'En'}</span>
+            </button>
 
+            <div className="hidden md:flex items-center justify-end gap-3 shrink-0">
               {!ready ? (
                 <div className="h-9 w-9 rounded-full bg-gray-200 animate-pulse" />
               ) : isAuthenticated && user ? (
@@ -436,7 +436,7 @@ export function Navbar() {
         aria-label="Navigation menu"
         aria-hidden={!mobileOpen}
         inert={!mobileOpen}
-        className={`fixed inset-y-0 left-0 z-50 w-[280px] bg-white shadow-2xl transition-transform duration-300 ease-in-out ${desktopNav ? 'hidden' : ''} ${
+        className={`fixed inset-y-0 left-0 z-50 w-[280px] max-w-full overflow-y-auto bg-white shadow-2xl transition-transform duration-300 ease-in-out ${desktopNav ? 'hidden' : ''} ${
           mobileOpen ? 'translate-x-0' : '-translate-x-full'
         }`}
       >
@@ -468,6 +468,15 @@ export function Navbar() {
         </nav>
 
         <div className="mt-auto border-t border-neutral-100 p-4">
+          <Link
+            href="/cart"
+            onClick={() => setMobileOpen(false)}
+            className="mb-3 hidden min-h-11 items-center justify-center gap-2 rounded-md border border-[var(--color-secondary-blue-200)] bg-[var(--color-secondary-blue-50)] px-5 py-3 font-sans text-base font-semibold text-[var(--color-secondary-blue-600)] transition-colors hover:bg-[var(--color-secondary-blue-100)] max-[320px]:flex"
+          >
+            <ShoppingCart className="h-5 w-5 shrink-0" strokeWidth={1.5} aria-hidden />
+            <span>{t('cart')}</span>
+            {cartCount > 0 && <span className="rounded-full bg-[#b45309] px-2 text-xs font-semibold text-[#fffbeb]">{cartCount > 9 ? '9+' : cartCount}</span>}
+          </Link>
           {!ready ? (
             <div className="h-11 rounded-md bg-gray-200 animate-pulse" />
           ) : isAuthenticated ? (

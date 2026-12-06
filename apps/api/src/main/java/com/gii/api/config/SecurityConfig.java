@@ -1,6 +1,7 @@
 package com.gii.api.config;
 
 import com.gii.api.service.security.JwtAuthenticationFilter;
+import java.util.ArrayList;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Value;
@@ -120,6 +121,22 @@ public class SecurityConfig {
     uploads.setAllowedHeaders(List.of("Content-Type", "X-Recording-Token"));
     uploads.setAllowCredentials(false);
     source.registerCorsConfiguration("/recording-uploads/**", uploads);
+
+    // The gateway posts browser forms to these public return routes. Keep its origins
+    // out of the ordinary API policy; callback authenticity is verified by payment services.
+    CorsConfiguration paymentReturns = new CorsConfiguration(config);
+    paymentReturns.setAllowedOrigins(
+        config.getAllowedOrigins() == null
+            ? List.of()
+            : new ArrayList<>(config.getAllowedOrigins()));
+    paymentReturns.addAllowedOrigin("https://sandbox.sslcommerz.com");
+    paymentReturns.addAllowedOrigin("https://sandbox-gw.sslcommerz.com");
+    paymentReturns.addAllowedOrigin("https://securepay.sslcommerz.com");
+    paymentReturns.setAllowedMethods(List.of("GET", "POST", "OPTIONS"));
+    paymentReturns.setAllowCredentials(false);
+    for (String outcome : List.of("success", "failed", "cancelled")) {
+      source.registerCorsConfiguration("/payments/sslcommerz/*/" + outcome, paymentReturns);
+    }
     source.registerCorsConfiguration("/**", config);
 
     return source;

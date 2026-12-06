@@ -57,6 +57,9 @@ hs_err_pid*
 replay_pid*
 /tmp/
 
+# Generated browser snapshots and test artifacts
+.playwright-cli/
+
 # Python release tooling
 __pycache__/
 *.pyc
