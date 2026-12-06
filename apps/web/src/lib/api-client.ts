@@ -45,6 +45,8 @@ export function getApiLocale(): 'en' | 'bn' {
   if (typeof document !== 'undefined') {
     const locale = document.cookie.split(';').find(cookie => cookie.trim().startsWith('locale='))?.trim().slice(7)
     if (locale === 'en' || locale === 'bn') return locale
+    const pageLocale = document.documentElement.lang
+    if (pageLocale === 'en' || pageLocale === 'bn') return pageLocale
   }
   return currentLocale
 }

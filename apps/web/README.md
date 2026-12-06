@@ -38,6 +38,21 @@ Docker standalone builds accept matching build arguments. Existing payment histo
 scheduled classes and callbacks remain available. These flags control UI visibility;
 the API integrations retain their normal authentication and authorization.
 
+## Initial language
+
+Initial language uses a valid saved `locale` cookie first. Otherwise, Cloudflare's
+`CF-IPCountry` header selects Bangla for Bangladesh (`BD`) and English elsewhere.
+Keep Cloudflare IP Geolocation enabled and forward this header to Next.js.
+Unknown/missing countries use the browser's preferred supported language from
+`Accept-Language`, falling back to Bangla. Automatic detection does not save a
+preference cookie; the language switch saves the user's choice for one year.
+
+Run the language-selection regression tests with Node.js 24:
+
+```sh
+node --test tests/initial-locale.test.mjs
+```
+
 ## Verification
 
 ```sh
